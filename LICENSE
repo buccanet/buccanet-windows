@@ -1,0 +1,5 @@
+Copyright 2026 Ilan Ohayon. Proprietary software, all rights reserved.
+
+This app is not licensed for use, copying, modification or distribution. The open parts of
+Buccanet it builds on (the SDK in core/) are licensed separately under Apache 2.0; see
+LICENSING.md at the repository root.

@@ -1,0 +1,16 @@
+# Scratch work, at every depth. `rm -rf .tmp` must always be safe.
+.tmp/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.idea/
+.impeccable/
+
+**/bin/
+**/obj/
+
+# Rebuilt by build-core.ps1.
+Buccanet.Windows/Generated/
+Buccanet.Windows/buccanet_ffi.dll

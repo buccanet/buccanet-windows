@@ -1,0 +1,43 @@
+# Builds the Windows app and runs its session test against a live relay on a Windows runner.
+# While the Buccanet repositories are private, BUCCANET_READ_TOKEN must hold a token with read
+# access to buccanet/buccanet and buccanet/buccanet-relay.
+name: windows
+on:
+  workflow_dispatch:
+  pull_request:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.BUCCANET_READ_TOKEN }}
+      - uses: actions/checkout@v4
+        with:
+          repository: buccanet/buccanet-relay
+          path: relay
+          submodules: recursive
+          token: ${{ secrets.BUCCANET_READ_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: ankane/setup-mongodb@v1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Relay
+        shell: pwsh
+        working-directory: relay
+        run: |
+          cargo build --release
+          $env:PORT="8758"; $env:MONGODB_URI="mongodb://127.0.0.1:27017"; $env:MONGODB_DB="buccanet_ci"
+          $env:PUBLIC_ORIGIN="http://localhost:8759"; $env:MESSAGE_TTL_DAYS="30"
+          Start-Process -FilePath target/release/buccanet-relay.exe -NoNewWindow
+      - name: Core and bindings
+        shell: pwsh
+        run: ./build-core.ps1
+      - name: Session test
+        run: dotnet test Buccanet.Windows.Tests -p:Platform=x64
+      - name: App build
+        run: dotnet build Buccanet.Windows -c Release -p:Platform=x64
