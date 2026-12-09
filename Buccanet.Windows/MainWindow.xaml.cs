@@ -44,7 +44,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception error)
         {
-            ShowNotice(error.Message);
+            ShowNotice(Failures.Text(error));
             StartButton.IsEnabled = true;
             StartButton.Content = "Start chatting";
         }
@@ -113,7 +113,7 @@ public sealed partial class MainWindow : Window
         if (_selected is null || text.Length == 0) return;
         Composer.Text = "";
         try { await _session.SendAsync(_selected, text); }
-        catch (Exception error) { Composer.Text = text; ShowNotice(error.Message); }
+        catch (Exception error) { Composer.Text = text; ShowNotice(Failures.Text(error)); }
     }
 
     private async void OnNewRoom(object sender, RoutedEventArgs e)
@@ -132,7 +132,7 @@ public sealed partial class MainWindow : Window
         var link = new TextBox { Header = "Invite link" };
         if (await Ask("Join a room", link, "Ask to join") != ContentDialogResult.Primary) return;
         try { await _session.JoinAsync(link.Text.Trim()); }
-        catch (Exception error) { ShowNotice(error.Message); }
+        catch (Exception error) { ShowNotice(Failures.Text(error)); }
     }
 
     private async void OnInvite(object sender, RoutedEventArgs e)
@@ -154,7 +154,12 @@ public sealed partial class MainWindow : Window
         foreach (var request in _session.Pending.Where(pending => pending.RoomId == room.RoomId).ToList())
         {
             var letIn = new Button { Content = $"Let {request.Name} in", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-            letIn.Click += async (_, _) => { letIn.IsEnabled = false; await _session.DecideAsync(request, true); };
+            letIn.Click += async (_, _) =>
+            {
+                letIn.IsEnabled = false;
+                try { await _session.DecideAsync(request, true); }
+                catch (Exception error) { letIn.IsEnabled = true; ShowNotice(Failures.Text(error)); }
+            };
             list.Children.Add(letIn);
         }
         foreach (var member in room.Members)

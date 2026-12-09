@@ -102,9 +102,16 @@ public sealed class Session
     {
         if (approve) await Client.Approve(request.RoomId, request.RequestId);
         else await Client.Reject(request.RoomId, request.RequestId);
-        _onUi(() => Pending.RemoveAll(pending => pending.RequestId == request.RequestId));
+        CloseJoin(request.RequestId);
         await RefreshRoomsAsync();
     }
+
+    /// <summary>A join request no longer waits: an admin let it in or declined it, here or on another device.</summary>
+    private void CloseJoin(string requestId) => _onUi(() =>
+    {
+        Pending.RemoveAll(pending => pending.RequestId == requestId);
+        Changed?.Invoke();
+    });
 
     private void Apply(ClientEvent clientEvent)
     {
@@ -116,6 +123,12 @@ public sealed class Session
                 break;
             case ClientEvent.JoinRequested requested:
                 _onUi(() => { Pending.Add(requested.Request); Notice?.Invoke($"{requested.Request.Name} asks to join."); });
+                break;
+            case ClientEvent.JoinClosed closed:
+                CloseJoin(closed.RequestId);
+                break;
+            case ClientEvent.JoinRejected:
+                _onUi(() => Notice?.Invoke("Your request to join was declined."));
                 break;
             case ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
                 _ = RefreshRoomsAsync();
