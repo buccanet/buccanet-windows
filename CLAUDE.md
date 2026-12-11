@@ -20,7 +20,7 @@ Query strings (`?key=value`) are forbidden across every repository: apps, relay,
 
 - `Buccanet.Windows/`: the WinUI 3 app, by feature in `Features/`, with `Core/` (the session, no WinUI), `Rules/` (pure business rules), `Design/` (tokens and glyphs) and `Strings/` (English and French resources).
 - `Buccanet.Windows.Tests/`: the session test against a relay and the unit tests of `Rules/`.
-- `bindings.toml` configures the C# bindings the app generates from the core.
+- The C# bindings take their configuration, names included, from the core's `core/buccanet-ffi/uniffi.toml`.
 - `build-core.ps1` builds the core from `vendor/buccanet` and the C# bindings; neither is committed.
 
 Functions stay around 40 lines, files around 400. Scratch work goes in `.tmp/`.
