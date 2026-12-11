@@ -1,0 +1,89 @@
+using Buccanet.Sdk;
+using Buccanet.Windows.Features.Gatherings;
+using Buccanet.Windows.Features.Media;
+using Buccanet.Windows.Features.RoomDetails;
+using Buccanet.Windows.Features.Wallpapers;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>The room's details and members, the media, polls and events inside bubbles, and files dropped on the room.</summary>
+public sealed partial class ConversationView
+{
+    private async void OnRoomInfo(object sender, RoutedEventArgs e)
+    {
+        if (Room is not { } room) return;
+        var result = await RoomDetailsDialog.ShowAsync(Context, XamlRoot, room);
+        Wallpapers.Wallpapers.Apply(Wallpaper, room.RoomId);
+        RefreshRows();
+        if (result?.RoomId is { } roomId) Open(roomId, result.MessageId);
+    }
+
+    private async void OnInvite(object sender, RoutedEventArgs e)
+    {
+        if (Room is { } room) await InviteDialog.ShowAsync(Context, XamlRoot, room.RoomId);
+    }
+
+    public async void OpenMember(string deviceId)
+    {
+        if (Room is not { } room || room.Members.FirstOrDefault(m => m.DeviceId == deviceId) is not { } member) return;
+        await MemberSheet.ShowAsync(Context, XamlRoot, room, member, roomId => Open(roomId));
+    }
+
+    public UIElement? Parts(ChatMessage message)
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        if (message.Attachments.Length > 0)
+        {
+            MediaParts.Add(panel, message, Context, id => OpenMedia(message, id), () => Retry(message), () => VoicesAfter(message));
+        }
+        if (message.Poll is { } poll) panel.Children.Add(new PollCard(message, poll, Context, Updated));
+        if (message.Event is { } gathering) panel.Children.Add(new EventCard(message, gathering, Context, Room, Updated));
+        return panel.Children.Count > 0 ? panel : null;
+    }
+
+    /// <summary>The voice messages after this one, which play in a row.</summary>
+    private IEnumerable<(ChatMessage, AttachmentView)> VoicesAfter(ChatMessage message)
+    {
+        var messages = _timeline?.Messages ?? [];
+        var index = messages.ToList().FindIndex(m => m.Id == message.Id);
+        return messages.Skip(index + 1).SelectMany(m => m.Attachments.Where(a => a.Kind == AttachmentKind.Voice).Select(a => (m, a))).ToList();
+    }
+
+    /// <summary>Opens the viewer on an attachment, among every photo and video the room has loaded.</summary>
+    public void OpenMedia(ChatMessage message, string attachmentId)
+    {
+        var media = (_timeline?.Messages ?? [])
+            .SelectMany(m => m.Attachments.Where(a => a.Kind is AttachmentKind.Image or AttachmentKind.Video).Select(a => new ViewedMedia(m, a)))
+            .ToList();
+        var index = media.FindIndex(item => item.Attachment.Id == attachmentId);
+        MediaViewer.Open(Context, XamlRoot, media, Math.Max(0, index));
+    }
+
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        if (Room?.MayWrite != true || !MediaPicker.CarriesFiles(e.DataView)) return;
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = Localization.Strings.Get("DropCaption");
+        DropOverlay.Visibility = Visibility.Visible;
+    }
+
+    private void OnDragLeave(object sender, DragEventArgs e) => DropOverlay.Visibility = Visibility.Collapsed;
+
+    private async void OnDrop(object sender, DragEventArgs e)
+    {
+        DropOverlay.Visibility = Visibility.Collapsed;
+        if (Room?.MayWrite != true) return;
+        var deferral = e.GetDeferral();
+        try
+        {
+            await Composer.SendDroppedAsync(e.DataView);
+        }
+        finally
+        {
+            deferral.Complete();
+        }
+    }
+}
