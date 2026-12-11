@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Buccanet.Windows.Features.Rooms.RoomRowView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="{StaticResource RowPadding}" ColumnSpacing="{StaticResource Space3}" MinHeight="64">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <PersonPicture x:Name="Avatar" Width="{StaticResource AvatarSize}" Height="{StaticResource AvatarSize}" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock x:Name="TitleText" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            <Grid ColumnSpacing="{StaticResource Space1}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="DraftLabel" x:Uid="DraftLabel" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource FailureBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="PreviewIcon" Grid.Column="1" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <TextBlock x:Name="PreviewText" Grid.Column="2" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxLines="1" />
+            </Grid>
+        </StackPanel>
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="{StaticResource Space1}">
+            <TextBlock x:Name="TimeText" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" />
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right">
+                <FontIcon x:Name="LockIcon" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="MutedIcon" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <InfoBadge x:Name="UnreadBadge" Visibility="Collapsed" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

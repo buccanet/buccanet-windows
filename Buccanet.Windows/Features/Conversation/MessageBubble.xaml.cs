@@ -1,0 +1,178 @@
+using Buccanet.Sdk;
+using Buccanet.Windows.Localization;
+using Buccanet.Windows.Rules;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Animation;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>
+/// One message: own messages on the right in the accent surface, others on the left with their name once per run.
+/// The time and ticks sit at the end of the last line, in a slot of fixed width, so a tick never changes the width.
+/// </summary>
+public sealed partial class MessageBubble : UserControl
+{
+    private const double SideGap = 64;
+    private const double RunGap = 8;
+    private IBubbleHost? _host;
+    private ChatMessage? _message;
+    private readonly ReactionStrip _reactions;
+
+    public MessageBubble()
+    {
+        InitializeComponent();
+        _reactions = new ReactionStrip(ReactionPills, message => _host?.OpenReactions(message));
+        ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateRailsX | ManipulationModes.System;
+    }
+
+    public ChatMessage? Message => _message;
+
+    public void Show(MessageRow row, IBubbleHost host)
+    {
+        _host = host;
+        _message = row.Message;
+        var message = row.Message;
+        Place(message.Own, row.Position);
+        ShowAuthor(message, row.ShowAuthor);
+        ForwardedLabel.Visibility = Shown(message.Forwarded);
+        ShowQuote(message.ReplyTo);
+        ShowParts(message);
+        ShowMeta(message);
+        ShowBody(message);
+        ShowFailure(message);
+        UnsupportedNote.Visibility = Shown(message.Unsupported);
+        _reactions.Show(message);
+        ShowSelection();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, Spoken(message));
+    }
+
+    private void Place(bool own, RunPosition position)
+    {
+        var alignment = own ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        Bubble.HorizontalAlignment = alignment;
+        ReactionPills.HorizontalAlignment = alignment;
+        Bubble.Margin = own ? new Thickness(SideGap, 0, 0, 0) : new Thickness(0, 0, SideGap, 0);
+        var custom = own && _host?.Room is { } room ? Wallpapers.Wallpapers.OwnBubble(room.RoomId, ActualTheme) : null;
+        CustomSurface.Background = custom;
+        CustomSurface.Visibility = Shown(custom is not null);
+        OwnSurface.Visibility = Shown(own && custom is null);
+        OtherSurface.Visibility = Shown(!own);
+        var corners = Corners(own, position);
+        OwnSurface.CornerRadius = corners;
+        CustomSurface.CornerRadius = corners;
+        OtherSurface.CornerRadius = corners;
+        FlashSurface.CornerRadius = corners;
+        var startsRun = position is RunPosition.Single or RunPosition.First;
+        Margin = new Thickness(0, startsRun ? RunGap : 0, 0, 0);
+    }
+
+    /// <summary>Round corners, with the corners that join the neighbours of a run tighter on the author's side.</summary>
+    private static CornerRadius Corners(bool own, RunPosition position)
+    {
+        var round = (double)Application.Current.Resources["BubbleRadiusValue"];
+        var joined = (double)Application.Current.Resources["BubbleJoinedRadiusValue"];
+        var top = position is RunPosition.Middle or RunPosition.Last ? joined : round;
+        var bottom = position is RunPosition.First or RunPosition.Middle ? joined : round;
+        return own ? new CornerRadius(round, top, bottom, round) : new CornerRadius(top, round, round, bottom);
+    }
+
+    private void ShowAuthor(ChatMessage message, bool shown)
+    {
+        var agent = message.AuthorKind == DeviceKind.Agent;
+        AuthorText.Text = message.AuthorName;
+        AgentAuthorText.Text = message.AuthorName;
+        AuthorText.Visibility = Shown(shown && !agent);
+        AgentAuthorText.Visibility = Shown(shown && agent);
+    }
+
+    private void ShowQuote(Quote? quote)
+    {
+        QuoteCard.Visibility = Shown(quote is not null);
+        if (quote is null) return;
+        QuoteAuthor.Text = quote.AuthorName;
+        QuoteText.Text = quote.Deleted ? Strings.Get("MessageDeleted") : RoomPreview.OneLine(quote.Excerpt);
+        QuoteCard.IsEnabled = quote.Available && !quote.Deleted;
+    }
+
+    private void ShowParts(ChatMessage message)
+    {
+        var parts = message.Deleted ? null : _host!.Parts(message);
+        ContentHost.Content = parts;
+        ContentHost.Visibility = Shown(parts is not null);
+    }
+
+    private void ShowMeta(ChatMessage message)
+    {
+        TimeText.Text = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
+        EditedText.Visibility = Shown(message.EditedAt is not null && !message.Deleted);
+        StarMark.Visibility = Shown(message.Starred);
+        PinMark.Visibility = Shown(message.Pinned);
+        TimerMark.Visibility = Shown(message.ExpiresAtMs is not null);
+        ShowDelivery(message.Own ? message.Delivery : null);
+    }
+
+    private void ShowDelivery(Delivery? delivery)
+    {
+        Ticks.Visibility = Shown(delivery is not null);
+        PendingTick.Visibility = Shown(delivery == Delivery.Pending);
+        SentTick.Visibility = Shown(delivery == Delivery.Sent);
+        DeliveredTicks.Visibility = Shown(delivery == Delivery.Delivered);
+        ReadTicks.Visibility = Shown(delivery == Delivery.Read);
+        FailedTick.Visibility = Shown(delivery == Delivery.Failed);
+    }
+
+    private void ShowBody(ChatMessage message)
+    {
+        Meta.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var metaWidth = Meta.DesiredSize.Width + 6;
+        IReadOnlyList<TextSpan> spans = message switch
+        {
+            { Deleted: true } => [new TextSpan(Strings.Get("MessageDeleted"), TextStyle.Italic)],
+            { Unreadable: true } => [new TextSpan(message.Text, TextStyle.Italic)],
+            _ => MessageInlines.Spans(message, _host!.Room),
+        };
+        var hasText = spans.Count > 0 && spans.Any(span => span.Text.Length > 0);
+        Body.Visibility = Shown(hasText || ContentHost.Content is null);
+        MessageInlines.Fill(Body, hasText ? spans : [], metaWidth, deviceId => _host?.OpenMember(deviceId));
+        Body.ContextFlyout = null;
+    }
+
+    private void ShowFailure(ChatMessage message)
+    {
+        var failed = message.Own && message.Delivery == Delivery.Failed;
+        FailedActions.Visibility = Shown(failed);
+        FailureText.Text = failed ? Strings.Get("SendFailed") : "";
+    }
+
+    private void ShowSelection()
+    {
+        var selecting = _host?.Selecting == true;
+        SelectBox.Visibility = Shown(selecting);
+        SelectBox.IsChecked = selecting && _message is not null && _host!.IsSelected(_message.Id);
+    }
+
+    /// <summary>What a screen reader says: who wrote it, the text, the time and how far it got.</summary>
+    private static string Spoken(ChatMessage message)
+    {
+        var who = message.Own ? Strings.Get("You") : message.AuthorName;
+        var text = message.Deleted ? Strings.Get("MessageDeleted") : message.Text;
+        var when = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
+        var state = message.Own && message.Delivery is { } delivery ? Strings.Get("Delivery" + delivery) : "";
+        return string.Join(", ", new[] { who, text, when, state }.Where(part => part.Length > 0));
+    }
+
+    /// <summary>Draws the eye to this message after a jump: the highlight fades out over a second and a half.</summary>
+    public void Flash()
+    {
+        var fade = new DoubleAnimation { From = 1, To = 0, Duration = TimeSpan.FromMilliseconds(1500), BeginTime = TimeSpan.FromMilliseconds(200) };
+        Storyboard.SetTarget(fade, FlashSurface);
+        Storyboard.SetTargetProperty(fade, nameof(Opacity));
+        var story = new Storyboard();
+        story.Children.Add(fade);
+        story.Begin();
+    }
+
+    private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+}

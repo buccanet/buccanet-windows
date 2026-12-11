@@ -1,0 +1,99 @@
+using Buccanet.Windows.Localization;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>
+/// How a bubble answers the person: right click, the Menu key or the hover button open its actions, a double tap on
+/// touch reacts, and a swipe to the right on touch replies once it passes the threshold.
+/// </summary>
+public sealed partial class MessageBubble
+{
+    private const double SwipeThreshold = 56;
+    private const double SwipeLimit = 80;
+
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (_message is null || _host is null) return;
+        args.Handled = true;
+        global::Windows.Foundation.Point? at = args.TryGetPosition(this, out var point) ? point : null;
+        _host.OpenMenu(this, _message, at);
+    }
+
+    private void OnHoverMenu(object sender, RoutedEventArgs e)
+    {
+        if (_message is not null) _host?.OpenMenu(this, _message, null);
+    }
+
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.Pointer.PointerDeviceType != PointerDeviceType.Touch && _host?.Selecting != true) HoverMenuButton.Opacity = 1;
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e) => HoverMenuButton.Opacity = 0;
+
+    private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null) return;
+        e.Handled = true;
+        _host?.QuickReact(_message);
+    }
+
+    private void OnSelectToggled(object sender, RoutedEventArgs e)
+    {
+        if (_message is not null) _host?.ToggleSelected(_message);
+    }
+
+    private void OnRetry(object sender, RoutedEventArgs e)
+    {
+        if (_message is not null) _host?.Retry(_message);
+    }
+
+    private void OnDiscard(object sender, RoutedEventArgs e)
+    {
+        if (_message is not null) _host?.Discard(_message);
+    }
+
+    private void OnQuote(object sender, RoutedEventArgs e)
+    {
+        if (_message?.ReplyTo is { Available: true, Deleted: false } quote) _host?.JumpTo(quote.Id);
+    }
+
+    private void OnAuthorTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_message is not null) _host?.OpenMember(_message.SenderDeviceId);
+    }
+
+    private void OnSwipeStarted(object sender, ManipulationStartedRoutedEventArgs e)
+    {
+        if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null || _host?.Selecting == true) e.Complete();
+    }
+
+    /// <summary>The bubble follows the finger to the right, with resistance past the threshold, and the reply icon fades in.</summary>
+    private void OnSwipeDelta(object sender, ManipulationDeltaRoutedEventArgs e)
+    {
+        var x = Math.Clamp(e.Cumulative.Translation.X, 0, SwipeLimit);
+        SwipeShift.X = x;
+        SwipeReplyIcon.Opacity = Math.Min(1, x / SwipeThreshold);
+        e.Handled = true;
+    }
+
+    private void OnSwipeCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
+    {
+        var replied = SwipeShift.X >= SwipeThreshold;
+        SwipeShift.X = 0;
+        SwipeReplyIcon.Opacity = 0;
+        if (replied && _message is not null)
+        {
+            _host?.ReplyTo(_message);
+            Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(this)?
+                .RaiseNotificationEvent(
+                    Microsoft.UI.Xaml.Automation.Peers.AutomationNotificationKind.ActionCompleted,
+                    Microsoft.UI.Xaml.Automation.Peers.AutomationNotificationProcessing.ImportantMostRecent,
+                    Strings.Get("ReplyingNotice"),
+                    "reply");
+        }
+    }
+}

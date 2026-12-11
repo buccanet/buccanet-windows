@@ -1,0 +1,25 @@
+using System.Globalization;
+using Buccanet.Windows.Core;
+using Microsoft.Windows.ApplicationModel.Resources;
+
+namespace Buccanet.Windows.Localization;
+
+/// <summary>
+/// The string catalogue: every sentence the person reads comes from Strings/&lt;language&gt;/Resources.resw, in
+/// English and French. XAML takes its strings through x:Uid; code asks here by key.
+/// </summary>
+public static class Strings
+{
+    private static readonly ResourceLoader Loader = new();
+
+    /// <summary>The person's regional format, for times, dates and numbers.</summary>
+    public static CultureInfo Culture => CultureInfo.CurrentCulture;
+
+    public static string Get(string key) => Loader.GetString(key);
+
+    public static string Format(string key, params object[] args) => string.Format(Culture, Get(key), args);
+
+    public static string Of(Notice notice) => Format(notice.Key, notice.Args.Cast<object>().ToArray());
+
+    public static string Failure(Exception error) => Get(Failures.Key(error));
+}

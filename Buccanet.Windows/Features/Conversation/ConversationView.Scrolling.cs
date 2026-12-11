@@ -1,0 +1,160 @@
+using Buccanet.Windows.Localization;
+using Buccanet.Windows.Rules;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>
+/// Where the reader is: older pages load as they near the top while the viewport stays put, a message that arrives
+/// never pulls them down while they read above, and a button with the count of new messages takes them back.
+/// </summary>
+public sealed partial class ConversationView
+{
+    private const double NearEdge = 480;
+    private const double BottomSlack = 24;
+    private bool _atBottom = true;
+    private int _newCount;
+    private DispatcherQueueTimer? _readPace;
+
+    private void AttachScrolling()
+    {
+        _readPace = DispatcherQueue.CreateTimer();
+        _readPace.Interval = TimeSpan.FromMilliseconds(600);
+        _readPace.IsRepeating = false;
+        _readPace.Tick += async (_, _) => await MarkReadAsync();
+    }
+
+    private async void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
+    {
+        _atBottom = Scroller.VerticalOffset >= Scroller.ScrollableHeight - BottomSlack;
+        if (_atBottom && _timeline?.GapAfter != true)
+        {
+            _newCount = 0;
+            ShowJump(false);
+            _readPace?.Start();
+        }
+        else if (Scroller.ScrollableHeight - Scroller.VerticalOffset > Scroller.ViewportHeight)
+        {
+            ShowJump(true);
+        }
+        if (e.IsIntermediate || _timeline is null) return;
+        if (Scroller.VerticalOffset < NearEdge) await _timeline.LoadOlderAsync();
+        else if (Scroller.ScrollableHeight - Scroller.VerticalOffset < NearEdge) await _timeline.LoadNewerAsync();
+    }
+
+    private async Task MarkReadAsync()
+    {
+        if (!WindowActive || !_atBottom || _timeline is null) return;
+        try
+        {
+            await _timeline.MarkReadAsync();
+        }
+        catch (Exception)
+        {
+            // Offline: the next look at the bottom of the room records it.
+        }
+    }
+
+    private void OnTimelineChanged(TimelineChange change)
+    {
+        switch (change.Kind)
+        {
+            case TimelineChangeKind.Reset:
+                AfterLayout(Settle);
+                break;
+            case TimelineChangeKind.Newer when change.OwnSent || (_atBottom && _timeline?.GapAfter != true):
+                AfterLayout(ToBottom);
+                break;
+            case TimelineChangeKind.Newer when change.FromOthers > 0:
+                _newCount += change.FromOthers;
+                ShowJump(true);
+                break;
+        }
+    }
+
+    /// <summary>After a room opens: at the message a jump aims at, at the first unread one, else at the newest.</summary>
+    private void Settle()
+    {
+        if (_target is { } target)
+        {
+            _target = null;
+            Reveal(target, flash: true);
+            return;
+        }
+        var unread = _timeline!.Rows.IndexFromKey(UnreadRow.UnreadKey);
+        if (unread >= 0)
+        {
+            BringIntoView(unread, 0.1);
+            return;
+        }
+        ToBottom();
+    }
+
+    private void ToBottom()
+    {
+        Scroller.UpdateLayout();
+        Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
+        AfterLayout(() => Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true));
+        _readPace?.Start();
+    }
+
+    private async void OnJumpToLatest(object sender, RoutedEventArgs e)
+    {
+        if (_timeline is null) return;
+        await _timeline.LatestAsync();
+        _newCount = 0;
+        ShowJump(false);
+        AfterLayout(ToBottom);
+    }
+
+    private void ShowJump(bool shown)
+    {
+        JumpButton.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        NewCount.Visibility = _newCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+        NewCount.Value = _newCount;
+    }
+
+    /// <summary>Jumps to a message, loading the window around it when needed, and highlights it briefly.</summary>
+    private async Task RevealAsync(string messageId)
+    {
+        if (_timeline is null) return;
+        if (!await _timeline.EnsureLoadedAsync(messageId))
+        {
+            Context.ShowNotice(Strings.Get("MessageUnavailable"));
+            return;
+        }
+        AfterLayout(() => Reveal(messageId, flash: true));
+    }
+
+    private void Reveal(string messageId, bool flash)
+    {
+        var index = _timeline!.Rows.IndexFromKey(messageId);
+        if (index < 0) return;
+        var element = BringIntoView(index, 0.35);
+        if (flash && element is MessageBubble bubble) bubble.Flash();
+    }
+
+    private UIElement BringIntoView(int index, double ratio)
+    {
+        var element = Timeline.GetOrCreateElement(index);
+        element.UpdateLayout();
+        element.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = ratio, AnimationDesired = false });
+        return element;
+    }
+
+    /// <summary>The elements the repeater has realized now, around the viewport.</summary>
+    private IEnumerable<UIElement> Realized()
+    {
+        if (_timeline is null) yield break;
+        for (var i = 0; i < _timeline.Rows.Count; i++)
+        {
+            if (Timeline.TryGetElement(i) is { } element) yield return element;
+        }
+    }
+
+    private void AfterLayout(Action action) => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => action());
+
+    public void JumpTo(string messageId) => _ = RevealAsync(messageId);
+}

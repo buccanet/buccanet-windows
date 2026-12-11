@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Buccanet.Windows.Features.Conversation.MessageBubble"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsTabStop="True"
+             UseSystemFocusVisuals="True"
+             DoubleTapped="OnDoubleTapped"
+             ContextRequested="OnContextRequested"
+             PointerEntered="OnPointerEntered"
+             PointerExited="OnPointerExited"
+             ManipulationStarted="OnSwipeStarted"
+             ManipulationDelta="OnSwipeDelta"
+             ManipulationCompleted="OnSwipeCompleted">
+    <Grid x:Name="RowGrid" ColumnSpacing="{StaticResource Space2}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <CheckBox x:Name="SelectBox" MinWidth="32" VerticalAlignment="Center" Visibility="Collapsed" Click="OnSelectToggled" />
+        <FontIcon x:Name="SwipeReplyIcon" Grid.Column="1" Glyph="&#xE97A;" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" />
+        <Grid x:Name="Bubble" Grid.Column="1" MaxWidth="{StaticResource BubbleMaxWidth}" HorizontalAlignment="Left">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="SwipeShift" />
+            </Grid.RenderTransform>
+            <Border x:Name="OtherSurface" Background="{ThemeResource BubbleOtherBrush}" BorderBrush="{ThemeResource BubbleStrokeBrush}" BorderThickness="1" />
+            <Border x:Name="OwnSurface" Background="{ThemeResource BubbleOwnBrush}" Visibility="Collapsed" />
+            <Border x:Name="CustomSurface" Visibility="Collapsed" />
+            <Border x:Name="FlashSurface" Background="{ThemeResource HighlightBrush}" Opacity="0" IsHitTestVisible="False" />
+            <StackPanel x:Name="Stack" Padding="{StaticResource BubblePadding}" Spacing="{StaticResource Space1}">
+                <TextBlock x:Name="AuthorText" Style="{StaticResource AuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
+                <TextBlock x:Name="AgentAuthorText" Style="{StaticResource AgentAuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
+                <StackPanel x:Name="ForwardedLabel" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
+                    <FontIcon Glyph="&#xE72A;" FontSize="10" Foreground="{ThemeResource MetaBrush}" />
+                    <TextBlock x:Uid="ForwardedLabel" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" />
+                </StackPanel>
+                <Button x:Name="QuoteCard" Visibility="Collapsed" Click="OnQuote" Padding="0" BorderThickness="0" CornerRadius="6"
+                        Background="{ThemeResource QuoteBrush}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Grid ColumnSpacing="{StaticResource Space2}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Width="3" Fill="{ThemeResource AccentLineBrush}" />
+                        <StackPanel Grid.Column="1" Padding="0,4,8,4">
+                            <TextBlock x:Name="QuoteAuthor" Style="{StaticResource AuthorTextStyle}" />
+                            <TextBlock x:Name="QuoteText" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
+                <Grid x:Name="TextArea">
+                    <RichTextBlock x:Name="Body" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                    <StackPanel x:Name="Meta" Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                        <FontIcon x:Name="TimerMark" Glyph="&#xE916;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <FontIcon x:Name="PinMark" Glyph="&#xE718;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <FontIcon x:Name="StarMark" Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <TextBlock x:Name="EditedText" x:Uid="EditedLabel" Style="{StaticResource MetaTextStyle}" Visibility="Collapsed" />
+                        <TextBlock x:Name="TimeText" Style="{StaticResource MetaTextStyle}" />
+                        <Grid x:Name="Ticks" Width="20" Visibility="Collapsed">
+                            <FontIcon x:Name="PendingTick" Glyph="&#xE823;" FontSize="11" Foreground="{ThemeResource MetaBrush}" />
+                            <FontIcon x:Name="SentTick" Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource MetaBrush}" />
+                            <Grid x:Name="DeliveredTicks">
+                                <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource MetaBrush}" HorizontalAlignment="Left" />
+                                <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource MetaBrush}" HorizontalAlignment="Left" Margin="5,0,0,0" />
+                            </Grid>
+                            <Grid x:Name="ReadTicks">
+                                <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource ReadTickBrush}" HorizontalAlignment="Left" />
+                                <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource ReadTickBrush}" HorizontalAlignment="Left" Margin="5,0,0,0" />
+                            </Grid>
+                            <FontIcon x:Name="FailedTick" Glyph="&#xE783;" FontSize="11" Foreground="{ThemeResource FailureBrush}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="UnsupportedNote" x:Uid="UnsupportedNote" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" TextWrapping="Wrap" Visibility="Collapsed" />
+                <StackPanel x:Name="FailedActions" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
+                    <TextBlock x:Name="FailureText" Style="{StaticResource MetaTextStyle}" Foreground="{ThemeResource FailureBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <HyperlinkButton x:Name="RetryButton" x:Uid="RetryButton" Click="OnRetry" />
+                    <HyperlinkButton x:Name="DiscardButton" x:Uid="DiscardButton" Click="OnDiscard" />
+                </StackPanel>
+            </StackPanel>
+            <Button x:Name="HoverMenuButton" x:Uid="MessageActionsButton" Style="{StaticResource IconButtonStyle}" MinWidth="28" MinHeight="28" Padding="4"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" Opacity="0" Click="OnHoverMenu">
+                <FontIcon Glyph="&#xE70D;" FontSize="12" />
+            </Button>
+        </Grid>
+        <StackPanel x:Name="ReactionPills" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space1}" Margin="8,-6,8,0" HorizontalAlignment="Left" />
+    </Grid>
+</UserControl>

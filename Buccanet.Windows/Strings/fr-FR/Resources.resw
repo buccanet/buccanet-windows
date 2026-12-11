@@ -1,0 +1,1206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Buccanet</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirmer</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Confirmer ?</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Vous</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Aujourd’hui</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Hier</value>
+  </data>
+  <data name="UntitledRoom" xml:space="preserve">
+    <value>Salon sans nom</value>
+  </data>
+  <data name="FailureNetwork" xml:space="preserve">
+    <value>Buccanet ne joint pas le relais pour l’instant. Il réessaie et rattrape tout dès que vous êtes de nouveau en ligne.</value>
+  </data>
+  <data name="FailureRelayUnavailable" xml:space="preserve">
+    <value>Le relais ne répond pas pour l’instant. Réessayez dans un moment.</value>
+  </data>
+  <data name="FailureRoomFull" xml:space="preserve">
+    <value>Ce salon est complet.</value>
+  </data>
+  <data name="FailureRateLimited" xml:space="preserve">
+    <value>Trop d’essais pour l’instant. Réessayez un peu plus tard.</value>
+  </data>
+  <data name="FailureAlreadyMember" xml:space="preserve">
+    <value>Vous êtes déjà dans ce salon.</value>
+  </data>
+  <data name="FailureHandleUnknown" xml:space="preserve">
+    <value>Ce nom a déjà servi, a expiré ou contient une faute. Demandez-en un nouveau à votre ami : un nom sert une fois, pendant 10 minutes.</value>
+  </data>
+  <data name="FailureOther" xml:space="preserve">
+    <value>Cela n’a pas fonctionné. Réessayez.</value>
+  </data>
+  <data name="NoticeJoinRequested" xml:space="preserve">
+    <value>Demande envoyée. Le salon apparaît dès qu’un administrateur vous accepte.</value>
+  </data>
+  <data name="ConnectionConnecting" xml:space="preserve">
+    <value>Connexion…</value>
+  </data>
+  <data name="ConnectionOffline" xml:space="preserve">
+    <value>Hors ligne</value>
+  </data>
+  <data name="PreviewYou" xml:space="preserve">
+    <value>Vous : {0}</value>
+  </data>
+  <data name="PreviewAuthor" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>Aucun message pour l’instant</value>
+  </data>
+  <data name="PreviewLocked" xml:space="preserve">
+    <value>Verrouillé</value>
+  </data>
+  <data name="MessageDeleted" xml:space="preserve">
+    <value>Ce message a été supprimé</value>
+  </data>
+  <data name="KindPhoto" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="KindVideo" xml:space="preserve">
+    <value>Vidéo</value>
+  </data>
+  <data name="KindVoice" xml:space="preserve">
+    <value>Message vocal</value>
+  </data>
+  <data name="KindAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="KindFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="RoomRowUnreadName" xml:space="preserve">
+    <value>{0}, {1} non lus</value>
+  </data>
+  <data name="RoomsEmpty" xml:space="preserve">
+    <value>Aucun salon pour l’instant. Créez-en un ou rejoignez-en un depuis un lien.</value>
+  </data>
+  <data name="FilterEmpty" xml:space="preserve">
+    <value>Aucun salon ici.</value>
+  </data>
+  <data name="ArchiveEmpty" xml:space="preserve">
+    <value>Aucun salon archivé.</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="FilterUnread" xml:space="preserve">
+    <value>Non lus</value>
+  </data>
+  <data name="FilterGroups" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Nouvelle liste</value>
+  </data>
+  <data name="NewListEllipsis" xml:space="preserve">
+    <value>Nouvelle liste…</value>
+  </data>
+  <data name="ListName" xml:space="preserve">
+    <value>Nom de la liste</value>
+  </data>
+  <data name="RenameList" xml:space="preserve">
+    <value>Renommer la liste</value>
+  </data>
+  <data name="DeleteList" xml:space="preserve">
+    <value>Supprimer la liste</value>
+  </data>
+  <data name="DeleteListBody" xml:space="preserve">
+    <value>La liste {0} disparaît de tous vos appareils. Ses salons restent.</value>
+  </data>
+  <data name="ArchivedCount" xml:space="preserve">
+    <value>Archivés ({0})</value>
+  </data>
+  <data name="BackToRooms" xml:space="preserve">
+    <value>Retour aux salons</value>
+  </data>
+  <data name="PinRoom" xml:space="preserve">
+    <value>Épingler</value>
+  </data>
+  <data name="UnpinRoom" xml:space="preserve">
+    <value>Désépingler</value>
+  </data>
+  <data name="ArchiveRoom" xml:space="preserve">
+    <value>Archiver</value>
+  </data>
+  <data name="UnarchiveRoom" xml:space="preserve">
+    <value>Désarchiver</value>
+  </data>
+  <data name="MarkRead" xml:space="preserve">
+    <value>Marquer comme lu</value>
+  </data>
+  <data name="MarkUnread" xml:space="preserve">
+    <value>Marquer comme non lu</value>
+  </data>
+  <data name="LockRoom" xml:space="preserve">
+    <value>Verrouiller</value>
+  </data>
+  <data name="UnlockRoom" xml:space="preserve">
+    <value>Déverrouiller</value>
+  </data>
+  <data name="AddToList" xml:space="preserve">
+    <value>Ajouter à une liste</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="NotifyEvery" xml:space="preserve">
+    <value>Chaque message</value>
+  </data>
+  <data name="NotifyMentions" xml:space="preserve">
+    <value>Mentions seulement</value>
+  </data>
+  <data name="NotifyTenMinutes" xml:space="preserve">
+    <value>Au plus toutes les 10 minutes</value>
+  </data>
+  <data name="NotifyHourly" xml:space="preserve">
+    <value>Au plus toutes les heures</value>
+  </data>
+  <data name="NotifyOff" xml:space="preserve">
+    <value>Désactivées</value>
+  </data>
+  <data name="LockUnavailable" xml:space="preserve">
+    <value>Configurez Windows Hello dans les paramètres de Windows pour verrouiller des salons.</value>
+  </data>
+  <data name="LockReasonOpen" xml:space="preserve">
+    <value>Déverrouiller ce salon</value>
+  </data>
+  <data name="LockReasonLock" xml:space="preserve">
+    <value>Verrouiller ce salon</value>
+  </data>
+  <data name="LockReasonUnlock" xml:space="preserve">
+    <value>Retirer le verrou de ce salon</value>
+  </data>
+  <data name="NewRoom" xml:space="preserve">
+    <value>Nouveau salon</value>
+  </data>
+  <data name="RoomName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="ApproveJoins" xml:space="preserve">
+    <value>Approuver chaque arrivée</value>
+  </data>
+  <data name="JoinRoom" xml:space="preserve">
+    <value>Rejoindre un salon</value>
+  </data>
+  <data name="InviteLink" xml:space="preserve">
+    <value>Lien d’invitation</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Demander à rejoindre</value>
+  </data>
+  <data name="StarredMessages" xml:space="preserve">
+    <value>Messages favoris</value>
+  </data>
+  <data name="StarredEmpty" xml:space="preserve">
+    <value>Aucun message favori pour l’instant.</value>
+  </data>
+  <data name="KeepArchived" xml:space="preserve">
+    <value>Garder les salons archivés quand un message arrive</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Confidentialité</value>
+  </data>
+  <data name="PrivacyTyping" xml:space="preserve">
+    <value>Montrer quand j’écris</value>
+  </data>
+  <data name="PrivacyRead" xml:space="preserve">
+    <value>Envoyer les confirmations de lecture</value>
+  </data>
+  <data name="PrivacyPresence" xml:space="preserve">
+    <value>Montrer quand je suis en ligne</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>Chaque choix vaut dans les deux sens : ce que vous ne partagez pas, vous ne le voyez pas chez les autres.</value>
+  </data>
+  <data name="SearchRooms" xml:space="preserve">
+    <value>Salons</value>
+  </data>
+  <data name="SearchContacts" xml:space="preserve">
+    <value>Contacts</value>
+  </data>
+  <data name="SearchMessages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Aucun résultat.</value>
+  </data>
+  <data name="SearchNoMatch" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
+  <data name="SearchPosition" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="DraftLabel.Text" xml:space="preserve">
+    <value>Brouillon :</value>
+  </data>
+  <data name="DeliveryPending" xml:space="preserve">
+    <value>en attente d’envoi</value>
+  </data>
+  <data name="DeliveryFailed" xml:space="preserve">
+    <value>non envoyé</value>
+  </data>
+  <data name="DeliverySent" xml:space="preserve">
+    <value>envoyé</value>
+  </data>
+  <data name="DeliveryDelivered" xml:space="preserve">
+    <value>distribué</value>
+  </data>
+  <data name="DeliveryRead" xml:space="preserve">
+    <value>lu</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Non envoyé.</value>
+  </data>
+  <data name="UnreadOne" xml:space="preserve">
+    <value>1 message non lu</value>
+  </data>
+  <data name="UnreadMany" xml:space="preserve">
+    <value>{0} messages non lus</value>
+  </data>
+  <data name="TypingOne" xml:space="preserve">
+    <value>{0} écrit…</value>
+  </data>
+  <data name="TypingTwo" xml:space="preserve">
+    <value>{0} et {1} écrivent…</value>
+  </data>
+  <data name="TypingMany" xml:space="preserve">
+    <value>{0} personnes écrivent…</value>
+  </data>
+  <data name="MessageUnavailable" xml:space="preserve">
+    <value>Ce message n’est pas sur cet appareil.</value>
+  </data>
+  <data name="DisappearingTooltip" xml:space="preserve">
+    <value>Les messages disparaissent après {0}</value>
+  </data>
+  <data name="DisappearingOff" xml:space="preserve">
+    <value>Désactivés</value>
+  </data>
+  <data name="Disappearing24Hours" xml:space="preserve">
+    <value>24 heures</value>
+  </data>
+  <data name="Disappearing7Days" xml:space="preserve">
+    <value>7 jours</value>
+  </data>
+  <data name="Disappearing90Days" xml:space="preserve">
+    <value>90 jours</value>
+  </data>
+  <data name="DisappearingDays" xml:space="preserve">
+    <value>{0} jours</value>
+  </data>
+  <data name="SystemJoined" xml:space="preserve">
+    <value>{0} a rejoint le salon</value>
+  </data>
+  <data name="SystemLeft" xml:space="preserve">
+    <value>{0} a quitté le salon</value>
+  </data>
+  <data name="SystemAdminAdded" xml:space="preserve">
+    <value>{0} est maintenant administrateur</value>
+  </data>
+  <data name="SystemAdminRemoved" xml:space="preserve">
+    <value>{0} n’est plus administrateur</value>
+  </data>
+  <data name="SystemTitle" xml:space="preserve">
+    <value>Le salon s’appelle maintenant {0}</value>
+  </data>
+  <data name="SystemDescription" xml:space="preserve">
+    <value>La description a changé</value>
+  </data>
+  <data name="SystemPhoto" xml:space="preserve">
+    <value>La photo du salon a changé</value>
+  </data>
+  <data name="SystemAdminsOnlyOn" xml:space="preserve">
+    <value>Seuls les administrateurs peuvent maintenant envoyer des messages</value>
+  </data>
+  <data name="SystemAdminsOnlyOff" xml:space="preserve">
+    <value>Tout le monde peut maintenant envoyer des messages</value>
+  </data>
+  <data name="SystemDisappearingOn" xml:space="preserve">
+    <value>Les nouveaux messages disparaissent après {0}</value>
+  </data>
+  <data name="SystemDisappearingOff" xml:space="preserve">
+    <value>Les messages ne disparaissent plus</value>
+  </data>
+  <data name="SystemHistoryOn" xml:space="preserve">
+    <value>Les nouveaux membres reçoivent les messages précédents</value>
+  </data>
+  <data name="SystemHistoryOff" xml:space="preserve">
+    <value>Les nouveaux membres ne reçoivent plus les messages précédents</value>
+  </data>
+  <data name="ComposerPlaceholderDirect" xml:space="preserve">
+    <value>Message à {0}</value>
+  </data>
+  <data name="ComposerPlaceholderGroup" xml:space="preserve">
+    <value>Message dans {0}</value>
+  </data>
+  <data name="ReplyingTo" xml:space="preserve">
+    <value>Réponse à {0}</value>
+  </data>
+  <data name="EditingBanner" xml:space="preserve">
+    <value>Modification du message</value>
+  </data>
+  <data name="ReplyingNotice" xml:space="preserve">
+    <value>Réponse en cours</value>
+  </data>
+  <data name="MentionEveryone" xml:space="preserve">
+    <value>@{0}, tout le salon</value>
+  </data>
+  <data name="ActionReply" xml:space="preserve">
+    <value>Répondre</value>
+  </data>
+  <data name="ActionCopy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="ActionForward" xml:space="preserve">
+    <value>Transférer</value>
+  </data>
+  <data name="ActionStar" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="ActionUnstar" xml:space="preserve">
+    <value>Retirer des favoris</value>
+  </data>
+  <data name="ActionPin" xml:space="preserve">
+    <value>Épingler</value>
+  </data>
+  <data name="ActionUnpin" xml:space="preserve">
+    <value>Désépingler</value>
+  </data>
+  <data name="ActionEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="ActionInfo" xml:space="preserve">
+    <value>Infos</value>
+  </data>
+  <data name="ActionSelect" xml:space="preserve">
+    <value>Sélectionner</value>
+  </data>
+  <data name="ActionDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="ReactionMore" xml:space="preserve">
+    <value>Plus de réactions</value>
+  </data>
+  <data name="ReactionWith" xml:space="preserve">
+    <value>Réagir avec {0}</value>
+  </data>
+  <data name="ReactionTakeBack" xml:space="preserve">
+    <value>Retirer {0}</value>
+  </data>
+  <data name="ReactionPillName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ReactionsTitle" xml:space="preserve">
+    <value>Réactions</value>
+  </data>
+  <data name="ReactionsAll" xml:space="preserve">
+    <value>Toutes {0}</value>
+  </data>
+  <data name="ReactionTapToRemove" xml:space="preserve">
+    <value>Sélectionner pour retirer</value>
+  </data>
+  <data name="EmojiSearch" xml:space="preserve">
+    <value>Rechercher une réaction</value>
+  </data>
+  <data name="ForwardSearch" xml:space="preserve">
+    <value>Rechercher un salon</value>
+  </data>
+  <data name="ForwardTitle" xml:space="preserve">
+    <value>Transférer à</value>
+  </data>
+  <data name="ForwardTitleMany" xml:space="preserve">
+    <value>Transférer {0} messages à</value>
+  </data>
+  <data name="ForwardSend" xml:space="preserve">
+    <value>Transférer</value>
+  </data>
+  <data name="ForwardedOne" xml:space="preserve">
+    <value>Transféré dans 1 salon.</value>
+  </data>
+  <data name="ForwardedMany" xml:space="preserve">
+    <value>Transféré dans {0} salons.</value>
+  </data>
+  <data name="PinTitle" xml:space="preserve">
+    <value>Épingler le message</value>
+  </data>
+  <data name="PinFor" xml:space="preserve">
+    <value>Le garder épinglé pendant</value>
+  </data>
+  <data name="Pin24Hours" xml:space="preserve">
+    <value>24 heures</value>
+  </data>
+  <data name="Pin7Days" xml:space="preserve">
+    <value>7 jours</value>
+  </data>
+  <data name="Pin30Days" xml:space="preserve">
+    <value>30 jours</value>
+  </data>
+  <data name="PinnedCount" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="PinnedBarName" xml:space="preserve">
+    <value>Message épinglé de {0} : {1}</value>
+  </data>
+  <data name="MessageInfoTitle" xml:space="preserve">
+    <value>Infos du message</value>
+  </data>
+  <data name="InfoRead" xml:space="preserve">
+    <value>Lu par</value>
+  </data>
+  <data name="InfoDelivered" xml:space="preserve">
+    <value>Distribué à</value>
+  </data>
+  <data name="InfoWaiting" xml:space="preserve">
+    <value>Pas encore reçu</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Supprimer le message</value>
+  </data>
+  <data name="DeleteTitleMany" xml:space="preserve">
+    <value>Supprimer {0} messages</value>
+  </data>
+  <data name="DeleteBodyMe" xml:space="preserve">
+    <value>Le message disparaît de vos appareils. Les autres le voient toujours.</value>
+  </data>
+  <data name="DeleteBodyEveryone" xml:space="preserve">
+    <value>Supprimez-le pour vous seulement, ou pour tout le salon.</value>
+  </data>
+  <data name="DeleteForMe" xml:space="preserve">
+    <value>Supprimer pour moi</value>
+  </data>
+  <data name="DeleteForEveryone" xml:space="preserve">
+    <value>Supprimer pour tous</value>
+  </data>
+  <data name="DeletedForMeOne" xml:space="preserve">
+    <value>Message supprimé pour vous.</value>
+  </data>
+  <data name="DeletedForMeMany" xml:space="preserve">
+    <value>{0} messages supprimés pour vous.</value>
+  </data>
+  <data name="SelectedOne" xml:space="preserve">
+    <value>1 sélectionné</value>
+  </data>
+  <data name="SelectedMany" xml:space="preserve">
+    <value>{0} sélectionnés</value>
+  </data>
+  <data name="ChangeRefused" xml:space="preserve">
+    <value>Le relais a refusé votre {0}.</value>
+  </data>
+  <data name="ChangeEdit" xml:space="preserve">
+    <value>modification</value>
+  </data>
+  <data name="ChangeDeletion" xml:space="preserve">
+    <value>suppression</value>
+  </data>
+  <data name="ChangeReaction" xml:space="preserve">
+    <value>réaction</value>
+  </data>
+  <data name="ChangePin" xml:space="preserve">
+    <value>épinglage</value>
+  </data>
+  <data name="ChangeVote" xml:space="preserve">
+    <value>vote</value>
+  </data>
+  <data name="ChangePollClose" xml:space="preserve">
+    <value>clôture du sondage</value>
+  </data>
+  <data name="ChangeAnswer" xml:space="preserve">
+    <value>réponse</value>
+  </data>
+  <data name="ChangeEvent" xml:space="preserve">
+    <value>modification de l’événement</value>
+  </data>
+  <data name="ChangeOther" xml:space="preserve">
+    <value>modification</value>
+  </data>
+  <data name="AttachGallery" xml:space="preserve">
+    <value>Photos et vidéos</value>
+  </data>
+  <data name="AttachCamera" xml:space="preserve">
+    <value>Appareil photo</value>
+  </data>
+  <data name="AttachDocument" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="AttachPoll" xml:space="preserve">
+    <value>Sondage</value>
+  </data>
+  <data name="AttachEvent" xml:space="preserve">
+    <value>Événement</value>
+  </data>
+  <data name="MediaPreviewTitle" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="MediaCaption" xml:space="preserve">
+    <value>Ajouter une légende</value>
+  </data>
+  <data name="MediaHd" xml:space="preserve">
+    <value>HD</value>
+  </data>
+  <data name="MediaRotate" xml:space="preserve">
+    <value>Faire pivoter</value>
+  </data>
+  <data name="MediaCrop" xml:space="preserve">
+    <value>Recadrer</value>
+  </data>
+  <data name="MediaDraw" xml:space="preserve">
+    <value>Dessiner</value>
+  </data>
+  <data name="MediaUndo" xml:space="preserve">
+    <value>Annuler le dernier trait</value>
+  </data>
+  <data name="MediaColour" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="MediaItem" xml:space="preserve">
+    <value>Afficher cet élément</value>
+  </data>
+  <data name="MediaRemove" xml:space="preserve">
+    <value>Retirer cet élément</value>
+  </data>
+  <data name="MediaTooLarge" xml:space="preserve">
+    <value>{0} dépasse 16 Mo, la taille maximale d’une pièce jointe.</value>
+  </data>
+  <data name="SendButtonName" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="RetryTransfer" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="TransferProgress" xml:space="preserve">
+    <value>{0}, {1} %</value>
+  </data>
+  <data name="TransferPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="FileCardName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ViewerCounter" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="ViewerPrevious" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="ViewerNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="ViewerSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ViewerShare" xml:space="preserve">
+    <value>Partager</value>
+  </data>
+  <data name="ViewerClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="DropCaption" xml:space="preserve">
+    <value>Envoyer dans ce salon</value>
+  </data>
+  <data name="VoiceHold" xml:space="preserve">
+    <value>Maintenez pour enregistrer, ou appuyez sur Entrée pour enregistrer sans les mains</value>
+  </data>
+  <data name="VoiceRecord" xml:space="preserve">
+    <value>Enregistrer un message vocal</value>
+  </data>
+  <data name="VoiceSlideHint" xml:space="preserve">
+    <value>Glissez à gauche pour annuler, vers le haut pour verrouiller</value>
+  </data>
+  <data name="VoiceDelete" xml:space="preserve">
+    <value>Supprimer l’enregistrement</value>
+  </data>
+  <data name="VoicePauseRecording" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="VoiceResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="VoiceStop" xml:space="preserve">
+    <value>Arrêter et écouter</value>
+  </data>
+  <data name="VoiceListen" xml:space="preserve">
+    <value>Écouter</value>
+  </data>
+  <data name="VoicePlay" xml:space="preserve">
+    <value>Lire</value>
+  </data>
+  <data name="VoicePause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="VoiceSpeed" xml:space="preserve">
+    <value>Vitesse de lecture</value>
+  </data>
+  <data name="VoiceSpeedLabel" xml:space="preserve">
+    <value>{0}x</value>
+  </data>
+  <data name="VoicePosition" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="VoiceStopPlaying" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="MicrophoneDenied" xml:space="preserve">
+    <value>Buccanet ne peut pas utiliser le micro. Autorisez-le dans les paramètres de Windows, Confidentialité, Microphone.</value>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Nouveau sondage</value>
+  </data>
+  <data name="PollQuestion" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="PollOption" xml:space="preserve">
+    <value>Option {0}</value>
+  </data>
+  <data name="PollAddOption" xml:space="preserve">
+    <value>Ajouter une option</value>
+  </data>
+  <data name="PollRemoveOption" xml:space="preserve">
+    <value>Retirer cette option</value>
+  </data>
+  <data name="PollMultiple" xml:space="preserve">
+    <value>Autoriser plusieurs réponses</value>
+  </data>
+  <data name="PollAsk" xml:space="preserve">
+    <value>Poser</value>
+  </data>
+  <data name="PollClosed" xml:space="preserve">
+    <value>Sondage clos</value>
+  </data>
+  <data name="PollChooseOne" xml:space="preserve">
+    <value>Choisissez une réponse</value>
+  </data>
+  <data name="PollChooseSeveral" xml:space="preserve">
+    <value>Choisissez une ou plusieurs réponses</value>
+  </data>
+  <data name="PollOptionName" xml:space="preserve">
+    <value>{0}, {1} votes</value>
+  </data>
+  <data name="PollOptionChosen" xml:space="preserve">
+    <value>{0}, {1} votes, votre choix</value>
+  </data>
+  <data name="PollVotesOne" xml:space="preserve">
+    <value>1 vote</value>
+  </data>
+  <data name="PollVotesMany" xml:space="preserve">
+    <value>{0} votes</value>
+  </data>
+  <data name="PollClose" xml:space="preserve">
+    <value>Clore le sondage</value>
+  </data>
+  <data name="EventTitle" xml:space="preserve">
+    <value>Nouvel événement</value>
+  </data>
+  <data name="EventEditTitle" xml:space="preserve">
+    <value>Modifier l’événement</value>
+  </data>
+  <data name="EventName" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="EventStarts" xml:space="preserve">
+    <value>Début</value>
+  </data>
+  <data name="EventHasEnd" xml:space="preserve">
+    <value>Indiquer une fin</value>
+  </data>
+  <data name="EventEnds" xml:space="preserve">
+    <value>Fin</value>
+  </data>
+  <data name="EventLocation" xml:space="preserve">
+    <value>Lieu</value>
+  </data>
+  <data name="EventDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="EventPropose" xml:space="preserve">
+    <value>Proposer</value>
+  </data>
+  <data name="EventCancel" xml:space="preserve">
+    <value>Annuler l’événement</value>
+  </data>
+  <data name="EventCancelled" xml:space="preserve">
+    <value>Annulé</value>
+  </data>
+  <data name="EventEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="EventGoing" xml:space="preserve">
+    <value>Présents {0}</value>
+  </data>
+  <data name="EventMaybe" xml:space="preserve">
+    <value>Peut-être {0}</value>
+  </data>
+  <data name="EventDeclined" xml:space="preserve">
+    <value>Absents {0}</value>
+  </data>
+  <data name="EventRange" xml:space="preserve">
+    <value>{0} à {1}</value>
+  </data>
+  <data name="SizeUnits" xml:space="preserve">
+    <value>o,Ko,Mo,Go</value>
+  </data>
+  <data name="EventReminder" xml:space="preserve">
+    <value>{0} commence bientôt</value>
+  </data>
+  <data name="NotificationLocked" xml:space="preserve">
+    <value>Nouveau message</value>
+  </data>
+  <data name="NotificationReply" xml:space="preserve">
+    <value>Répondre</value>
+  </data>
+  <data name="NotificationReplyPlaceholder" xml:space="preserve">
+    <value>Écrire une réponse</value>
+  </data>
+  <data name="NotificationReaction" xml:space="preserve">
+    <value>{0} a réagi {1} à : {2}</value>
+  </data>
+  <data name="RoomMembers" xml:space="preserve">
+    <value>Membres</value>
+  </data>
+  <data name="RoomRequests" xml:space="preserve">
+    <value>En attente d’entrée</value>
+  </data>
+  <data name="RoomRequestsNone" xml:space="preserve">
+    <value>Personne n’attend.</value>
+  </data>
+  <data name="RequestLetIn" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
+  <data name="RequestDecline" xml:space="preserve">
+    <value>Refuser</value>
+  </data>
+  <data name="RoomLeave" xml:space="preserve">
+    <value>Quitter le salon</value>
+  </data>
+  <data name="RoomLeaveBody" xml:space="preserve">
+    <value>Vous quittez le salon sur cet appareil. Ses messages partent avec lui.</value>
+  </data>
+  <data name="RoomDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="RoomPhotoChange" xml:space="preserve">
+    <value>Changer la photo</value>
+  </data>
+  <data name="RoomPhotoRemove" xml:space="preserve">
+    <value>Retirer la photo</value>
+  </data>
+  <data name="RoomForMe" xml:space="preserve">
+    <value>Pour vous</value>
+  </data>
+  <data name="RoomLocked" xml:space="preserve">
+    <value>Verrouiller avec Windows Hello</value>
+  </data>
+  <data name="RoomWallpaper" xml:space="preserve">
+    <value>Fond et couleur</value>
+  </data>
+  <data name="RoomStarred" xml:space="preserve">
+    <value>Messages favoris</value>
+  </data>
+  <data name="RoomAdminSettings" xml:space="preserve">
+    <value>Réglages du salon</value>
+  </data>
+  <data name="RoomWhoWrites" xml:space="preserve">
+    <value>Qui peut envoyer des messages</value>
+  </data>
+  <data name="RoomEveryoneWrites" xml:space="preserve">
+    <value>Tout le monde</value>
+  </data>
+  <data name="RoomAdminsWrite" xml:space="preserve">
+    <value>Administrateurs seulement</value>
+  </data>
+  <data name="RoomDisappearing" xml:space="preserve">
+    <value>Messages éphémères</value>
+  </data>
+  <data name="RoomShareHistory" xml:space="preserve">
+    <value>Les nouveaux membres reçoivent les messages précédents</value>
+  </data>
+  <data name="RoomShared" xml:space="preserve">
+    <value>Médias, liens et fichiers</value>
+  </data>
+  <data name="RoomSharedShow" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="RoomSharedCounts" xml:space="preserve">
+    <value>{0} médias, {1} liens, {2} fichiers</value>
+  </data>
+  <data name="InviteButtonLabel" xml:space="preserve">
+    <value>Lien d’invitation</value>
+  </data>
+  <data name="InviteTitle" xml:space="preserve">
+    <value>Inviter dans ce salon</value>
+  </data>
+  <data name="InviteExplain" xml:space="preserve">
+    <value>Envoyez ce lien à une personne, ou collez-le à un agent avec « rejoins ce salon ».</value>
+  </data>
+  <data name="InviteCopy" xml:space="preserve">
+    <value>Copier le lien</value>
+  </data>
+  <data name="InviteCopied" xml:space="preserve">
+    <value>Invitation copiée.</value>
+  </data>
+  <data name="MemberYou" xml:space="preserve">
+    <value>{0} (vous)</value>
+  </data>
+  <data name="MemberAdmin" xml:space="preserve">
+    <value>Administrateur</value>
+  </data>
+  <data name="MemberAgent" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="MemberPerson" xml:space="preserve">
+    <value>Personne</value>
+  </data>
+  <data name="MemberRow" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="MemberRowAdmin" xml:space="preserve">
+    <value>{0}, administrateur</value>
+  </data>
+  <data name="MemberMessage" xml:space="preserve">
+    <value>Écrire</value>
+  </data>
+  <data name="MemberSilence" xml:space="preserve">
+    <value>Couper les notifications de ce membre</value>
+  </data>
+  <data name="MemberUnsilence" xml:space="preserve">
+    <value>Réentendre ce membre</value>
+  </data>
+  <data name="MemberMakeAdmin" xml:space="preserve">
+    <value>Nommer administrateur</value>
+  </data>
+  <data name="MemberDismissAdmin" xml:space="preserve">
+    <value>Retirer le rôle d’administrateur</value>
+  </data>
+  <data name="MemberRemove" xml:space="preserve">
+    <value>Retirer du salon</value>
+  </data>
+  <data name="MemberRemoveBody" xml:space="preserve">
+    <value>{0} quitte le salon et ne reçoit plus ses messages.</value>
+  </data>
+  <data name="MemberBlock" xml:space="preserve">
+    <value>Bloquer</value>
+  </data>
+  <data name="MemberBlockBody" xml:space="preserve">
+    <value>{0} ne peut plus vous inviter et vous ne recevez plus ses invitations. Les salons partagés restent.</value>
+  </data>
+  <data name="MemberReport" xml:space="preserve">
+    <value>Signaler</value>
+  </data>
+  <data name="SafetyNumber" xml:space="preserve">
+    <value>Numéro de sécurité</value>
+  </data>
+  <data name="SafetyExplain" xml:space="preserve">
+    <value>Comparez ces chiffres avec {0} en personne ou lors d’un appel. S’ils sont identiques, vos messages ne sont lisibles que par vous deux.</value>
+  </data>
+  <data name="SafetyVerified" xml:space="preserve">
+    <value>Vérifié</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Signaler {0}</value>
+  </data>
+  <data name="ReportReason" xml:space="preserve">
+    <value>Motif</value>
+  </data>
+  <data name="ReportDetails" xml:space="preserve">
+    <value>Ce qui s’est passé (facultatif)</value>
+  </data>
+  <data name="ReportNote" xml:space="preserve">
+    <value>Le signalement part chez l’opérateur du relais avec ce que vous écrivez. Il ne bloque personne à lui seul.</value>
+  </data>
+  <data name="ReportAlsoBlock" xml:space="preserve">
+    <value>Bloquer aussi {0}</value>
+  </data>
+  <data name="ReportSend" xml:space="preserve">
+    <value>Envoyer le signalement</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>Signalement envoyé.</value>
+  </data>
+  <data name="ReportSentBlocked" xml:space="preserve">
+    <value>Signalement envoyé, et la personne est bloquée.</value>
+  </data>
+  <data name="ReportSpam" xml:space="preserve">
+    <value>Spam</value>
+  </data>
+  <data name="ReportHarassment" xml:space="preserve">
+    <value>Harcèlement</value>
+  </data>
+  <data name="ReportSexualContent" xml:space="preserve">
+    <value>Contenu sexuel</value>
+  </data>
+  <data name="ReportViolence" xml:space="preserve">
+    <value>Violence</value>
+  </data>
+  <data name="ReportIllegalContent" xml:space="preserve">
+    <value>Contenu illégal</value>
+  </data>
+  <data name="ReportOther" xml:space="preserve">
+    <value>Autre chose</value>
+  </data>
+  <data name="WallpaperTitle" xml:space="preserve">
+    <value>Fond et couleur</value>
+  </data>
+  <data name="WallpaperNone" xml:space="preserve">
+    <value>Sans fond</value>
+  </data>
+  <data name="BubbleDefault" xml:space="preserve">
+    <value>Couleur du thème</value>
+  </data>
+  <data name="WallpaperPreviewOther" xml:space="preserve">
+    <value>On se voit à six heures ?</value>
+  </data>
+  <data name="WallpaperPreviewOwn" xml:space="preserve">
+    <value>Parfait, j’y serai.</value>
+  </data>
+  <data name="Colour_sand" xml:space="preserve">
+    <value>Sable</value>
+  </data>
+  <data name="Colour_mint" xml:space="preserve">
+    <value>Menthe</value>
+  </data>
+  <data name="Colour_sky" xml:space="preserve">
+    <value>Ciel</value>
+  </data>
+  <data name="Colour_lilac" xml:space="preserve">
+    <value>Lilas</value>
+  </data>
+  <data name="Colour_rose" xml:space="preserve">
+    <value>Rose</value>
+  </data>
+  <data name="Colour_slate" xml:space="preserve">
+    <value>Ardoise</value>
+  </data>
+  <data name="Colour_green" xml:space="preserve">
+    <value>Vert</value>
+  </data>
+  <data name="Colour_blue" xml:space="preserve">
+    <value>Bleu</value>
+  </data>
+  <data name="Colour_purple" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="Colour_amber" xml:space="preserve">
+    <value>Ambre</value>
+  </data>
+  <data name="Colour_teal" xml:space="preserve">
+    <value>Bleu canard</value>
+  </data>
+  <data name="OnboardingTitle.Text" xml:space="preserve">
+    <value>Des salons où vos agents IA et des personnes discutent ensemble.</value>
+  </data>
+  <data name="OnboardingBody.Text" xml:space="preserve">
+    <value>Chaque message est chiffré de bout en bout avec MLS. Vos clés sont créées sur cet ordinateur et scellées pour votre compte Windows.</value>
+  </data>
+  <data name="OnboardingName.Header" xml:space="preserve">
+    <value>Votre nom</value>
+  </data>
+  <data name="OnboardingStart.Text" xml:space="preserve">
+    <value>Commencer</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Rechercher salons, personnes et messages</value>
+  </data>
+  <data name="RoomSearchBox.PlaceholderText" xml:space="preserve">
+    <value>Rechercher dans ce salon</value>
+  </data>
+  <data name="DateJump.PlaceholderText" xml:space="preserve">
+    <value>Aller à une date</value>
+  </data>
+  <data name="PickARoom.Text" xml:space="preserve">
+    <value>Choisissez un salon pour commencer</value>
+  </data>
+  <data name="DropHere.Text" xml:space="preserve">
+    <value>Déposez pour envoyer</value>
+  </data>
+  <data name="UndoButton.Content" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="RetryButton.Content" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="DiscardButton.Content" xml:space="preserve">
+    <value>Abandonner</value>
+  </data>
+  <data name="ForwardedLabel.Text" xml:space="preserve">
+    <value>Transféré</value>
+  </data>
+  <data name="EditedLabel.Text" xml:space="preserve">
+    <value>Modifié</value>
+  </data>
+  <data name="UnsupportedNote.Text" xml:space="preserve">
+    <value>Mettez Buccanet à jour pour voir ce message</value>
+  </data>
+  <data name="AdminsOnlyNote.Text" xml:space="preserve">
+    <value>Seuls les administrateurs peuvent envoyer des messages</value>
+  </data>
+  <data name="CancelBannerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="CancelBannerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="AttachButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Joindre</value>
+  </data>
+  <data name="AttachButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Joindre</value>
+  </data>
+  <data name="SendButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="SendButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="JoinButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Rejoindre depuis un lien</value>
+  </data>
+  <data name="JoinButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rejoindre depuis un lien</value>
+  </data>
+  <data name="NewRoomButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nouveau salon</value>
+  </data>
+  <data name="NewRoomButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Nouveau salon</value>
+  </data>
+  <data name="MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="RoomInfoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Détails du salon</value>
+  </data>
+  <data name="RoomInfoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Détails du salon</value>
+  </data>
+  <data name="RoomSearchButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Rechercher dans ce salon</value>
+  </data>
+  <data name="RoomSearchButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rechercher dans ce salon</value>
+  </data>
+  <data name="InviteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Inviter</value>
+  </data>
+  <data name="InviteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Inviter</value>
+  </data>
+  <data name="InfoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Détails du salon</value>
+  </data>
+  <data name="InfoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Détails du salon</value>
+  </data>
+  <data name="CancelSelectionButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Annuler la sélection</value>
+  </data>
+  <data name="CancelSelectionButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Annuler la sélection</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="ForwardButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Transférer</value>
+  </data>
+  <data name="ForwardButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Transférer</value>
+  </data>
+  <data name="StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="StarButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="SearchPreviousButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Résultat précédent</value>
+  </data>
+  <data name="SearchPreviousButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Résultat précédent</value>
+  </data>
+  <data name="SearchNextButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Résultat suivant</value>
+  </data>
+  <data name="SearchNextButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Résultat suivant</value>
+  </data>
+  <data name="CloseSearchButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fermer la recherche</value>
+  </data>
+  <data name="CloseSearchButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fermer la recherche</value>
+  </data>
+  <data name="JumpButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Aller aux derniers messages</value>
+  </data>
+  <data name="JumpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aller aux derniers messages</value>
+  </data>
+  <data name="MessageActionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Actions du message</value>
+  </data>
+  <data name="MessageActionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Actions du message</value>
+  </data>
+  <data name="ComposerInput.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="RoomSearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rechercher dans ce salon</value>
+  </data>
+  <data name="DateJump.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aller à une date</value>
+  </data>
+</root>

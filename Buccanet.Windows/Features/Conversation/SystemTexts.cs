@@ -1,0 +1,35 @@
+using Buccanet.Sdk;
+using Buccanet.Windows.Localization;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>What happened to a room, worded as the quiet centred line the timeline shows.</summary>
+public static class SystemTexts
+{
+    public static string Line(SystemEvent happened) => happened switch
+    {
+        SystemEvent.MemberJoined joined => Strings.Format("SystemJoined", joined.Name),
+        SystemEvent.MemberLeft left => Strings.Format("SystemLeft", left.Name),
+        SystemEvent.AdminAdded added => Strings.Format("SystemAdminAdded", added.Name),
+        SystemEvent.AdminRemoved removed => Strings.Format("SystemAdminRemoved", removed.Name),
+        SystemEvent.TitleChanged title => Strings.Format("SystemTitle", title.Title),
+        SystemEvent.DescriptionChanged => Strings.Get("SystemDescription"),
+        SystemEvent.PhotoChanged => Strings.Get("SystemPhoto"),
+        SystemEvent.AdminsOnly only => Strings.Get(only.On ? "SystemAdminsOnlyOn" : "SystemAdminsOnlyOff"),
+        SystemEvent.Disappearing disappearing => disappearing.Secs == 0
+            ? Strings.Get("SystemDisappearingOff")
+            : Strings.Format("SystemDisappearingOn", Disappearing(disappearing.Secs)),
+        SystemEvent.HistorySharing sharing => Strings.Get(sharing.On ? "SystemHistoryOn" : "SystemHistoryOff"),
+        _ => "",
+    };
+
+    /// <summary>A disappearing time as a person reads it: 24 hours, 7 days, 90 days, or off.</summary>
+    public static string Disappearing(uint secs) => secs switch
+    {
+        0 => Strings.Get("DisappearingOff"),
+        86_400 => Strings.Get("Disappearing24Hours"),
+        604_800 => Strings.Get("Disappearing7Days"),
+        7_776_000 => Strings.Get("Disappearing90Days"),
+        _ => Strings.Format("DisappearingDays", Math.Max(1, secs / 86_400)),
+    };
+}

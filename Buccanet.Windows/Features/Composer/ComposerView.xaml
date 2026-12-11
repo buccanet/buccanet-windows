@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Buccanet.Windows.Features.Composer.ComposerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:voice="using:Buccanet.Windows.Features.Voice">
+    <Grid Padding="16,8,16,12" RowSpacing="{StaticResource Space2}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="Banner" ColumnSpacing="{StaticResource Space3}" Padding="8,6,4,6" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource QuoteBrush}" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <FontIcon x:Name="BannerGlyph" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="BannerTitle" Style="{StaticResource AuthorTextStyle}" />
+                <TextBlock x:Name="BannerText" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <Button x:Uid="CancelBannerButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnCancelBanner">
+                <FontIcon Glyph="&#xE711;" FontSize="12" />
+            </Button>
+        </Grid>
+
+        <Border x:Name="MentionPanel" Grid.Row="1" Visibility="Collapsed" MaxHeight="220" CornerRadius="{StaticResource CardRadius}"
+                Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <ListView x:Name="MentionList" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnMentionClick" />
+        </Border>
+
+        <Grid x:Name="InputRow" Grid.Row="2" ColumnSpacing="{StaticResource Space2}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="AttachButton" x:Uid="AttachButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom">
+                <FontIcon Glyph="&#xE723;" FontSize="16" />
+                <Button.Flyout>
+                    <MenuFlyout x:Name="AttachMenu" Placement="TopEdgeAlignedLeft" />
+                </Button.Flyout>
+            </Button>
+            <TextBox x:Name="Input" x:Uid="ComposerInput" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="168"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" IsSpellCheckEnabled="True"
+                     PreviewKeyDown="OnInputKey" TextChanged="OnInputChanged" SelectionChanged="OnInputSelectionChanged"
+                     TextCompositionStarted="OnCompositionStarted" TextCompositionEnded="OnCompositionEnded" Paste="OnPaste"
+                     AutomationProperties.AutomationId="composer" />
+            <Grid Grid.Column="2" VerticalAlignment="Bottom">
+                <Button x:Name="SendButton" x:Uid="SendButton" Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource HitTarget}" MinHeight="{StaticResource HitTarget}"
+                        Padding="8" Click="OnSend" Visibility="Collapsed" AutomationProperties.AutomationId="send">
+                    <FontIcon Glyph="&#xE724;" FontSize="16" />
+                </Button>
+                <voice:VoiceRecorderButton x:Name="VoiceButton" />
+            </Grid>
+        </Grid>
+        <voice:VoiceRecordBar x:Name="RecordBar" Grid.Row="2" Visibility="Collapsed" />
+
+        <TextBlock x:Name="ReadOnlyNote" x:Uid="AdminsOnlyNote" Grid.Row="2" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center"
+                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,8" Visibility="Collapsed" />
+    </Grid>
+</UserControl>

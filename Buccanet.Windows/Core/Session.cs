@@ -1,23 +1,42 @@
-using System.Collections.ObjectModel;
 using Buccanet.Sdk;
 
 namespace Buccanet.Windows.Core;
 
-/// <summary>One Buccanet device for the app: owns the Rust client and mirrors its state for the UI thread.</summary>
+public enum ConnectionState
+{
+    Connecting,
+    Live,
+    Offline,
+}
+
+/// <summary>A sentence for the person, named by its key in the string catalogue, with the values it takes.</summary>
+public sealed record Notice(string Key, string[] Args)
+{
+    public static Notice Of(string key, params string[] args) => new(key, args);
+}
+
+/// <summary>
+/// One Buccanet device for the app: owns the Rust client, opens on the saved state without waiting for the relay,
+/// follows the relay in the background and hands every event to the UI thread.
+/// </summary>
 public sealed class Session
 {
     private readonly SecureStore _store;
     private readonly Action<Action> _onUi;
     private BuccanetClient? _client;
+    private bool _pendingLoaded;
 
-    public ObservableCollection<RoomInfo> Rooms { get; } = new();
-    public Dictionary<string, List<ChatMessage>> Messages { get; } = new();
+    public RoomDirectory Rooms { get; } = new();
     public List<PendingJoin> Pending { get; } = new();
     public string Name { get; private set; } = "";
     public string DeviceId { get; private set; } = "";
-    public bool Live { get; private set; }
-    public event Action? Changed;
-    public event Action<string>? Notice;
+    public ConnectionState Connection { get; private set; } = ConnectionState.Connecting;
+
+    /// <summary>Every event of the core, on the UI thread, after the session took what it keeps.</summary>
+    public event Action<ClientEvent>? Received;
+    public event Action? ConnectionChanged;
+    public event Action? PendingChanged;
+    public event Action<Notice>? Notice;
 
     public static string RelayUrl => Environment.GetEnvironmentVariable("BUCCANET_RELAY") ?? "http://127.0.0.1:8758";
 
@@ -29,6 +48,12 @@ public sealed class Session
 
     public bool HasDevice => _store.Load() is not null;
 
+    /// <summary>The app's local state folder, for the settings this device keeps to itself.</summary>
+    public string LocalDirectory => _store.Directory;
+
+    public BuccanetClient Client => _client ?? throw new InvalidOperationException("The device is not open.");
+
+    /// <summary>Reopens the device from its sealed state and shows what it holds at once.</summary>
     public async Task OpenAsync()
     {
         var stored = _store.Load() ?? throw new InvalidOperationException("No device yet.");
@@ -43,43 +68,22 @@ public sealed class Session
         _client = client;
         Name = client.Name();
         DeviceId = client.DeviceId();
-        await client.Sync();
+        client.SetMediaDir(_store.MediaDirectory);
         await RefreshRoomsAsync();
-        foreach (var room in Rooms.ToList())
+        var lists = await client.Lists();
+        var keep = await client.KeepArchived();
+        _onUi(() =>
         {
-            await RefreshMessagesAsync(room.RoomId);
-            if (room.Admin) Pending.AddRange(await client.PendingRequests(room.RoomId));
-        }
+            Rooms.KeepArchived = keep;
+            Rooms.ReplaceLists(lists);
+        });
         _ = Task.Run(() => client.Run());
     }
 
-    private BuccanetClient Client => _client ?? throw new InvalidOperationException("The device is not open.");
-
     public async Task RefreshRoomsAsync()
     {
-        var rooms = (await Client.Rooms()).OrderByDescending(room => room.LastSeq).ToList();
-        _onUi(() =>
-        {
-            Rooms.Clear();
-            foreach (var room in rooms) Rooms.Add(room);
-            Changed?.Invoke();
-        });
-    }
-
-    public async Task RefreshMessagesAsync(string roomId)
-    {
-        var list = (await Client.Messages(roomId, 0)).ToList();
-        _onUi(() =>
-        {
-            Messages[roomId] = list;
-            Changed?.Invoke();
-        });
-    }
-
-    public async Task SendAsync(string roomId, string text)
-    {
-        await Client.SendText(roomId, text);
-        await RefreshMessagesAsync(roomId);
+        var rooms = await Client.Rooms();
+        _onUi(() => Rooms.Replace(rooms));
     }
 
     public async Task<RoomInfo> CreateRoomAsync(string title, bool approval)
@@ -90,12 +94,10 @@ public sealed class Session
         return room;
     }
 
-    public Task<string> InviteAsync(string roomId) => Client.CreateInvite(roomId);
-
     public async Task JoinAsync(string link)
     {
         await Client.Join(link);
-        Notice?.Invoke("Join requested. The room appears once an admin lets you in.");
+        _onUi(() => Notice?.Invoke(Core.Notice.Of("NoticeJoinRequested")));
     }
 
     public async Task DecideAsync(PendingJoin request, bool approve)
@@ -106,41 +108,62 @@ public sealed class Session
         await RefreshRoomsAsync();
     }
 
+    /// <summary>The join requests of the rooms this device administers, read once the relay answers.</summary>
+    private async Task LoadPendingAsync()
+    {
+        var waiting = new List<PendingJoin>();
+        foreach (var room in Rooms.All.Where(room => room.Admin).ToList())
+        {
+            try { waiting.AddRange(await Client.PendingRequests(room.RoomId)); }
+            catch (BuccanetException) { return; }
+        }
+        _onUi(() =>
+        {
+            _pendingLoaded = true;
+            Pending.Clear();
+            Pending.AddRange(waiting);
+            PendingChanged?.Invoke();
+        });
+    }
+
     /// <summary>A join request no longer waits: an admin let it in or declined it, here or on another device.</summary>
     private void CloseJoin(string requestId) => _onUi(() =>
     {
         Pending.RemoveAll(pending => pending.RequestId == requestId);
-        Changed?.Invoke();
+        PendingChanged?.Invoke();
     });
 
     private void Apply(ClientEvent clientEvent)
     {
         switch (clientEvent)
         {
-            case ClientEvent.Message message:
-                _ = RefreshMessagesAsync(message.MessageValue.RoomId);
+            case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
                 _ = RefreshRoomsAsync();
                 break;
+            case ClientEvent.ListsUpdated lists:
+                _onUi(() => Rooms.ReplaceLists(lists.Lists));
+                break;
             case ClientEvent.JoinRequested requested:
-                _onUi(() => { Pending.Add(requested.Request); Notice?.Invoke($"{requested.Request.Name} asks to join."); });
+                _onUi(() => { Pending.Add(requested.Request); PendingChanged?.Invoke(); });
                 break;
             case ClientEvent.JoinClosed closed:
                 CloseJoin(closed.RequestId);
                 break;
-            case ClientEvent.JoinRejected:
-                _onUi(() => Notice?.Invoke("Your request to join was declined."));
-                break;
-            case ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
-                _ = RefreshRoomsAsync();
-                break;
-            case ClientEvent.HistoryImported imported:
-                _ = RefreshMessagesAsync(imported.RoomId);
-                _onUi(() => Notice?.Invoke($"{imported.SharedBy} shared {imported.Count} earlier messages."));
-                break;
             case ClientEvent.Connection connection:
-                _onUi(() => { Live = connection.Live; Changed?.Invoke(); });
+                OnConnection(connection.Live);
                 break;
         }
+        _onUi(() => Received?.Invoke(clientEvent));
+    }
+
+    private void OnConnection(bool live)
+    {
+        if (live && !_pendingLoaded) _ = LoadPendingAsync();
+        _onUi(() =>
+        {
+            Connection = live ? ConnectionState.Live : ConnectionState.Offline;
+            ConnectionChanged?.Invoke();
+        });
     }
 
     /// <summary>SDK callbacks arrive on Rust threads.</summary>

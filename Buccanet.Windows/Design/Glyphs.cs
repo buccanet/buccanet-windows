@@ -1,0 +1,63 @@
+namespace Buccanet.Windows.Design;
+
+/// <summary>The Segoe Fluent Icons the app uses, named by what they mean here.</summary>
+public static class Glyphs
+{
+    public const string Send = "";
+    public const string Attach = "";
+    public const string Microphone = "";
+    public const string Clock = "";
+    public const string Check = "";
+    public const string Failed = "";
+    public const string Search = "";
+    public const string Pin = "";
+    public const string Unpin = "";
+    public const string Muted = "";
+    public const string Archive = "";
+    public const string Lock = "";
+    public const string Unlock = "";
+    public const string More = "";
+    public const string Emoji = "";
+    public const string Reply = "";
+    public const string Copy = "";
+    public const string Forward = "";
+    public const string Star = "";
+    public const string StarFilled = "";
+    public const string Edit = "";
+    public const string Info = "";
+    public const string Delete = "";
+    public const string Select = "";
+    public const string Close = "";
+    public const string Down = "";
+    public const string Up = "";
+    public const string Play = "";
+    public const string Pause = "";
+    public const string Stop = "";
+    public const string Add = "";
+    public const string Link = "";
+    public const string People = "";
+    public const string Camera = "";
+    public const string Document = "";
+    public const string Photo = "";
+    public const string Video = "";
+    public const string Calendar = "";
+    public const string Poll = "";
+    public const string Timer = "";
+    public const string Settings = "";
+    public const string Verified = "";
+    public const string Block = "";
+    public const string Report = "";
+    public const string Save = "";
+    public const string Share = "";
+    public const string Rotate = "";
+    public const string Crop = "";
+    public const string Draw = "";
+    public const string Undo = "";
+    public const string Bell = "";
+    public const string MarkUnread = "";
+    public const string MarkRead = "";
+    public const string List = "";
+    public const string Leave = "";
+    public const string Previous = "";
+    public const string Next = "";
+}

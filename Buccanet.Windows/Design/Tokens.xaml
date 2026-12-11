@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The one source of the app's design: colours by role for light, dark and high contrast, the type levels, the
+    4 based spacing scale and the radii. Every view takes its values from here or from the WinUI theme resources,
+    through ThemeResource, so the whole app follows the system theme at once.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="BubbleOwnBrush" Color="{ThemeResource SystemAccentColorLight3}" />
+            <StaticResource x:Key="BubbleOtherBrush" ResourceKey="CardBackgroundFillColorDefaultBrush" />
+            <StaticResource x:Key="BubbleStrokeBrush" ResourceKey="CardStrokeColorDefaultBrush" />
+            <StaticResource x:Key="ReadTickBrush" ResourceKey="AccentTextFillColorPrimaryBrush" />
+            <StaticResource x:Key="FailureBrush" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="MetaBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="NoteBrush" ResourceKey="SubtleFillColorSecondaryBrush" />
+            <StaticResource x:Key="HighlightBrush" ResourceKey="SystemFillColorCautionBackgroundBrush" />
+            <StaticResource x:Key="AccentLineBrush" ResourceKey="AccentFillColorDefaultBrush" />
+            <StaticResource x:Key="QuoteBrush" ResourceKey="SubtleFillColorTertiaryBrush" />
+            <SolidColorBrush x:Key="SignalBrush" Color="#4D7A00" />
+            <SolidColorBrush x:Key="AgentBrush" Color="#1F6FBF" />
+            <SolidColorBrush x:Key="AuthorBrush" Color="#7A3E9D" />
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+</ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="BubbleOwnBrush" Color="{ThemeResource SystemAccentColorDark2}" />
+            <StaticResource x:Key="BubbleOtherBrush" ResourceKey="CardBackgroundFillColorDefaultBrush" />
+            <StaticResource x:Key="BubbleStrokeBrush" ResourceKey="CardStrokeColorDefaultBrush" />
+            <StaticResource x:Key="ReadTickBrush" ResourceKey="AccentTextFillColorPrimaryBrush" />
+            <StaticResource x:Key="FailureBrush" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="MetaBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="NoteBrush" ResourceKey="SubtleFillColorSecondaryBrush" />
+            <StaticResource x:Key="HighlightBrush" ResourceKey="SystemFillColorCautionBackgroundBrush" />
+            <StaticResource x:Key="AccentLineBrush" ResourceKey="AccentFillColorDefaultBrush" />
+            <StaticResource x:Key="QuoteBrush" ResourceKey="SubtleFillColorTertiaryBrush" />
+            <SolidColorBrush x:Key="SignalBrush" Color="#9ED11A" />
+            <SolidColorBrush x:Key="AgentBrush" Color="#5CA9F2" />
+            <SolidColorBrush x:Key="AuthorBrush" Color="#D7A6F2" />
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+</ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="BubbleOwnBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="BubbleOtherBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="BubbleStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ReadTickBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="FailureBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MetaBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="NoteBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="HighlightBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="AccentLineBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="QuoteBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="SignalBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="AgentBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="AuthorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+</ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Spacing on a 4 based scale: related items sit closer than independent groups. -->
+    <x:Double x:Key="Space1">4</x:Double>
+    <x:Double x:Key="Space2">8</x:Double>
+    <x:Double x:Key="Space3">12</x:Double>
+    <x:Double x:Key="Space4">16</x:Double>
+    <x:Double x:Key="Space6">24</x:Double>
+    <Thickness x:Key="PanePadding">16,12,16,12</Thickness>
+    <Thickness x:Key="RowPadding">12,8,12,8</Thickness>
+    <Thickness x:Key="BubblePadding">12,6,12,6</Thickness>
+    <Thickness x:Key="TimelinePadding">24,8,24,8</Thickness>
+
+    <!-- Radii: bubbles round, joined corners tighter inside a run, pills for badges and buttons that float. -->
+    <CornerRadius x:Key="BubbleRadius">12</CornerRadius>
+    <x:Double x:Key="BubbleRadiusValue">12</x:Double>
+    <x:Double x:Key="BubbleJoinedRadiusValue">4</x:Double>
+    <CornerRadius x:Key="PillRadius">16</CornerRadius>
+    <CornerRadius x:Key="CardRadius">8</CornerRadius>
+    <x:Double x:Key="BubbleMaxWidth">560</x:Double>
+    <x:Double x:Key="AvatarSize">44</x:Double>
+    <x:Double x:Key="HitTarget">40</x:Double>
+
+    <!-- Five type levels, all from the WinUI type ramp, so they follow the system text size. -->
+    <Style x:Key="MetaTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource MetaBrush}" />
+    </Style>
+    <Style x:Key="AuthorTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource AuthorBrush}" />
+    </Style>
+    <Style x:Key="AgentAuthorTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+        <Setter Property="Foreground" Value="{ThemeResource AgentBrush}" />
+    </Style>
+    <Style x:Key="SecondaryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <Style x:Key="NoteTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="MinWidth" Value="{StaticResource HitTarget}" />
+        <Setter Property="MinHeight" Value="{StaticResource HitTarget}" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+</ResourceDictionary>

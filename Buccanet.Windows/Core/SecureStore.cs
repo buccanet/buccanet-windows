@@ -3,7 +3,10 @@ using System.Security.Cryptography;
 
 namespace Buccanet.Windows.Core;
 
-/// <summary>The device blob holds the MLS keys: it is sealed with DPAPI, readable by this Windows user only.</summary>
+/// <summary>
+/// The app's local state folder. The device blob holds the MLS keys: it is sealed with DPAPI, readable by this Windows
+/// user only. Attachments live beside it in <see cref="MediaDirectory"/>, a folder the core fills.
+/// </summary>
 public sealed class SecureStore
 {
     private static readonly byte[] Entropy = "chat.buccanet.device"u8.ToArray();
@@ -12,9 +15,17 @@ public sealed class SecureStore
 
     public SecureStore(string directory)
     {
-        Directory.CreateDirectory(directory);
+        Directory = directory;
+        System.IO.Directory.CreateDirectory(directory);
         _path = Path.Combine(directory, "device.bin");
+        MediaDirectory = Path.Combine(directory, "media");
+        System.IO.Directory.CreateDirectory(MediaDirectory);
     }
+
+    /// <summary>The app's local state folder, where the device and the app's own settings live.</summary>
+    public string Directory { get; }
+
+    public string MediaDirectory { get; }
 
     public static SecureStore Default() =>
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Buccanet"));

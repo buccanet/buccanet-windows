@@ -6,9 +6,8 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="ms-appx:///Design/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <SolidColorBrush x:Key="SignalBrush" Color="#9ED11A" />
-            <SolidColorBrush x:Key="AgentBrush" Color="#5CA9F2" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
