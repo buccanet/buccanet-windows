@@ -1,0 +1,147 @@
+using Buccanet.Sdk;
+using Buccanet.Windows.Features.Actions;
+using Buccanet.Windows.Features.Composer;
+using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Localization;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Windows.ApplicationModel.DataTransfer;
+
+namespace Buccanet.Windows.Features.Conversation;
+
+/// <summary>
+/// What the person does to a message. Each change shows at once from the core's answer, and a refusal from the
+/// relay reverts it with a word of why.
+/// </summary>
+public sealed partial class ConversationView : IMessageCommands, IComposerHost
+{
+    private const double DimmedOpacity = 0.55;
+
+    public async void OpenMenu(MessageBubble bubble, ChatMessage message, global::Windows.Foundation.Point? at)
+    {
+        if (Room is not { } room || _selecting) return;
+        MessageActions allowed;
+        try
+        {
+            allowed = await Session.Client.MessageActions(room.RoomId, message.Id);
+        }
+        catch (Exception)
+        {
+            allowed = new MessageActions(false, !message.Deleted, false, false, false, false, false);
+        }
+        var menu = MessageMenu.Build(message, allowed, this, bubble);
+        menu.Opened += (_, _) => Dim(bubble, true);
+        menu.Closed += (_, _) => Dim(bubble, false);
+        var options = new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard };
+        if (at is { } point) options.Position = point;
+        menu.ShowAt(bubble, options);
+    }
+
+    /// <summary>The bubble whose menu is open stays in place while the rest of the timeline dims slightly.</summary>
+    private void Dim(MessageBubble chosen, bool dim)
+    {
+        foreach (var child in Realized())
+        {
+            if (child != chosen) child.Opacity = dim ? DimmedOpacity : 1;
+        }
+    }
+
+    public void QuickReact(ChatMessage message) => React(message, Rules.RoomRules.QuickReactions[0]);
+
+    /// <summary>Reacts with an emoji; the person's current emoji takes the reaction back.</summary>
+    public void React(ChatMessage message, string emoji)
+    {
+        var mine = message.Reactions.FirstOrDefault(r => r.Mine)?.Emoji;
+        var chosen = mine == emoji ? "" : emoji;
+        Context.Try(async () => _timeline!.Replace(await Session.Client.React(message.RoomId, message.Id, chosen)));
+    }
+
+    public void MoreReactions(ChatMessage message, FrameworkElement anchor) => EmojiPicker.Show(anchor, emoji => React(message, emoji));
+
+    public void OpenReactions(ChatMessage message) => _ = ReactionsDialog.ShowAsync(Context, XamlRoot, message);
+
+    public void ReplyTo(ChatMessage message) => Composer.StartReply(message);
+
+    public void Reply(ChatMessage message) => Composer.StartReply(message);
+
+    public void Copy(ChatMessage message)
+    {
+        var package = new DataPackage();
+        package.SetText(message.Text);
+        Clipboard.SetContent(package);
+    }
+
+    public async void Forward(ChatMessage message)
+    {
+        var rooms = await ForwardDialog.ChooseAsync(Session, XamlRoot, 1);
+        if (rooms.Length == 0) return;
+        Context.Try(async () =>
+        {
+            await Session.Client.ForwardMessage(message.RoomId, message.Id, rooms);
+            Context.ShowNotice(Strings.Format(rooms.Length == 1 ? "ForwardedOne" : "ForwardedMany", rooms.Length));
+        });
+    }
+
+    public void Star(ChatMessage message) =>
+        Context.Try(async () => _timeline!.Replace(await Session.Client.SetStarred(message.RoomId, message.Id, !message.Starred)));
+
+    public async void Pin(ChatMessage message)
+    {
+        if (message.Pinned)
+        {
+            Context.Try(async () => _timeline!.Replace(await Session.Client.PinMessage(message.RoomId, message.Id, 0)));
+            return;
+        }
+        if (await PinDialog.ChooseAsync(XamlRoot) is not { } length) return;
+        Context.Try(async () => _timeline!.Replace(await Session.Client.PinMessage(message.RoomId, message.Id, (ulong)length.TotalMilliseconds)));
+    }
+
+    public void Edit(ChatMessage message) => Composer.StartEdit(message);
+
+    public void Info(ChatMessage message) => _ = MessageInfoDialog.ShowAsync(Context, XamlRoot, message);
+
+    public void Select(ChatMessage message) => StartSelection(message);
+
+    public async void Delete(ChatMessage message, MessageActions allowed)
+    {
+        var choice = await DeleteDialog.ChooseAsync(XamlRoot, allowed.DeleteForEveryone, 1);
+        if (choice == DeleteChoice.ForMe) DeleteForMe([message]);
+        if (choice == DeleteChoice.ForEveryone) Context.Try(() => Session.Client.DeleteForEveryone(message.RoomId, message.Id));
+    }
+
+    public void Retry(ChatMessage message) =>
+        Context.Try(async () => _timeline!.Replace(await Session.Client.RetryMessage(message.RoomId, message.Id)));
+
+    public void Discard(ChatMessage message) => Context.Try(async () =>
+    {
+        await Session.Client.DiscardMessage(message.RoomId, message.Id);
+        _timeline!.Drop(message.Id);
+    });
+
+    public void Queued(ChatMessage message) => _timeline?.ShowOwn(message);
+
+    public void Updated(ChatMessage message) => _timeline?.Replace(message);
+
+    /// <summary>The relay refused a change: an edit's text goes back to the composer, and the person reads why.</summary>
+    private void Refused(ClientEvent.ChangeRefused refused)
+    {
+        if (refused.Change == "edit" && refused.Text is { } text && _timeline?.Find(refused.MessageId) is { } message)
+        {
+            Composer.EditRefused(message, text);
+        }
+        Context.ShowNotice(Strings.Format("ChangeRefused", ChangeName(refused.Change)));
+    }
+
+    private static string ChangeName(string change) => change switch
+    {
+        "edit" => Strings.Get("ChangeEdit"),
+        "deletion" => Strings.Get("ChangeDeletion"),
+        "reaction" => Strings.Get("ChangeReaction"),
+        "pin" => Strings.Get("ChangePin"),
+        "vote" => Strings.Get("ChangeVote"),
+        "poll close" => Strings.Get("ChangePollClose"),
+        "answer" => Strings.Get("ChangeAnswer"),
+        "event change" => Strings.Get("ChangeEvent"),
+        _ => Strings.Get("ChangeOther"),
+    };
+}
