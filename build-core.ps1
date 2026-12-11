@@ -13,7 +13,7 @@ Push-Location $Core
 try {
     cargo build -p buccanet-ffi --release --target x86_64-pc-windows-msvc
     if ($LASTEXITCODE -ne 0) { throw "the core did not build" }
-    uniffi-bindgen-cs --library $Dll --config (Join-Path $App "bindings.toml") --out-dir $Generated
+    uniffi-bindgen-cs --library $Dll --config (Join-Path $Core "core/buccanet-ffi/uniffi.toml") --out-dir $Generated
     if ($LASTEXITCODE -ne 0) { throw "the C# bindings were not generated" }
 } finally {
     Pop-Location
