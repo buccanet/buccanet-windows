@@ -2,13 +2,16 @@
   <PropertyGroup>
     <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The session and the business rules carry no WinUI, so the tests compile them directly. -->
     <Compile Include="../Buccanet.Windows/Core/*.cs" />
+    <Compile Include="../Buccanet.Windows/Rules/*.cs" />
     <Compile Include="../Buccanet.Windows/Generated/*.cs" />
     <None Include="../Buccanet.Windows/buccanet_ffi.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

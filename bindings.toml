@@ -1,0 +1,13 @@
+# Configuration of the C# bindings this app generates from the core (build-core.ps1).
+# It repeats the core's core/buccanet-ffi/uniffi.toml for C# and renames the event fields named
+# `message` besides the `Message` event: in C# each event is a record nested in ClientEvent, so a
+# field called Message would clash with the sibling record and the bindings would not compile.
+# Once the core's uniffi.toml carries these renames, this file can go.
+[bindings.csharp]
+access_modifier = "public"
+namespace = "Buccanet.Sdk"
+
+[bindings.csharp.rename.buccanet_ffi]
+"ClientEvent.Outgoing.message" = "outgoing_message"
+"ClientEvent.MessageUpdated.message" = "updated_message"
+"ClientEvent.Error.message" = "error_message"
