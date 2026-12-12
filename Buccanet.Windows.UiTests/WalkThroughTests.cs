@@ -1,6 +1,5 @@
 using Buccanet.Sdk;
 using FlaUI.Core.AutomationElements;
-using FlaUI.Core.Input;
 using FlaUI.Core.WindowsAPI;
 using Xunit;
 
@@ -75,7 +74,7 @@ public sealed class WalkThroughTests
     private static void SendFirstMessage(AppRun app)
     {
         app.Type("composer", "Hello from Windows");
-        Keyboard.Press(VirtualKeyShort.ENTER);
+        app.Press(VirtualKeyShort.ENTER, "composer");
         app.WaitNamed("message", "Hello from Windows", "sent");
         Assert.Equal("", app.Value("composer"));
         app.Shot("07-sent");
@@ -129,18 +128,17 @@ public sealed class WalkThroughTests
     /// <summary>A reaction from the context menu shows as a pill, and a reply carries its quote.</summary>
     private static void ReactAndReply(AppRun app)
     {
-        var graces = app.WaitNamed("message", "Hello Ada");
-        graces.RightClick();
+        app.ContextMenu(app.WaitNamed("message", "Hello Ada"));
         app.Find("react-1");
         app.Shot("12-context-menu");
         app.Click("react-1");
         app.WaitNamed("reaction", "👍", "1");
         app.Shot("13-reaction");
-        app.WaitNamed("message", "Hello Ada").RightClick();
+        app.ContextMenu(app.WaitNamed("message", "Hello Ada"));
         app.Click("action-reply");
         app.Find("composer-banner");
         app.Type("composer", "Replying with a quote");
-        Keyboard.Press(VirtualKeyShort.ENTER);
+        app.Press(VirtualKeyShort.ENTER, "composer");
         var reply = app.WaitNamed("message", "Replying with a quote");
         Assert.NotNull(reply.FindFirstDescendant(cf => cf.ByAutomationId("quote")));
         app.Shot("14-reply");
@@ -170,7 +168,7 @@ public sealed class WalkThroughTests
         app.Click("kind-Links");
         app.WaitNamed("search-result", "Grace");
         app.Shot("18-search-links");
-        Keyboard.Press(VirtualKeyShort.ESCAPE);
+        app.Press(VirtualKeyShort.ESCAPE);
     }
 
     private static void DetailsAndSettings(AppRun app)
@@ -206,7 +204,7 @@ public sealed class WalkThroughTests
         app.Click("back");
         app.Find("new-room");
         app.Shot("23-narrow-list");
-        app.Resize(1180, 760);
+        app.Maximize();
     }
 
     private static void OpenRoom(AppRun app)

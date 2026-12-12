@@ -4,6 +4,7 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
 using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
+using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 
 namespace Buccanet.Windows.UiTests;
@@ -38,8 +39,9 @@ public sealed class AppRun : IDisposable
         var app = Application.Launch(start);
         var automation = new UIA3Automation();
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("The app showed no window.");
-        window.SetForeground();
-        return new AppRun(app, automation, window);
+        var run = new AppRun(app, automation, window);
+        run.Maximize();
+        return run;
     }
 
     /// <summary>The element of an automation id, in the window or in a popup or dialog it opened.</summary>
@@ -62,20 +64,54 @@ public sealed class AppRun : IDisposable
     public AutomationElement WaitNamed(string id, params string[] words) =>
         Find(id, e => words.All(word => (e.Name ?? "").Contains(word, StringComparison.CurrentCultureIgnoreCase)));
 
+    /// <summary>Fills the runner's screen and comes in front of its console, so input and screenshots reach the app.</summary>
+    public void Maximize()
+    {
+        Window.Patterns.Window.Pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized);
+        Front();
+    }
+
+    private void Front()
+    {
+        Window.SetForeground();
+        Wait.UntilInputIsProcessed();
+    }
+
     public void Click(string id, Func<AutomationElement, bool>? where = null)
     {
+        Front();
         var element = Find(id, where);
         if (element.Patterns.Invoke.IsSupported) element.Patterns.Invoke.Pattern.Invoke();
         else element.Click();
         Wait.UntilInputIsProcessed();
     }
 
+    /// <summary>Writes into a field through its value, as UI Automation sets it, and leaves the focus in it.</summary>
     public void Type(string id, string text)
     {
+        Front();
         var element = Find(id);
         element.Focus();
-        element.Click();
-        Keyboard.Type(text);
+        if (element.Patterns.Value.IsSupported) element.Patterns.Value.Pattern.SetValue(text);
+        else Keyboard.Type(text);
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Presses a key in the app, with the app in front.</summary>
+    public void Press(VirtualKeyShort key, string? inField = null)
+    {
+        Front();
+        if (inField is not null) Find(inField).Focus();
+        Keyboard.Press(key);
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Opens an element's context menu with the Menu key, as a keyboard user would.</summary>
+    public void ContextMenu(AutomationElement element)
+    {
+        Front();
+        element.Focus();
+        Keyboard.Press(VirtualKeyShort.APPS);
         Wait.UntilInputIsProcessed();
     }
 
@@ -83,8 +119,10 @@ public sealed class AppRun : IDisposable
 
     public void Resize(int width, int height)
     {
+        Window.Patterns.Window.Pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Normal);
+        Window.Patterns.Transform.Pattern.Move(0, 0);
         Window.Patterns.Transform.Pattern.Resize(width, height);
-        Wait.UntilInputIsProcessed();
+        Front();
     }
 
     /// <summary>Saves the screen as it is now under the step's name, for a person to look at.</summary>
@@ -92,6 +130,7 @@ public sealed class AppRun : IDisposable
     {
         var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
         Directory.CreateDirectory(folder);
+        Front();
         Thread.Sleep(400);
         Capture.Screen().ToFile(Path.Combine(folder, name + ".png"));
     }
