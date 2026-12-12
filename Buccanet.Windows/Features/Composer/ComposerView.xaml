@@ -19,7 +19,7 @@
             </Grid.ColumnDefinitions>
             <Image x:Name="LinkThumbnail" Width="48" Height="48" Stretch="UniformToFill" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock x:Name="LinkTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock x:Name="LinkTitle" AutomationProperties.AutomationId="link-preview" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock x:Name="LinkDescription" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
             <Button x:Uid="DismissPreviewButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnDismissPreview">
@@ -34,7 +34,7 @@
             </Grid.ColumnDefinitions>
             <FontIcon x:Name="BannerGlyph" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             <StackPanel Grid.Column="1">
-                <TextBlock x:Name="BannerTitle" Style="{StaticResource AuthorTextStyle}" />
+                <TextBlock x:Name="BannerTitle" AutomationProperties.AutomationId="composer-banner" Style="{StaticResource AuthorTextStyle}" />
                 <TextBlock x:Name="BannerText" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
             <Button x:Uid="CancelBannerButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnCancelBanner">
@@ -55,10 +55,10 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="EmojiButton" x:Uid="EmojiButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom" Click="OnEmoji">
+            <Button x:Name="EmojiButton" AutomationProperties.AutomationId="emoji" x:Uid="EmojiButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom" Click="OnEmoji">
                 <FontIcon Glyph="&#xE76E;" FontSize="16" />
             </Button>
-            <Button x:Name="AttachButton" Grid.Column="1" x:Uid="AttachButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom">
+            <Button x:Name="AttachButton" AutomationProperties.AutomationId="attach" Grid.Column="1" x:Uid="AttachButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom">
                 <FontIcon Glyph="&#xE723;" FontSize="16" />
                 <Button.Flyout>
                     <MenuFlyout x:Name="AttachMenu" Placement="TopEdgeAlignedLeft" />
@@ -79,7 +79,7 @@
         </Grid>
         <voice:VoiceRecordBar x:Name="RecordBar" Grid.Row="2" Visibility="Collapsed" />
 
-        <TextBlock x:Name="ReadOnlyNote" x:Uid="AdminsOnlyNote" Grid.Row="2" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center"
+        <TextBlock x:Name="ReadOnlyNote" AutomationProperties.AutomationId="admins-only" x:Uid="AdminsOnlyNote" Grid.Row="2" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center"
                    TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,8" Visibility="Collapsed" />
     </Grid>
 </UserControl>

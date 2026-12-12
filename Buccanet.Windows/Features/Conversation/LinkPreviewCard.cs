@@ -13,6 +13,7 @@ public sealed partial class LinkPreviewCard : HyperlinkButton
     public LinkPreviewCard(LinkPreview preview)
     {
         if (Uri.TryCreate(preview.Url, UriKind.Absolute, out var uri)) NavigateUri = uri;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "link-card");
         Padding = new Thickness(0);
         HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;

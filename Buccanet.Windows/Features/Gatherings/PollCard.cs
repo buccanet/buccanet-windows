@@ -60,6 +60,7 @@ public sealed partial class PollCard : StackPanel
         grid.Children.Add(count);
         grid.Children.Add(bar);
         var button = new Button { Content = grid, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !_closed };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "poll-option");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Format(option.Mine ? "PollOptionChosen" : "PollOptionName", option.Text, option.Votes));
         button.Click += (_, _) => Vote(index);
         return button;

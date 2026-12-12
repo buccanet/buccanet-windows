@@ -22,6 +22,7 @@ public sealed class PeoplePicker
         _list = new ListView { SelectionMode = several ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single, MaxHeight = 360 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_search, Strings.Get("PeopleSearch"));
         _search.TextChanged += (_, _) => Fill();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_list, "people");
         _list.SelectionChanged += OnSelection;
         View = new StackPanel { Spacing = 8, Width = 380, Children = { _search, _list } };
     }

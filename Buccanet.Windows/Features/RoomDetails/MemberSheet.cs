@@ -84,6 +84,7 @@ public static class MemberSheet
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
             };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
             button.Click += (_, _) => context.Try(run);
             return button;
         }

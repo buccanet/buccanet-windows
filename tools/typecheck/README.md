@@ -8,6 +8,7 @@ before a push:
    compiler generates (named elements, `InitializeComponent`) and a check that every event handler the XAML names exists.
 3. It checks every XAML element, attribute, attached property, enum value, resource key and `x:Uid` against the WinUI
    metadata, its `generic.xaml` and the English string catalogue.
-4. It runs the unit tests of `Rules/` and of the message window.
+4. It compiles the UI tests, which run only on Windows.
+5. It runs the unit tests of `Rules/` and of the message window.
 
 It needs Rust, `uniffi-bindgen-cs` and Python 3; it installs the .NET 9 SDK into `.tmp/dotnet` when missing.

@@ -21,18 +21,18 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="BackButton" x:Uid="BackButton" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed" Click="OnBack">
+            <Button x:Name="BackButton" AutomationProperties.AutomationId="back" x:Uid="BackButton" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed" Click="OnBack">
                 <FontIcon Glyph="&#xE72B;" FontSize="16" />
             </Button>
-            <Button x:Name="TitleButton" Grid.Column="1" x:Uid="RoomInfoButton" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnRoomInfo">
+            <Button x:Name="TitleButton" AutomationProperties.AutomationId="room-info" Grid.Column="1" x:Uid="RoomInfoButton" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnRoomInfo">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
                     <PersonPicture x:Name="HeaderAvatar" Width="36" Height="36" />
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}">
-                            <TextBlock x:Name="RoomTitle" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="RoomTitle" AutomationProperties.AutomationId="room-title" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18" TextTrimming="CharacterEllipsis" />
                             <FontIcon x:Name="DisappearingIcon" Glyph="&#xE916;" FontSize="14" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                         </StackPanel>
-                        <TextBlock x:Name="RoomSubtitle" Style="{StaticResource MetaTextStyle}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="RoomSubtitle" AutomationProperties.AutomationId="room-status" Style="{StaticResource MetaTextStyle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </StackPanel>
             </Button>
@@ -40,7 +40,7 @@
                 <Button x:Name="RoomSearchButton" x:Uid="RoomSearchButton" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchButton">
                     <FontIcon Glyph="&#xE721;" FontSize="16" />
                 </Button>
-                <Button x:Name="InviteButton" x:Uid="InviteButton" Style="{StaticResource IconButtonStyle}" Click="OnInvite">
+                <Button x:Name="InviteButton" AutomationProperties.AutomationId="invite" x:Uid="InviteButton" Style="{StaticResource IconButtonStyle}" Click="OnInvite">
                     <FontIcon Glyph="&#xE8FA;" FontSize="16" />
                 </Button>
                 <Button x:Name="InfoButton" x:Uid="InfoButton" Style="{StaticResource IconButtonStyle}" Click="OnRoomInfo">
@@ -76,15 +76,15 @@
             </StackPanel>
         </Grid>
 
-        <InfoBar x:Name="StrangerBar" x:Uid="StrangerBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational" Margin="16,8,16,0">
+        <InfoBar x:Name="StrangerBar" AutomationProperties.AutomationId="stranger" x:Uid="StrangerBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational" Margin="16,8,16,0">
             <InfoBar.Content>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}" Margin="0,0,0,12">
-                    <Button x:Uid="StrangerAdd" Click="OnStrangerAdd" />
-                    <Button x:Uid="StrangerBlock" Click="OnStrangerBlock" />
+                    <Button x:Uid="StrangerAdd" AutomationProperties.AutomationId="stranger-add" Click="OnStrangerAdd" />
+                    <Button x:Uid="StrangerBlock" AutomationProperties.AutomationId="stranger-block" Click="OnStrangerBlock" />
                 </StackPanel>
             </InfoBar.Content>
         </InfoBar>
-        <Button x:Name="PinnedBar" Grid.Row="2" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6,16,6"
+        <Button x:Name="PinnedBar" AutomationProperties.AutomationId="pinned" Grid.Row="2" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6,16,6"
                 CornerRadius="0" BorderThickness="0,0,0,1" Click="OnPinnedBar">
             <Grid ColumnSpacing="{StaticResource Space3}">
                 <Grid.ColumnDefinitions>
@@ -111,7 +111,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="RoomSearchBox" x:Uid="RoomSearchBox" TextChanged="OnRoomSearchChanged" KeyDown="OnRoomSearchKey" />
+            <TextBox x:Name="RoomSearchBox" AutomationProperties.AutomationId="room-search" x:Uid="RoomSearchBox" TextChanged="OnRoomSearchChanged" KeyDown="OnRoomSearchKey" />
             <TextBlock x:Name="RoomSearchCount" Grid.Column="1" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
             <Button x:Name="RoomSearchPrevious" x:Uid="SearchPreviousButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchPrevious">
                 <FontIcon Glyph="&#xE70E;" FontSize="14" />
@@ -128,21 +128,21 @@
         <Grid x:Name="Wallpaper" Grid.Row="4" />
         <ScrollViewer x:Name="Scroller" Grid.Row="4" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto" ViewChanged="OnViewChanged" Visibility="Collapsed">
-            <ItemsRepeater x:Name="Timeline" Margin="{StaticResource TimelinePadding}">
+            <ItemsRepeater x:Name="Timeline" AutomationProperties.AutomationId="timeline" Margin="{StaticResource TimelinePadding}">
                 <ItemsRepeater.Layout>
                     <StackLayout Spacing="2" />
                 </ItemsRepeater.Layout>
             </ItemsRepeater>
         </ScrollViewer>
         <ProgressRing x:Name="LoadingRing" Grid.Row="4" Width="24" Height="24" VerticalAlignment="Top" Margin="0,12,0,0" IsActive="False" Visibility="Collapsed" />
-        <Button x:Name="MentionButton" x:Uid="MentionButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24,24,24,80"
+        <Button x:Name="MentionButton" AutomationProperties.AutomationId="mention-jump" x:Uid="MentionButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24,24,24,80"
                 CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnUnreadMention">
             <Grid>
                 <TextBlock Text="@" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <InfoBadge x:Name="MentionCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0" />
             </Grid>
         </Button>
-        <Button x:Name="JumpButton" x:Uid="JumpButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
+        <Button x:Name="JumpButton" AutomationProperties.AutomationId="jump" x:Uid="JumpButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
                 CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnJumpToLatest">
             <Grid>
                 <FontIcon Glyph="&#xE70D;" FontSize="16" />
@@ -158,7 +158,7 @@
             <TextBlock x:Uid="DropHere" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
 
-        <InfoBar x:Name="UndoBar" Grid.Row="5" IsOpen="False" Severity="Informational" IsClosable="True" Margin="16,0,16,8">
+        <InfoBar x:Name="UndoBar" AutomationProperties.AutomationId="undo" Grid.Row="5" IsOpen="False" Severity="Informational" IsClosable="True" Margin="16,0,16,8">
             <InfoBar.ActionButton>
                 <Button x:Uid="UndoButton" Click="OnUndo" />
             </InfoBar.ActionButton>

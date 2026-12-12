@@ -32,6 +32,8 @@ public sealed class PollComposer
             XamlRoot = root,
         };
         _question.TextChanged += (_, _) => Check();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_question, "poll-question");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_deadline, "poll-deadline");
         _add.Click += (_, _) => AddOption();
         _deadline.Toggled += (_, _) =>
         {
@@ -72,6 +74,7 @@ public sealed class PollComposer
     private void AddOption()
     {
         var field = new TextBox { PlaceholderText = Strings.Format("PollOption", _options.Children.Count + 1), MaxLength = 100 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(field, $"poll-option-{_options.Children.Count + 1}");
         var remove = new Button { Content = new FontIcon { Glyph = Glyphs.Close, FontSize = 12 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, Strings.Get("PollRemoveOption"));
         var row = new Grid { ColumnSpacing = 8 };

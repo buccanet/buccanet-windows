@@ -27,8 +27,11 @@ public sealed class SecureStore
 
     public string MediaDirectory { get; }
 
+    /// <summary>The local state folder: BUCCANET_DATA when set, for a second profile or a test, else LocalAppData\Buccanet.</summary>
     public static SecureStore Default() =>
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Buccanet"));
+        new(Environment.GetEnvironmentVariable("BUCCANET_DATA") is { Length: > 0 } folder
+            ? folder
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Buccanet"));
 
     public void Save(byte[] state)
     {

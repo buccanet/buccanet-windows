@@ -20,6 +20,7 @@ Query strings (`?key=value`) are forbidden across every repository: apps, relay,
 
 - `Buccanet.Windows/`: the WinUI 3 app, by feature in `Features/`, with `Core/` (the session, no WinUI), `Rules/` (pure business rules), `Design/` (tokens and glyphs) and `Strings/` (English and French resources).
 - `Buccanet.Windows.Tests/`: the session test against a relay and the unit tests of `Rules/`.
+- `Buccanet.Windows.UiTests/`: FlaUI tests that walk the built app's screens by automation id against a relay, with a second device from the session code; CI keeps a screenshot of each step as the `screens` artifact.
 - The C# bindings take their configuration, names included, from the core's `core/buccanet-ffi/uniffi.toml`.
 - `build-core.ps1` builds the core from `vendor/buccanet` and the C# bindings; neither is committed.
 - `tools/typecheck/check.sh` checks the app on macOS or Linux: it type checks the C# against the WinUI references, checks the XAML against the WinUI metadata and the string catalogue, and runs the rule tests. Run it before every push.

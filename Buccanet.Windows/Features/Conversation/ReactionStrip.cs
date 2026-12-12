@@ -56,6 +56,7 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
             MinHeight = 28,
             Tag = message,
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pill, "reaction");
         pill.SizeChanged += (_, e) => pill.CenterPoint = new Vector3((float)e.NewSize.Width / 2, (float)e.NewSize.Height / 2, 0);
         pill.Click += (sender, _) =>
         {

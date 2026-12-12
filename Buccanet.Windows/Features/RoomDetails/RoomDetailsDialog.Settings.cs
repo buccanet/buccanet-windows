@@ -45,7 +45,7 @@ public sealed partial class RoomDetailsDialog
         {
             var root = _dialog.XamlRoot;
             _dialog.Hide();
-            if (await StarredDialog.ShowAsync(_context, root, _room.RoomId) is { } message) _result = new RoomDetailsResult(message.RoomId, message.Id);
+            if (await StarredDialog.ShowAsync(_context, root, _room.RoomId) is { } message) _open(message.RoomId, message.Id);
         }));
         return panel;
     }
@@ -79,7 +79,12 @@ public sealed partial class RoomDetailsDialog
         panel.Children.Add(writers);
         panel.Children.Add(disappearing);
         panel.Children.Add(history);
-        panel.Children.Add(Button("InviteButtonLabel", async () => await InviteDialog.ShowAsync(_context, _dialog.XamlRoot, _room.RoomId)));
+        panel.Children.Add(Button("InviteButtonLabel", async () =>
+        {
+            var root = _dialog.XamlRoot;
+            _dialog.Hide();
+            await InviteDialog.ShowAsync(_context, root, _room.RoomId);
+        }));
         return panel;
     }
 
@@ -88,7 +93,7 @@ public sealed partial class RoomDetailsDialog
     private StackPanel SharedSection()
     {
         var panel = Section("RoomShared");
-        panel.Children.Add(new SharedContent(_context, _room.RoomId, (roomId, messageId) => Close(new RoomDetailsResult(roomId, messageId))).View());
+        panel.Children.Add(new SharedContent(_context, _room.RoomId, OpenAndClose).View());
         return panel;
     }
 }

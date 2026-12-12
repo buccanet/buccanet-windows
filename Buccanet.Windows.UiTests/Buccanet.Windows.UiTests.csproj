@@ -1,0 +1,25 @@
+<!-- Drives the built app through UI Automation against a live relay, with a second device from the session code. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <BindingsDir Condition="'$(BindingsDir)' == ''">../Buccanet.Windows/Generated</BindingsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Buccanet.Windows/Core/*.cs" />
+    <Compile Include="$(BindingsDir)/*.cs" />
+    <None Include="../Buccanet.Windows/buccanet_ffi.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('../Buccanet.Windows/buccanet_ffi.dll')" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FlaUI.UIA3" Version="5.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.10" />
+  </ItemGroup>
+</Project>

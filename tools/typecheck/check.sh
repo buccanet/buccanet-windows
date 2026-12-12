@@ -23,4 +23,5 @@ CHECKED="$(ls "$APP"/tools/typecheck/obj/x64/Debug/*/win-x64/Check.dll | tail -1
 "$DOTNET" build "$APP/tools/typecheck/xaml/XamlCheck.csproj" -v:q -nologo -clp:NoSummary > /dev/null
 "$DOTNET" "$APP/tools/typecheck/xaml/bin/Debug/net9.0/XamlCheck.dll" "$APP/Buccanet.Windows" "$CHECKED" "$WINUI/Microsoft.WinUI.dll" "$SDKNET" \
   "$WINUI/Microsoft.WinUI/Themes/generic.xaml" "$APP/Buccanet.Windows/Strings/en-US/Resources.resw"
+"$DOTNET" build "$APP/Buccanet.Windows.UiTests" -p:Platform=x64 -p:EnableWindowsTargeting=true -p:BindingsDir="$TMP/generated" -v:q -nologo -clp:NoSummary
 "$DOTNET" test "$APP/tools/typecheck/RulesTests.csproj" -v:q -nologo

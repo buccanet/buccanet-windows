@@ -30,6 +30,9 @@ public sealed partial class MessageBubble : UserControl
 
     public ChatMessage? Message => _message;
 
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.ListItem);
+
     public void Show(MessageRow row, IBubbleHost host)
     {
         _host = host;

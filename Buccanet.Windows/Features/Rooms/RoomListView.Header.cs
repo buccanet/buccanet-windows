@@ -47,6 +47,8 @@ public sealed partial class RoomListView
         starred.Click += async (_, _) => await ShowStarredAsync();
         var settings = new MenuFlyoutItem { Text = Strings.Get("Settings"), Icon = new FontIcon { Glyph = Glyphs.Settings } };
         settings.Click += async (_, _) => await SettingsDialog.ShowAsync(_context!, XamlRoot);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(starred, "menu-starred");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(settings, "menu-settings");
         MoreMenu.Items.Add(starred);
         MoreMenu.Items.Add(settings);
     }

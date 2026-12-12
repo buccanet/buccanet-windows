@@ -28,18 +28,18 @@
             <Button x:Name="NewRoomButton" x:Uid="NewRoomButton" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource HitTarget}" MinHeight="{StaticResource HitTarget}" Padding="8" Click="OnNewRoom" AutomationProperties.AutomationId="new-room">
                 <FontIcon Glyph="&#xE710;" FontSize="16" />
             </Button>
-            <Button x:Name="MoreButton" x:Uid="MoreButton" Grid.Column="3" Style="{StaticResource IconButtonStyle}">
+            <Button x:Name="MoreButton" AutomationProperties.AutomationId="more" x:Uid="MoreButton" Grid.Column="3" Style="{StaticResource IconButtonStyle}">
                 <FontIcon Glyph="&#xE712;" FontSize="16" />
                 <Button.Flyout>
                     <MenuFlyout x:Name="MoreMenu" Placement="BottomEdgeAlignedRight" />
                 </Button.Flyout>
             </Button>
         </Grid>
-        <AutoSuggestBox x:Name="SearchBox" x:Uid="SearchBox" Grid.Row="1" Margin="16,0,16,8" QueryIcon="Find" TextChanged="OnSearchChanged" />
+        <AutoSuggestBox x:Name="SearchBox" AutomationProperties.AutomationId="search" x:Uid="SearchBox" Grid.Row="1" Margin="16,0,16,8" QueryIcon="Find" TextChanged="OnSearchChanged" />
         <ScrollViewer x:Name="FilterScroller" Grid.Row="2" HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" Padding="16,0,16,8">
             <StackPanel x:Name="FilterChips" Orientation="Horizontal" Spacing="{StaticResource Space2}" />
         </ScrollViewer>
-        <Button x:Name="ArchivedEntry" Grid.Row="3" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnArchivedEntry" Visibility="Collapsed">
+        <Button x:Name="ArchivedEntry" AutomationProperties.AutomationId="archived" Grid.Row="3" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnArchivedEntry" Visibility="Collapsed">
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
                 <FontIcon x:Name="ArchivedGlyph" Glyph="&#xE7B8;" FontSize="16" />
                 <TextBlock x:Name="ArchivedLabel" Style="{StaticResource BodyStrongTextBlockStyle}" />
@@ -53,6 +53,6 @@
             </ListView.ItemTemplate>
         </ListView>
         <ContentPresenter x:Name="ResultsHost" Grid.Row="2" Grid.RowSpan="3" Visibility="Collapsed" />
-        <TextBlock x:Name="EmptyText" Grid.Row="4" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" Margin="{StaticResource PanePadding}" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed" />
+        <TextBlock x:Name="EmptyText" AutomationProperties.AutomationId="rooms-empty" Grid.Row="4" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" Margin="{StaticResource PanePadding}" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed" />
     </Grid>
 </UserControl>

@@ -36,6 +36,7 @@ public sealed partial class SearchResultsView : UserControl
     private void AddKind(SharedKind? kind, string label)
     {
         var chip = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = label, IsChecked = Kind == kind, Style = Shared("ChipStyle") };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, "kind-" + (kind?.ToString() ?? "All"));
         chip.Click += (_, _) =>
         {
             Kind = kind;
@@ -98,6 +99,8 @@ public sealed partial class SearchResultsView : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(8),
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "search-result");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, string.Join(", ", new[] { title, excerpt?.Text, when }.Where(part => !string.IsNullOrEmpty(part))));
         button.Click += (_, _) => chosen();
         return button;
     }

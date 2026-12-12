@@ -63,6 +63,7 @@ public sealed partial class ComposerView
     private MenuFlyoutItem Entry(string key, string glyph, Func<Task> action)
     {
         var item = new MenuFlyoutItem { Text = Strings.Get(key), Icon = new FontIcon { Glyph = glyph } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(item, key);
         item.Click += async (_, _) =>
         {
             if (_room is null) return;

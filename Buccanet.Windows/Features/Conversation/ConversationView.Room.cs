@@ -16,10 +16,9 @@ public sealed partial class ConversationView
     private async void OnRoomInfo(object sender, RoutedEventArgs e)
     {
         if (Room is not { } room) return;
-        var result = await RoomDetailsDialog.ShowAsync(Context, XamlRoot, room);
+        await RoomDetailsDialog.ShowAsync(Context, XamlRoot, room, (roomId, messageId) => Open(roomId, messageId));
         Wallpapers.Wallpapers.Apply(Wallpaper, room.RoomId);
         RefreshRows();
-        if (result?.RoomId is { } roomId) Open(roomId, result.MessageId);
     }
 
     private async void OnInvite(object sender, RoutedEventArgs e)

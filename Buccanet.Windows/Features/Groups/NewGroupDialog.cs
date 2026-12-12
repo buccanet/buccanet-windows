@@ -43,6 +43,7 @@ public sealed class NewGroupDialog
             Show(_step - 1);
         };
         _title.TextChanged += (_, _) => Show(_step);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_title, "group-title");
     }
 
     public static async Task<RoomInfo?> ShowAsync(ShellContext context, XamlRoot root)

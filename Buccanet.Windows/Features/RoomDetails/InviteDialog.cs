@@ -23,6 +23,7 @@ public static class InviteDialog
             return;
         }
         var field = new TextBox { Text = link, IsReadOnly = true, Header = Strings.Get("InviteExplain"), TextWrapping = TextWrapping.Wrap };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(field, "invite-text");
         if (!await Dialogs.Ask(root, Strings.Get("InviteTitle"), field, Strings.Get("InviteCopy"))) return;
         var package = new DataPackage();
         package.SetText(BuccanetFfiMethods.InviteMessage(link));

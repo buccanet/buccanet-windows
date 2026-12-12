@@ -10,6 +10,9 @@ public sealed partial class TimelineNote : UserControl
 {
     public TimelineNote() => InitializeComponent();
 
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Text);
+
     public void Show(TimelineRow row)
     {
         var unread = row is UnreadRow;

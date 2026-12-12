@@ -22,17 +22,17 @@
         <NavigationView x:Name="Navigation" Visibility="Collapsed" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="True" ItemInvoked="OnNavigation" SizeChanged="OnChatSizeChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="ChatsItem" x:Uid="NavChats" IsSelected="True">
+                <NavigationViewItem x:Name="ChatsItem" AutomationProperties.AutomationId="nav-rooms" x:Uid="NavChats" IsSelected="True">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8BD;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="ArchivedItem" x:Uid="NavArchived">
+                <NavigationViewItem x:Name="ArchivedItem" AutomationProperties.AutomationId="nav-archived" x:Uid="NavArchived">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7B8;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="StarredItem" x:Uid="NavStarred" SelectsOnInvoked="False">
+                <NavigationViewItem x:Name="StarredItem" AutomationProperties.AutomationId="nav-starred" x:Uid="NavStarred" SelectsOnInvoked="False">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE734;" />
                     </NavigationViewItem.Icon>
@@ -48,6 +48,6 @@
                 <conversation:ConversationView x:Name="Conversation" Grid.Column="1" />
             </Grid>
         </NavigationView>
-        <InfoBar x:Name="NoticeBar" Margin="{StaticResource PanePadding}" MaxWidth="560" VerticalAlignment="Top" HorizontalAlignment="Center" IsOpen="False" Severity="Informational" />
+        <InfoBar x:Name="NoticeBar" AutomationProperties.AutomationId="notice" Margin="{StaticResource PanePadding}" MaxWidth="560" VerticalAlignment="Top" HorizontalAlignment="Center" IsOpen="False" Severity="Informational" />
     </Grid>
 </Window>

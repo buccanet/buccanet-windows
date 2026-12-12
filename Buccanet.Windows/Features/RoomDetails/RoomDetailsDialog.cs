@@ -10,9 +10,6 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Buccanet.Windows.Features.RoomDetails;
 
-/// <summary>What the room details hand back: a message to open, or a member's direct chat.</summary>
-public sealed record RoomDetailsResult(string? RoomId, string? MessageId);
-
 /// <summary>
 /// The room's details: photo, title and description, members with admin badges and verified marks, what was shared,
 /// starred messages, notifications, lock, wallpaper, and for admins the settings and join requests. Actions on
@@ -23,13 +20,14 @@ public sealed partial class RoomDetailsDialog
     private readonly ShellContext _context;
     private readonly ContentDialog _dialog;
     private readonly StackPanel _body = new() { Spacing = 16, Width = 520 };
+    private readonly Action<string, string?> _open;
     private RoomInfo _room;
-    private RoomDetailsResult? _result;
 
-    private RoomDetailsDialog(ShellContext context, XamlRoot root, RoomInfo room)
+    private RoomDetailsDialog(ShellContext context, XamlRoot root, RoomInfo room, Action<string, string?> open)
     {
         _context = context;
         _room = room;
+        _open = open;
         _dialog = new ContentDialog
         {
             Title = RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom"),
@@ -42,12 +40,12 @@ public sealed partial class RoomDetailsDialog
 
     private Session Session => _context.Session;
 
-    public static async Task<RoomDetailsResult?> ShowAsync(ShellContext context, XamlRoot root, RoomInfo room)
+    /// <param name="open">Opens a room, at a message when one is named, as a starred message or a member's chat.</param>
+    public static async Task ShowAsync(ShellContext context, XamlRoot root, RoomInfo room, Action<string, string?> open)
     {
-        var details = new RoomDetailsDialog(context, root, room);
+        var details = new RoomDetailsDialog(context, root, room, open);
         details.Render();
         await details._dialog.ShowAsync();
-        return details._result;
     }
 
     private void Render()
@@ -62,10 +60,10 @@ public sealed partial class RoomDetailsDialog
         _body.Children.Add(LeaveButton());
     }
 
-    private void Close(RoomDetailsResult result)
+    private void OpenAndClose(string roomId, string? messageId)
     {
-        _result = result;
         _dialog.Hide();
+        _open(roomId, messageId);
     }
 
     private async Task Refresh(Task<RoomInfo> change)
@@ -126,11 +124,12 @@ public sealed partial class RoomDetailsDialog
             if (member.Admin) marks.Children.Add(new InfoBadge { Style = (Style)Application.Current.Resources["AttentionValueInfoBadgeStyle"], Value = -1 });
             if (member.Admin) marks.Children.Add(new TextBlock { Text = Strings.Get("MemberAdmin"), Style = (Style)Application.Current.Resources["MetaTextStyle"] });
             var row = new Button { Content = marks, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(row, "member");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, Strings.Format(member.Admin ? "MemberRowAdmin" : "MemberRow", member.Name));
             row.Click += async (_, _) =>
             {
                 _dialog.Hide();
-                await MemberSheet.ShowAsync(_context, _dialog.XamlRoot, _room, member, roomId => _result = new RoomDetailsResult(roomId, null));
+                await MemberSheet.ShowAsync(_context, _dialog.XamlRoot, _room, member, roomId => _open(roomId, null));
             };
             panel.Children.Add(row);
         }
@@ -184,6 +183,7 @@ public sealed partial class RoomDetailsDialog
     private Button Button(string key, Func<Task> action)
     {
         var button = new Button { Content = Strings.Get(key) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
         button.Click += (_, _) => _context.Try(action);
         return button;
     }

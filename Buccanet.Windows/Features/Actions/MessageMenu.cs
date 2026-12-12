@@ -52,8 +52,9 @@ public static class MessageMenu
     private static void AddReactions(CommandBarFlyout flyout, ChatMessage message, IMessageCommands commands, FrameworkElement anchor)
     {
         var mine = message.Reactions.FirstOrDefault(r => r.Mine)?.Emoji;
-        foreach (var emoji in RoomRules.QuickReactions)
+        for (var index = 0; index < RoomRules.QuickReactions.Length; index++)
         {
+            var emoji = RoomRules.QuickReactions[index];
             var button = new AppBarButton
             {
                 Icon = new FontIcon { Glyph = emoji, FontFamily = EmojiFont },
@@ -61,12 +62,14 @@ public static class MessageMenu
                 LabelPosition = CommandBarLabelPosition.Collapsed,
                 IsCompact = true,
             };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, $"react-{index + 1}");
             if (emoji == mine) button.Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"];
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Format(emoji == mine ? "ReactionTakeBack" : "ReactionWith", emoji));
             button.Click += (_, _) => commands.React(message, emoji);
             flyout.PrimaryCommands.Add(button);
         }
         var more = new AppBarButton { Icon = new FontIcon { Glyph = Glyphs.Add }, Label = Strings.Get("ReactionMore"), LabelPosition = CommandBarLabelPosition.Collapsed };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(more, "react-more");
         more.Click += (_, _) => commands.MoreReactions(message, anchor);
         flyout.PrimaryCommands.Add(more);
     }
@@ -75,6 +78,7 @@ public static class MessageMenu
     {
         if (!allowed) return;
         var button = new AppBarButton { Label = Strings.Get(key), Icon = new FontIcon { Glyph = glyph } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "action-" + key["Action".Length..].ToLowerInvariant());
         button.Click += (_, _) => action();
         flyout.SecondaryCommands.Add(button);
     }

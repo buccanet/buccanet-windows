@@ -15,6 +15,9 @@ public sealed partial class RoomRowView : UserControl
 
     public RoomRowView() => InitializeComponent();
 
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Group);
+
     public void Show(RoomInfo room, Session session, DateTime now)
     {
         var changedRoom = _roomId != room.RoomId;

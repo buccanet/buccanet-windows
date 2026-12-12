@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              IsTabStop="True"
+             AutomationProperties.AutomationId="message"
              UseSystemFocusVisuals="True"
              DoubleTapped="OnDoubleTapped"
              ContextRequested="OnContextRequested"
@@ -38,9 +39,9 @@
                 <TextBlock x:Name="AgentAuthorText" Style="{StaticResource AgentAuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
                 <StackPanel x:Name="ForwardedLabel" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE72A;" FontSize="10" Foreground="{ThemeResource MetaBrush}" />
-                    <TextBlock x:Uid="ForwardedLabel" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" />
+                    <TextBlock x:Uid="ForwardedLabel" AutomationProperties.AutomationId="forwarded" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" />
                 </StackPanel>
-                <Button x:Name="QuoteCard" Visibility="Collapsed" Click="OnQuote" Padding="0" BorderThickness="0" CornerRadius="6"
+                <Button x:Name="QuoteCard" AutomationProperties.AutomationId="quote" Visibility="Collapsed" Click="OnQuote" Padding="0" BorderThickness="0" CornerRadius="6"
                         Background="{ThemeResource QuoteBrush}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <Grid ColumnSpacing="{StaticResource Space2}">
                         <Grid.ColumnDefinitions>
@@ -81,7 +82,7 @@
                 <TextBlock x:Name="UnsupportedNote" x:Uid="UnsupportedNote" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" TextWrapping="Wrap" Visibility="Collapsed" />
                 <StackPanel x:Name="FailedActions" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
                     <TextBlock x:Name="FailureText" Style="{StaticResource MetaTextStyle}" Foreground="{ThemeResource FailureBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <HyperlinkButton x:Name="RetryButton" x:Uid="RetryButton" Click="OnRetry" />
+                    <HyperlinkButton x:Name="RetryButton" AutomationProperties.AutomationId="retry" x:Uid="RetryButton" Click="OnRetry" />
                     <HyperlinkButton x:Name="DiscardButton" x:Uid="DiscardButton" Click="OnDiscard" />
                 </StackPanel>
             </StackPanel>

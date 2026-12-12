@@ -12,6 +12,7 @@ public static class SettingsDialog
     {
         var previews = new ToggleSwitch { Header = Strings.Get("LinkPreviews"), IsOn = AppSettings.Current.LinkPreviews };
         var previewsNote = Note("LinkPreviewsNote");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(previews, "settings-link-previews");
         previews.Toggled += (_, _) => AppSettings.Save(AppSettings.Current with { LinkPreviews = previews.IsOn });
         var keep = new ToggleSwitch { Header = Strings.Get("KeepArchived"), IsOn = context.Session.Rooms.KeepArchived };
         keep.Toggled += (_, _) => context.Try(async () =>

@@ -10,7 +10,12 @@ public partial class App : Application
 {
     private Window? _window;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        LaunchOptions.ApplyLanguage();
+        if (LaunchOptions.Theme is { } theme) RequestedTheme = theme;
+        InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
