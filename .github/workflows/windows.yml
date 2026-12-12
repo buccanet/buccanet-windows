@@ -28,8 +28,10 @@ jobs:
         with:
           toolchain: stable
           targets: x86_64-pc-windows-msvc
-      # Rust builds of the relay and the core, and the bindings generator, are kept between runs.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Rust builds of the relay and the core, and the bindings generator, are kept between runs, saved as soon as
+      # they are built so a later failure keeps them.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo
         with:
           path: |
             ~/.cargo/bin
@@ -50,6 +52,25 @@ jobs:
       - name: Core and bindings
         shell: pwsh
         run: ./build-core.ps1
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cargo.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            relay/target
+            vendor/buccanet/target
+          key: cargo-${{ hashFiles('relay/Cargo.lock', 'vendor/buccanet/Cargo.lock') }}
+      # The relay seals its keys in MongoDB under RELAY_KEYS_SECRET: the job draws one, masked in the log and gone
+      # with the runner, and every start of the relay in this job uses it.
+      - name: Relay secret
+        shell: pwsh
+        run: |
+          $bytes = [System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+          Write-Host "::add-mask::$secret"
+          "RELAY_KEYS_SECRET=$secret" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Tests against the relay
         shell: pwsh
         run: |
