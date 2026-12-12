@@ -26,6 +26,8 @@ public sealed class NewGroupDialog
     private readonly ToggleSwitch _adminsOnly = new() { Header = Strings.Get("RoomAdminsWrite") };
     private readonly ToggleSwitch _history = new() { Header = Strings.Get("RoomShareHistory"), IsOn = true };
     private readonly RadioButtons _disappearing = new() { Header = Strings.Get("RoomDisappearing"), MaxColumns = 2 };
+    private readonly UIElement _about;
+    private readonly UIElement _settings;
     private byte[] _photo = [];
     private int _step;
     private RoomInfo? _created;
@@ -42,7 +44,13 @@ public sealed class NewGroupDialog
             args.Cancel = true;
             Show(_step - 1);
         };
-        _title.TextChanged += (_, _) => Show(_step);
+        _about = About();
+        _settings = Settings();
+        _title.TextChanged += (_, _) =>
+        {
+            _photoView.DisplayName = _title.Text;
+            AllowNext();
+        };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_title, "group-title");
     }
 
@@ -59,11 +67,14 @@ public sealed class NewGroupDialog
     {
         _step = Math.Clamp(step, 0, 2);
         _dialog.Title = Strings.Format("NewGroupStep", _step + 1, Strings.Get(_step switch { 0 => "NewGroupPeople", 1 => "NewGroupAbout", _ => "NewGroupSettings" }));
-        _dialog.Content = _step switch { 0 => _people.View, 1 => About(), _ => Settings() };
+        _dialog.Content = _step switch { 0 => _people.View, 1 => _about, _ => _settings };
         _dialog.PrimaryButtonText = Strings.Get(_step == 2 ? "Create" : "Next");
         _dialog.SecondaryButtonText = _step == 0 ? "" : Strings.Get("Back");
-        _dialog.IsPrimaryButtonEnabled = _step != 1 || _title.Text.Trim().Length > 0;
+        AllowNext();
     }
+
+    /// <summary>The name step needs a name before going on; the other steps always can.</summary>
+    private void AllowNext() => _dialog.IsPrimaryButtonEnabled = _step != 1 || _title.Text.Trim().Length > 0;
 
     private StackPanel About()
     {
@@ -74,7 +85,6 @@ public sealed class NewGroupDialog
             _photo = jpeg;
             _photoView.ProfilePicture = await Design.Pictures.FromBytes(jpeg, 144);
         };
-        _photoView.DisplayName = _title.Text;
         return new StackPanel { Spacing = 12, Width = 380, Children = { _photoView, photo, _title, _description } };
     }
 
