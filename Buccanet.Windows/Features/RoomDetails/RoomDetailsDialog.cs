@@ -7,8 +7,6 @@ using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Windows.Storage.Pickers;
-using WinRT.Interop;
 
 namespace Buccanet.Windows.Features.RoomDetails;
 
@@ -114,20 +112,7 @@ public sealed partial class RoomDetailsDialog
     /// <summary>A picture cropped to a centred square and encoded under 64 KB, as the room's photo.</summary>
     private async Task ChangePhotoAsync()
     {
-        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary, ViewMode = PickerViewMode.Thumbnail };
-        foreach (var type in new[] { ".jpg", ".jpeg", ".png", ".webp", ".bmp" }) picker.FileTypeFilter.Add(type);
-        InitializeWithWindow.Initialize(picker, _context.WindowHandle);
-        if (await picker.PickSingleFileAsync() is not { } file) return;
-        using var source = await file.OpenReadAsync();
-        var decoder = await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(source);
-        var square = ImageEdits.None with { Crop = UnitRect.CentredSquare(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight) };
-        foreach (var side in new[] { MediaRules.RoomPhotoSide, 384, 256 })
-        {
-            var (jpeg, _, _, _) = await MediaPreparation.EncodePicture(source, square, side);
-            if (jpeg.Length > MediaRules.RoomPhotoBytes) continue;
-            await Refresh(Session.Client.SetRoomPhoto(_room.RoomId, jpeg));
-            return;
-        }
+        if (await RoomPhotoPicker.PickAsync(_context) is { } jpeg) await Refresh(Session.Client.SetRoomPhoto(_room.RoomId, jpeg));
     }
 
     private StackPanel Members()

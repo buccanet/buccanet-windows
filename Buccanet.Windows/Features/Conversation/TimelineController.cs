@@ -37,8 +37,9 @@ public sealed record TimelineChange(TimelineChangeKind Kind, int FromOthers = 0,
 /// The open room's messages: loads the newest page, older pages as the reader nears the top, the window around a
 /// message for a jump, and applies every event to the message of its id.
 /// </summary>
-public sealed class TimelineController(Session session)
+public sealed class TimelineController(Session session, Action<Action> whenIdle)
 {
+    private TimelineChange? _queued;
     public const uint PageSize = 50;
     private const uint JumpRadius = 30;
     private const int UnreadReach = 600;
@@ -249,9 +250,29 @@ public sealed class TimelineController(Session session)
         Rebuild(new TimelineChange(TimelineChangeKind.Updated));
     }
 
+    /// <summary>
+    /// Lays the rows out again once the UI thread is idle, so a burst of messages, joins and reactions updates the
+    /// list in one pass; the changes of the burst are merged for the scroll decisions.
+    /// </summary>
     private void Rebuild(TimelineChange change)
     {
-        if (Room is not { } room) return;
+        var first = _queued is null;
+        _queued = Merge(_queued, change);
+        if (first) whenIdle(Flush);
+    }
+
+    private static TimelineChange Merge(TimelineChange? queued, TimelineChange change)
+    {
+        if (queued is null) return change;
+        var kind = (TimelineChangeKind)Math.Min((int)queued.Kind, (int)change.Kind);
+        return new TimelineChange(kind, queued.FromOthers + change.FromOthers, queued.OwnSent || change.OwnSent);
+    }
+
+    private void Flush()
+    {
+        var change = _queued;
+        _queued = null;
+        if (change is null || Room is not { } room) return;
         var rows = TimelineRows.Build(_loaded.Ordered, UnreadAfter, RoomPreview.IsGroup(room));
         KeyedSync.Apply(Rows, rows, row => row.Key);
         Changed?.Invoke(change);

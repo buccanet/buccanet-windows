@@ -1,4 +1,5 @@
 using Buccanet.Sdk;
+using Buccanet.Windows.Features.Contacts;
 using Buccanet.Windows.Features.Gatherings;
 using Buccanet.Windows.Features.Media;
 using Buccanet.Windows.Features.RoomDetails;
@@ -37,12 +38,19 @@ public sealed partial class ConversationView
         var panel = new StackPanel { Spacing = 6 };
         if (message.Attachments.Length > 0)
         {
-            MediaParts.Add(panel, message, Context, id => OpenMedia(message, id), () => Retry(message), () => VoicesAfter(message));
+            MediaParts.Add(panel, message, new MediaContext(Context, id => OpenMedia(message, id), () => VoicesAfter(message)));
         }
+        if (message.LinkPreview is { } preview) panel.Children.Add(new LinkPreviewCard(preview));
+        if (message.Contact is { } shared) panel.Children.Add(new ContactCard(message, shared, Context, roomId => Open(roomId)));
         if (message.Poll is { } poll) panel.Children.Add(new PollCard(message, poll, Context, Updated));
         if (message.Event is { } gathering) panel.Children.Add(new EventCard(message, gathering, Context, Room, Updated));
         return panel.Children.Count > 0 ? panel : null;
     }
+
+    /// <summary>About 80% of the conversation's width, so short messages stay small and long ones wrap.</summary>
+    public double BubbleMaxWidth => Math.Max(240, Scroller.ActualWidth * 0.8 - 48);
+
+    public bool ReducedMotion => Design.SystemPreferences.ReducedMotion;
 
     /// <summary>The voice messages after this one, which play in a row.</summary>
     private IEnumerable<(ChatMessage, AttachmentView)> VoicesAfter(ChatMessage message)

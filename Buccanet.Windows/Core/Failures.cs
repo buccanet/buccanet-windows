@@ -14,6 +14,8 @@ public static class Failures
     public const string RateLimited = "rate_limited";
     public const string AlreadyMember = "already_member";
     public const string HandleUnknown = "handle_unknown";
+    public const string AdminPending = "admin_pending";
+    public const string AttachmentTooLarge = "attachment_too_large";
 
     /// <summary>The stable code of a core failure, or null for a failure that carries none.</summary>
     public static string? Code(Exception error) => (error as BuccanetException.Failed)?.code;
@@ -27,6 +29,8 @@ public static class Failures
         RateLimited => "FailureRateLimited",
         AlreadyMember => "FailureAlreadyMember",
         HandleUnknown => "FailureHandleUnknown",
+        AdminPending => "FailureAdminPending",
+        AttachmentTooLarge => "FailureAttachmentTooLarge",
         _ => "FailureOther",
     };
 }

@@ -2,7 +2,6 @@ using Buccanet.Sdk;
 using Buccanet.Windows.Features.Actions;
 using Buccanet.Windows.Features.Conversation;
 using Buccanet.Windows.Features.Lock;
-using Buccanet.Windows.Features.Media;
 using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Features.Shell;
 using Buccanet.Windows.Features.Wallpapers;
@@ -34,6 +33,7 @@ public sealed partial class RoomDetailsDialog
             else locked.IsOn = _room.Locked;
         };
         panel.Children.Add(levels);
+        panel.Children.Add(NotificationSource());
         panel.Children.Add(locked);
         panel.Children.Add(Button("RoomWallpaper", async () =>
         {
@@ -48,6 +48,20 @@ public sealed partial class RoomDetailsDialog
             if (await StarredDialog.ShowAsync(_context, root, _room.RoomId) is { } message) _result = new RoomDetailsResult(message.RoomId, message.Id);
         }));
         return panel;
+    }
+
+    /// <summary>Whether the room follows the default of its category, with a way back to it once it has its own level.</summary>
+    private UIElement NotificationSource()
+    {
+        var category = Strings.Get(RoomPreview.IsGroup(_room) ? "NotifyGroups" : "NotifyDirect");
+        if (!_room.NotificationsChosen) return new TextBlock { Text = Strings.Format("NotifyFollowsDefault", category), Style = (Style)Application.Current.Resources["MetaTextStyle"], TextWrapping = TextWrapping.Wrap };
+        return Button("NotifyUseDefault", async () =>
+        {
+            await Session.Client.ResetRoomNotifications(_room.RoomId);
+            await Session.RefreshRoomsAsync();
+            _room = Session.Rooms.Find(_room.RoomId) ?? _room;
+            Render();
+        });
     }
 
     /// <summary>For admins: who writes, how long messages last, and whether new members receive the history.</summary>
@@ -74,36 +88,7 @@ public sealed partial class RoomDetailsDialog
     private StackPanel SharedSection()
     {
         var panel = Section("RoomShared");
-        var load = new Button { Content = Strings.Get("RoomSharedShow") };
-        load.Click += async (_, _) =>
-        {
-            load.IsEnabled = false;
-            var shared = await Shared.CollectAsync(Session, _room.RoomId);
-            panel.Children.Remove(load);
-            ShowShared(panel, shared);
-        };
-        panel.Children.Add(load);
+        panel.Children.Add(new SharedContent(_context, _room.RoomId, (roomId, messageId) => Close(new RoomDetailsResult(roomId, messageId))).View());
         return panel;
-    }
-
-    private void ShowShared(StackPanel panel, Shared shared)
-    {
-        panel.Children.Add(new TextBlock { Text = Strings.Format("RoomSharedCounts", shared.Media.Count, shared.Links.Count, shared.Files.Count), Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
-        var grid = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 84, ItemHeight = 84 };
-        var viewed = shared.Media.Select(item => new ViewedMedia(item.Message, item.Attachment)).ToList();
-        for (var i = 0; i < Math.Min(24, viewed.Count); i++)
-        {
-            var index = i;
-            var tile = new MediaTile(80, 80);
-            tile.Show(viewed[i].Attachment, Session, null);
-            tile.Click += (_, _) => MediaViewer.Open(_context, _dialog.XamlRoot, viewed, index);
-            grid.Children.Add(tile);
-        }
-        panel.Children.Add(grid);
-        foreach (var (_, link) in shared.Links.Take(20))
-        {
-            if (Uri.TryCreate(link, UriKind.Absolute, out var uri)) panel.Children.Add(new HyperlinkButton { Content = link, NavigateUri = uri });
-        }
-        foreach (var (_, file) in shared.Files.Take(20)) panel.Children.Add(new FileCard(file, _context));
     }
 }

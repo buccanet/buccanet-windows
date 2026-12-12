@@ -8,7 +8,6 @@ public static class MediaRules
     public const double JpegQuality = 0.8;
     public const int ThumbnailBytes = 8 * 1024;
     public const int ThumbnailSide = 96;
-    public const long MaxAttachmentBytes = 16L * 1024 * 1024;
     public const int MaxAttachments = 10;
     public const int WaveformPoints = 64;
     public const int RoomPhotoBytes = 64 * 1024;
@@ -40,11 +39,11 @@ public static class MediaRules
         return (Math.Round(boxWidth), Math.Round(boxHeight));
     }
 
-    /// <summary>The video bitrate in bits per second that keeps a video of this length within 16 MB with its sound.</summary>
-    public static uint VideoBitrate(TimeSpan duration, uint audioBitrate = 128_000)
+    /// <summary>The video bitrate in bits per second that keeps a video of this length within the core's attachment limit.</summary>
+    public static uint VideoBitrate(TimeSpan duration, ulong maxBytes, uint audioBitrate = 128_000)
     {
         var seconds = Math.Max(1.0, duration.TotalSeconds);
-        var budget = MaxAttachmentBytes * 8 * 0.92 / seconds - audioBitrate;
+        var budget = maxBytes * 8 * 0.92 / seconds - audioBitrate;
         return (uint)Math.Clamp(budget, 150_000, 4_000_000);
     }
 

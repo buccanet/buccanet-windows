@@ -129,7 +129,7 @@ public static class MediaPreparation
         var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD720p);
         profile.Video.Width = width - width % 2;
         profile.Video.Height = height - height % 2;
-        profile.Video.Bitrate = MediaRules.VideoBitrate(duration);
+        profile.Video.Bitrate = MediaRules.VideoBitrate(duration, BuccanetFfiMethods.AttachmentMaxBytes());
         profile.Audio.Bitrate = 128_000;
         var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetTempPath());
         var output = await folder.CreateFileAsync("buccanet-video.mp4", CreationCollisionOption.GenerateUniqueName);
@@ -140,7 +140,7 @@ public static class MediaPreparation
             if (!prepared.CanTranscode) throw new MediaTooLargeException(file.Name);
             await prepared.TranscodeAsync();
             var bytes = await File.ReadAllBytesAsync(output.Path);
-            if (bytes.Length > MediaRules.MaxAttachmentBytes) throw new MediaTooLargeException(file.Name);
+            if ((ulong)bytes.Length > BuccanetFfiMethods.AttachmentMaxBytes()) throw new MediaTooLargeException(file.Name);
             var thumbnail = await VideoThumbnail(file);
             return new AttachmentDraft(AttachmentKind.Video, "video/mp4", Path.ChangeExtension(file.Name, ".mp4"), bytes, profile.Video.Width, profile.Video.Height, (ulong)duration.TotalMilliseconds, [], thumbnail);
         }
@@ -161,7 +161,7 @@ public static class MediaPreparation
     private static async Task<AttachmentDraft> FileAsync(StorageFile file, AttachmentKind kind)
     {
         var size = (await file.GetBasicPropertiesAsync()).Size;
-        if (size == 0 || size > (ulong)MediaRules.MaxAttachmentBytes) throw new MediaTooLargeException(file.Name);
+        if (size == 0 || size > BuccanetFfiMethods.AttachmentMaxBytes()) throw new MediaTooLargeException(file.Name);
         var bytes = await File.ReadAllBytesAsync(file.Path);
         ulong? duration = null;
         if (kind == AttachmentKind.Audio) duration = (ulong)(await file.Properties.GetMusicPropertiesAsync()).Duration.TotalMilliseconds;

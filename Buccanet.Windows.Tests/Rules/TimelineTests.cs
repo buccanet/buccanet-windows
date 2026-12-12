@@ -98,14 +98,14 @@ public class TypingTests
         {
             Members =
             [
-                new MemberInfo("me-2", "Me Laptop", DeviceKind.Human, false, "p1", null, false, true, false),
-                new MemberInfo("g", "Grace Hopper", DeviceKind.Human, false, "p2", null, false, false, false),
+                new MemberInfo("me-2", "Me Laptop", DeviceKind.Human, false, "p1", null, false, true, false, false),
+                new MemberInfo("g", "Grace Hopper", DeviceKind.Human, false, "p2", null, false, false, false, true),
             ],
         };
         var activity = new[]
         {
-            new Activity("me-2", Presence.Online, true, null, null),
-            new Activity("g", Presence.Online, true, null, null),
+            new Activity("me-2", Presence.Online, true, false, null, null),
+            new Activity("g", Presence.Online, true, false, null, null),
         };
         Assert.Equal(["Grace"], Typing.Names(activity, room));
     }

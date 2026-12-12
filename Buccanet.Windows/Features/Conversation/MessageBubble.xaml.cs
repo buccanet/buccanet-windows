@@ -4,6 +4,7 @@ using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Buccanet.Windows.Features.Conversation;
@@ -35,6 +36,7 @@ public sealed partial class MessageBubble : UserControl
         _message = row.Message;
         var message = row.Message;
         Place(message.Own, row.Position);
+        Bubble.MaxWidth = host.BubbleMaxWidth;
         ShowAuthor(message, row.ShowAuthor);
         ForwardedLabel.Visibility = Shown(message.Forwarded);
         ShowQuote(message.ReplyTo);
@@ -66,14 +68,21 @@ public sealed partial class MessageBubble : UserControl
         FlashSurface.CornerRadius = corners;
         var startsRun = position is RunPosition.Single or RunPosition.First;
         Margin = new Thickness(0, startsRun ? RunGap : 0, 0, 0);
+        OwnTail.Visibility = Shown(startsRun && own && custom is null);
+        CustomTail.Visibility = Shown(startsRun && custom is not null);
+        CustomTail.Fill = custom;
+        OtherTail.Visibility = Shown(startsRun && !own);
     }
 
-    /// <summary>Round corners, with the corners that join the neighbours of a run tighter on the author's side.</summary>
+    /// <summary>
+    /// Round corners, with the corners that join the neighbours of a run tighter on the author's side; the first
+    /// bubble of a run meets its tail with a square corner.
+    /// </summary>
     private static CornerRadius Corners(bool own, RunPosition position)
     {
         var round = (double)Application.Current.Resources["BubbleRadiusValue"];
         var joined = (double)Application.Current.Resources["BubbleJoinedRadiusValue"];
-        var top = position is RunPosition.Middle or RunPosition.Last ? joined : round;
+        var top = position is RunPosition.Middle or RunPosition.Last ? joined : 0;
         var bottom = position is RunPosition.First or RunPosition.Middle ? joined : round;
         return own ? new CornerRadius(round, top, bottom, round) : new CornerRadius(top, round, round, bottom);
     }
@@ -84,8 +93,21 @@ public sealed partial class MessageBubble : UserControl
         AuthorText.Text = message.AuthorName;
         AgentAuthorText.Text = message.AuthorName;
         AuthorText.Visibility = Shown(shown && !agent);
+        if (shown && !agent) AuthorText.Foreground = AuthorBrush(message);
         AgentAuthorText.Visibility = Shown(shown && agent);
     }
+
+    /// <summary>The author's own colour, from the person id, readable in the bubble's theme; high contrast keeps its own.</summary>
+    private Brush AuthorBrush(ChatMessage message)
+    {
+        if (Design.SystemPreferences.HighContrast) return (Brush)Application.Current.Resources["AuthorBrush"];
+        var member = _host?.Room?.Members.FirstOrDefault(m => m.DeviceId == message.SenderDeviceId);
+        var (light, dark) = AuthorColors.Palette[AuthorColors.Index(member?.PersonId ?? message.SenderDeviceId)];
+        return new SolidColorBrush(Colour(ActualTheme == ElementTheme.Dark ? dark : light));
+    }
+
+    private static global::Windows.UI.Color Colour(string hex) => Microsoft.UI.ColorHelper.FromArgb(
+        255, Convert.ToByte(hex.Substring(1, 2), 16), Convert.ToByte(hex.Substring(3, 2), 16), Convert.ToByte(hex.Substring(5, 2), 16));
 
     private void ShowQuote(Quote? quote)
     {
@@ -136,8 +158,18 @@ public sealed partial class MessageBubble : UserControl
         var hasText = spans.Count > 0 && spans.Any(span => span.Text.Length > 0);
         Body.Visibility = Shown(hasText || ContentHost.Content is null);
         MessageInlines.Fill(Body, hasText ? spans : [], metaWidth, deviceId => _host?.OpenMember(deviceId));
+        Body.FontSize = LargeEmojiSize(message.LargeEmoji);
         Body.ContextFlyout = null;
     }
+
+    /// <summary>One to three emoji alone show larger, as the core counts them, so every client agrees.</summary>
+    private static double LargeEmojiSize(uint count) => count switch
+    {
+        1 => 44,
+        2 => 36,
+        3 => 30,
+        _ => (double)Application.Current.Resources["ControlContentThemeFontSize"],
+    };
 
     private void ShowFailure(ChatMessage message)
     {
@@ -160,12 +192,14 @@ public sealed partial class MessageBubble : UserControl
         var text = message.Deleted ? Strings.Get("MessageDeleted") : message.Text;
         var when = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
         var state = message.Own && message.Delivery is { } delivery ? Strings.Get("Delivery" + delivery) : "";
-        return string.Join(", ", new[] { who, text, when, state }.Where(part => part.Length > 0));
+        var reactions = message.Reactions.Length == 0 ? "" : Strings.Format("SpokenReactions", string.Join(", ", message.Reactions.Select(r => $"{r.Emoji} {r.Count}")));
+        return string.Join(", ", new[] { who, text, when, state, reactions }.Where(part => part.Length > 0));
     }
 
     /// <summary>Draws the eye to this message after a jump: the highlight fades out over a second and a half.</summary>
     public void Flash()
     {
+        if (_host?.ReducedMotion == true) return;
         var fade = new DoubleAnimation { From = 1, To = 0, Duration = TimeSpan.FromMilliseconds(1500), BeginTime = TimeSpan.FromMilliseconds(200) };
         Storyboard.SetTarget(fade, FlashSurface);
         Storyboard.SetTargetProperty(fade, nameof(Opacity));

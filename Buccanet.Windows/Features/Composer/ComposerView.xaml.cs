@@ -73,7 +73,7 @@ public sealed partial class ComposerView : UserControl
 
     private void OnInputKey(object sender, KeyRoutedEventArgs e)
     {
-        if (MentionKey(e)) return;
+        if (MentionKey(e) || BackspaceGrapheme(e)) return;
         if (e.Key == global::Windows.System.VirtualKey.Up && Input.Text.Length == 0 && Draft.Editing is null)
         {
             e.Handled = EditLatestRequested?.Invoke() == true;
@@ -108,6 +108,9 @@ public sealed partial class ComposerView : UserControl
         var text = Input.Text;
         if (_room is not { } room || !ComposerRules.CanSend(text)) return;
         var draft = Draft;
+        var preview = PreviewFor(text);
+        HidePreview();
+        _dismissedUrl = null;
         _restoring = true;
         Input.Text = "";
         _restoring = false;
@@ -115,11 +118,11 @@ public sealed partial class ComposerView : UserControl
         StopTyping(room.RoomId);
         ShowBanner(Draft);
         ShowSendButton();
-        _sending = SendAfter(_sending, room.RoomId, text, draft);
+        _sending = SendAfter(_sending, room.RoomId, text, draft, preview);
     }
 
     /// <summary>Waits for the previous send to reach the outbox, so rapid sends keep the order they were written in.</summary>
-    private async Task SendAfter(Task previous, string roomId, string text, DraftState draft)
+    private async Task SendAfter(Task previous, string roomId, string text, DraftState draft, LinkPreview? preview)
     {
         await previous;
         try
@@ -130,7 +133,12 @@ public sealed partial class ComposerView : UserControl
                 _host?.Updated(await client.EditMessage(roomId, edited.Id, text));
                 return;
             }
-            var message = draft.ReplyTo is { } quoted ? await client.QueueReply(roomId, text, quoted.Id) : await client.QueueText(roomId, text);
+            var message = (preview, draft.ReplyTo) switch
+            {
+                ({ } shown, var quoted) => await client.QueueWithPreview(roomId, text, quoted?.Id, shown),
+                (null, { } quoted) => await client.QueueReply(roomId, text, quoted.Id),
+                _ => await client.QueueText(roomId, text),
+            };
             _host?.Queued(message);
         }
         catch (Exception error)

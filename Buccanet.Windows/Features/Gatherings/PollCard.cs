@@ -18,6 +18,7 @@ public sealed partial class PollCard : StackPanel
     private readonly PollView _poll;
     private readonly ShellContext _context;
     private readonly Action<ChatMessage> _changed;
+    private readonly bool _closed;
 
     public PollCard(ChatMessage message, PollView poll, ShellContext context, Action<ChatMessage> changed)
     {
@@ -25,10 +26,13 @@ public sealed partial class PollCard : StackPanel
         _poll = poll;
         _context = context;
         _changed = changed;
+        _closed = RoomRules.PollClosed(poll, TimeLabels.ToUnixMs(DateTime.Now));
         Spacing = 8;
         MinWidth = 280;
         Children.Add(new TextBlock { Text = poll.Question, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], TextWrapping = TextWrapping.Wrap });
-        Children.Add(new TextBlock { Text = Strings.Get(poll.Closed ? "PollClosed" : poll.Multiple ? "PollChooseSeveral" : "PollChooseOne"), Style = (Style)Application.Current.Resources["MetaTextStyle"] });
+        var status = new TextBlock { Text = Status(), Style = (Style)Application.Current.Resources["MetaTextStyle"] };
+        Children.Add(status);
+        CloseAtDeadline(status);
         for (var i = 0; i < poll.Options.Length; i++) Children.Add(Option(i, poll.Options[i]));
         Children.Add(Footer());
     }
@@ -55,7 +59,7 @@ public sealed partial class PollCard : StackPanel
         grid.Children.Add(text);
         grid.Children.Add(count);
         grid.Children.Add(bar);
-        var button = new Button { Content = grid, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !_poll.Closed };
+        var button = new Button { Content = grid, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !_closed };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Format(option.Mine ? "PollOptionChosen" : "PollOptionName", option.Text, option.Votes));
         button.Click += (_, _) => Vote(index);
         return button;
@@ -82,13 +86,45 @@ public sealed partial class PollCard : StackPanel
         var votes = new HyperlinkButton { Content = Strings.Format(_poll.Voters == 1 ? "PollVotesOne" : "PollVotesMany", _poll.Voters) };
         votes.Click += async (_, _) => await ShowVotersAsync();
         footer.Children.Add(votes);
-        if (_message.Own && !_poll.Closed)
+        if (_message.Own && !_closed)
         {
+            var edit = new HyperlinkButton { Content = Strings.Get("PollEditQuestion") };
+            edit.Click += async (_, _) =>
+            {
+                var question = await Dialogs.Prompt(XamlRoot, Strings.Get("PollEditQuestion"), Strings.Get("PollQuestion"), Strings.Get("Save"), _poll.Question);
+                if (question is not null) _context.Try(async () => _changed(await _context.Session.Client.EditPoll(_message.RoomId, _message.Id, question)));
+            };
+            footer.Children.Add(edit);
             var close = new HyperlinkButton { Content = Strings.Get("PollClose") };
             close.Click += (_, _) => _context.Try(async () => _changed(await _context.Session.Client.ClosePoll(_message.RoomId, _message.Id)));
             footer.Children.Add(close);
         }
         return footer;
+    }
+
+    private string Status()
+    {
+        if (_closed) return Strings.Get("PollClosed");
+        var choose = Strings.Get(_poll.Multiple ? "PollChooseSeveral" : "PollChooseOne");
+        return _poll.ClosesAtMs is { } deadline ? Strings.Format("PollClosesAt", choose, TimeLabels.FromUnixMs(deadline).ToString("g", Strings.Culture)) : choose;
+    }
+
+    /// <summary>Shows the poll closed at its deadline while it is on screen.</summary>
+    private void CloseAtDeadline(TextBlock status)
+    {
+        if (_closed || _poll.ClosesAtMs is not { } deadline) return;
+        var wait = TimeLabels.FromUnixMs(deadline) - DateTime.Now;
+        if (wait > TimeSpan.FromDays(1)) return;
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = wait;
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) =>
+        {
+            status.Text = Strings.Get("PollClosed");
+            foreach (var option in Children.OfType<Button>()) option.IsEnabled = false;
+        };
+        Loaded += (_, _) => timer.Start();
+        Unloaded += (_, _) => timer.Stop();
     }
 
     private async Task ShowVotersAsync()

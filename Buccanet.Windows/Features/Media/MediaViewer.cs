@@ -69,8 +69,11 @@ public sealed class MediaViewer
         _root.PointerReleased += OnPointerReleased;
         _popup.XamlRoot = root;
         _popup.Child = _root;
-        _root.OpacityTransition = new ScalarTransition { Duration = Motion };
-        _root.ScaleTransition = new Vector3Transition { Duration = Motion };
+        if (!Design.SystemPreferences.ReducedMotion)
+        {
+            _root.OpacityTransition = new ScalarTransition { Duration = Motion };
+            _root.ScaleTransition = new Vector3Transition { Duration = Motion };
+        }
         _root.CenterPoint = new Vector3((float)root.Size.Width / 2, (float)root.Size.Height / 2, 0);
         _root.Opacity = 0;
         _root.Scale = new Vector3(0.92f, 0.92f, 1);

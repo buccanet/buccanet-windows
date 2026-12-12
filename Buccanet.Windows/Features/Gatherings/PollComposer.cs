@@ -15,6 +15,9 @@ public sealed class PollComposer
     private readonly StackPanel _options = new() { Spacing = 8 };
     private readonly Button _add = new() { Content = Strings.Get("PollAddOption") };
     private readonly ToggleSwitch _multiple = new() { Header = Strings.Get("PollMultiple") };
+    private readonly ToggleSwitch _deadline = new() { Header = Strings.Get("PollDeadline") };
+    private readonly CalendarDatePicker _deadlineDate = new() { Header = Strings.Get("PollClosesOn"), Date = DateTimeOffset.Now.Date.AddDays(1), Visibility = Visibility.Collapsed };
+    private readonly TimePicker _deadlineTime = new() { Time = TimeSpan.FromHours(18), MinuteIncrement = 5, Visibility = Visibility.Collapsed };
     private readonly ContentDialog _dialog;
 
     private PollComposer(XamlRoot root)
@@ -22,7 +25,7 @@ public sealed class PollComposer
         _dialog = new ContentDialog
         {
             Title = Strings.Get("PollTitle"),
-            Content = new ScrollViewer { Content = new StackPanel { Spacing = 12, Width = 400, Children = { _question, _options, _add, _multiple } }, MaxHeight = 520 },
+            Content = new ScrollViewer { Content = new StackPanel { Spacing = 12, Width = 400, Children = { _question, _options, _add, _multiple, _deadline, _deadlineDate, _deadlineTime } }, MaxHeight = 520 },
             PrimaryButtonText = Strings.Get("PollAsk"),
             CloseButtonText = Strings.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
@@ -30,6 +33,12 @@ public sealed class PollComposer
         };
         _question.TextChanged += (_, _) => Check();
         _add.Click += (_, _) => AddOption();
+        _deadline.Toggled += (_, _) =>
+        {
+            var shown = _deadline.IsOn ? Visibility.Visible : Visibility.Collapsed;
+            _deadlineDate.Visibility = shown;
+            _deadlineTime.Visibility = shown;
+        };
         AddOption();
         AddOption();
     }
@@ -41,7 +50,15 @@ public sealed class PollComposer
         var options = RoomRules.PollOptions(composer.Written()).ToArray();
         var question = composer._question.Text.Trim();
         var multiple = composer._multiple.IsOn;
-        context.Try(async () => queued(await context.Session.Client.QueuePoll(room.RoomId, question, options, multiple)));
+        var closesAt = composer.Deadline();
+        context.Try(async () => queued(await context.Session.Client.QueuePollClosing(room.RoomId, question, options, multiple, closesAt)));
+    }
+
+    /// <summary>When answers stop, from the person's local date and time; none without a deadline.</summary>
+    private ulong? Deadline()
+    {
+        if (!_deadline.IsOn || _deadlineDate.Date is not { } date) return null;
+        return TimeLabels.ToUnixMs(date.Date + _deadlineTime.Time);
     }
 
     private IEnumerable<string> Written() => _options.Children.OfType<Grid>().Select(row => row.Children.OfType<TextBox>().First().Text);

@@ -29,6 +29,9 @@ public static class RoomRules
         return question.Trim().Length > 0 && count >= PollMinOptions && count <= PollMaxOptions;
     }
 
+    /// <summary>A poll takes no more answers once closed or past its deadline.</summary>
+    public static bool PollClosed(PollView poll, ulong nowMs) => poll.Closed || poll.ClosesAtMs is { } deadline && deadline <= nowMs;
+
     /// <summary>The share of voters behind one option, between 0 and 1.</summary>
     public static double PollShare(uint votes, uint voters) => voters == 0 ? 0 : Math.Clamp((double)votes / voters, 0, 1);
 

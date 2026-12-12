@@ -93,10 +93,12 @@ public sealed partial class RoomListView
 
     private void OnArchivedEntry(object sender, RoutedEventArgs e)
     {
-        _archive = !_archive;
-        _chipsShown = "";
-        Sync();
+        ShowArchive(!_archive);
+        ArchiveShown?.Invoke(_archive);
     }
+
+    /// <summary>The list moved between the main rooms and the archive from its own entry.</summary>
+    public event Action<bool>? ArchiveShown;
 
     private MenuFlyout RoomMenu(SelectorItem container)
     {

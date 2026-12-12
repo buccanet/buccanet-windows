@@ -16,7 +16,7 @@ public interface IMessageCommands
     void MoreReactions(ChatMessage message, FrameworkElement anchor);
     void Reply(ChatMessage message);
     void Copy(ChatMessage message);
-    void Forward(ChatMessage message);
+    void Forward(ChatMessage message, MessageActions allowed);
     void Star(ChatMessage message);
     void Pin(ChatMessage message);
     void Edit(ChatMessage message);
@@ -39,7 +39,7 @@ public static class MessageMenu
         if (allowed.React) AddReactions(flyout, message, commands, anchor);
         Add(flyout, allowed.Reply, "ActionReply", Glyphs.Reply, () => commands.Reply(message));
         Add(flyout, allowed.Copy, "ActionCopy", Glyphs.Copy, () => commands.Copy(message));
-        Add(flyout, allowed.Forward, "ActionForward", Glyphs.Forward, () => commands.Forward(message));
+        Add(flyout, allowed.Forward, "ActionForward", Glyphs.Forward, () => commands.Forward(message, allowed));
         Add(flyout, !message.Deleted && message.Seq > 0, message.Starred ? "ActionUnstar" : "ActionStar", message.Starred ? Glyphs.StarFilled : Glyphs.Star, () => commands.Star(message));
         Add(flyout, allowed.Pin, message.Pinned ? "ActionUnpin" : "ActionPin", message.Pinned ? Glyphs.Unpin : Glyphs.Pin, () => commands.Pin(message));
         Add(flyout, allowed.Edit, "ActionEdit", Glyphs.Edit, () => commands.Edit(message));

@@ -15,7 +15,35 @@ public sealed partial class SearchResultsView : UserControl
     private const int MessagesShown = 60;
     private const int ExcerptLead = 30;
 
-    public SearchResultsView() => InitializeComponent();
+    public SearchResultsView()
+    {
+        InitializeComponent();
+        ShowKinds();
+    }
+
+    /// <summary>The content the person filters on: everything (null), or photos and videos, files, voice, links, polls.</summary>
+    public SharedKind? Kind { get; private set; }
+
+    public event Action? KindChanged;
+
+    private void ShowKinds()
+    {
+        KindChips.Children.Clear();
+        AddKind(null, Strings.Get("FilterAll"));
+        foreach (var kind in RoomDetails.SharedContent.Kinds) AddKind(kind, RoomDetails.SharedContent.Label(kind));
+    }
+
+    private void AddKind(SharedKind? kind, string label)
+    {
+        var chip = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = label, IsChecked = Kind == kind, Style = Shared("ChipStyle") };
+        chip.Click += (_, _) =>
+        {
+            Kind = kind;
+            ShowKinds();
+            KindChanged?.Invoke();
+        };
+        KindChips.Children.Add(chip);
+    }
 
     public event Action<string, string?>? RoomChosen;
     public event Action<string>? ContactChosen;

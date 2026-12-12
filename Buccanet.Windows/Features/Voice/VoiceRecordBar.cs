@@ -55,6 +55,9 @@ public sealed partial class VoiceRecordBar : Grid
 
     public event Action<string>? Failed;
 
+    /// <summary>Recording started (true) or stopped, sent or cancelled (false).</summary>
+    public event Action<bool>? RecordingChanged;
+
     public event Action? Closed;
 
     public bool Active => _recorder is not null || _recorded is not null;
@@ -72,6 +75,7 @@ public sealed partial class VoiceRecordBar : Grid
         {
             await _recorder.StartAsync();
             _tick.Start();
+            RecordingChanged?.Invoke(true);
         }
         catch (Exception)
         {
@@ -132,6 +136,7 @@ public sealed partial class VoiceRecordBar : Grid
 
     private void Close()
     {
+        RecordingChanged?.Invoke(false);
         _recorded = null;
         Visibility = Visibility.Collapsed;
         Closed?.Invoke();

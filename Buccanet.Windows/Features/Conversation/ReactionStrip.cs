@@ -68,6 +68,7 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
 
     private static void Enter(UIElement pill)
     {
+        if (Design.SystemPreferences.ReducedMotion) return;
         pill.ScaleTransition = new Vector3Transition { Duration = Motion };
         pill.OpacityTransition = new ScalarTransition { Duration = Motion };
         pill.Scale = new Vector3(0.85f, 0.85f, 1);
@@ -83,6 +84,11 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
     {
         var pill = _pills[emoji];
         _pills.Remove(emoji);
+        if (Design.SystemPreferences.ReducedMotion)
+        {
+            panel.Children.Remove(pill);
+            return;
+        }
         pill.Scale = new Vector3(0.85f, 0.85f, 1);
         pill.Opacity = 0;
         var timer = pill.DispatcherQueue.CreateTimer();

@@ -24,6 +24,14 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     public event Action? RoomClosed;
 
+    /// <summary>The back button of a narrow window was pressed.</summary>
+    public event Action? BackRequested;
+
+    /// <summary>In a narrow window, the header offers a way back to the list.</summary>
+    public void ShowBack(bool shown) => BackButton.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnBack(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
+
     /// <summary>A room came into view or left it.</summary>
     public event Action? RoomShown;
 
@@ -40,7 +48,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
     {
         if (_context is not null) return;
         _context = context;
-        _timeline = new TimelineController(context.Session);
+        _timeline = new TimelineController(context.Session, action => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => action()));
         _timeline.Changed += OnTimelineChanged;
         Timeline.ItemsSource = _timeline.Rows;
         Timeline.ItemTemplate = new TimelineFactory(this);
@@ -49,6 +57,10 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         context.Session.Received += OnReceived;
         context.Session.Rooms.Changed += OnRoomsChanged;
         AttachScrolling();
+        Scroller.SizeChanged += (_, e) =>
+        {
+            if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) RefreshRows();
+        };
         ActualThemeChanged += (_, _) =>
         {
             if (Room is { } room) Wallpapers.Wallpapers.Apply(Wallpaper, room.RoomId);
@@ -124,20 +136,9 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         ToolTipService.SetToolTip(DisappearingIcon, Strings.Format("DisappearingTooltip", SystemTexts.Disappearing(room.DisappearingSecs)));
         InviteButton.Visibility = room.Admin && RoomPreview.IsGroup(room) ? Visibility.Visible : Visibility.Collapsed;
         ShowSubtitle(room);
+        ShowStranger(room);
+        ShowMentions(room);
         _ = LoadHeaderPhotoAsync(room);
-    }
-
-    /// <summary>The line under the title: who is typing, or the members; it never moves the messages.</summary>
-    private void ShowSubtitle(RoomInfo room)
-    {
-        var typing = Typing.Names(Session.Client.Activity(room.RoomId), room);
-        RoomSubtitle.Text = typing.Count switch
-        {
-            0 => string.Join(", ", room.Members.Select(member => member.Own ? Strings.Get("You") : member.Name).Distinct()),
-            1 => Strings.Format("TypingOne", typing[0]),
-            2 => Strings.Format("TypingTwo", typing[0], typing[1]),
-            _ => Strings.Format("TypingMany", typing.Count),
-        };
     }
 
     private async Task LoadHeaderPhotoAsync(RoomInfo room)

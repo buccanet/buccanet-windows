@@ -53,8 +53,9 @@ public class ComposerAndMediaTests
     [Fact]
     public void VideosStayWithinSixteenMegabytes()
     {
-        var bitrate = MediaRules.VideoBitrate(TimeSpan.FromMinutes(2));
-        Assert.True((bitrate + 128_000) * 120.0 / 8 < MediaRules.MaxAttachmentBytes);
+        const ulong limit = 16UL * 1024 * 1024;
+        var bitrate = MediaRules.VideoBitrate(TimeSpan.FromMinutes(2), limit);
+        Assert.True((bitrate + 128_000) * 120.0 / 8 < limit);
     }
 
     [Fact]

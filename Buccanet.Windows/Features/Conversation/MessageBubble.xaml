@@ -22,10 +22,13 @@
         </Grid.RowDefinitions>
         <CheckBox x:Name="SelectBox" MinWidth="32" VerticalAlignment="Center" Visibility="Collapsed" Click="OnSelectToggled" />
         <FontIcon x:Name="SwipeReplyIcon" Grid.Column="1" Glyph="&#xE97A;" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" />
-        <Grid x:Name="Bubble" Grid.Column="1" MaxWidth="{StaticResource BubbleMaxWidth}" HorizontalAlignment="Left">
+        <Grid x:Name="Bubble" Grid.Column="1" MinWidth="64" HorizontalAlignment="Left">
             <Grid.RenderTransform>
                 <TranslateTransform x:Name="SwipeShift" />
             </Grid.RenderTransform>
+            <Polygon x:Name="OtherTail" Points="0,0 10,0 10,10" Fill="{ThemeResource BubbleOtherBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-9,0,0,0" Visibility="Collapsed" />
+            <Polygon x:Name="OwnTail" Points="0,0 10,0 0,10" Fill="{ThemeResource BubbleOwnBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-9,0" Visibility="Collapsed" />
+            <Polygon x:Name="CustomTail" Points="0,0 10,0 0,10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-9,0" Visibility="Collapsed" />
             <Border x:Name="OtherSurface" Background="{ThemeResource BubbleOtherBrush}" BorderBrush="{ThemeResource BubbleStrokeBrush}" BorderThickness="1" />
             <Border x:Name="OwnSurface" Background="{ThemeResource BubbleOwnBrush}" Visibility="Collapsed" />
             <Border x:Name="CustomSurface" Visibility="Collapsed" />

@@ -855,12 +855,6 @@
   <data name="RoomShared" xml:space="preserve">
     <value>Media, links and files</value>
   </data>
-  <data name="RoomSharedShow" xml:space="preserve">
-    <value>Show</value>
-  </data>
-  <data name="RoomSharedCounts" xml:space="preserve">
-    <value>{0} media, {1} links, {2} files</value>
-  </data>
   <data name="InviteButtonLabel" xml:space="preserve">
     <value>Invite link</value>
   </data>
@@ -1096,10 +1090,10 @@
     <value>Join from a link</value>
   </data>
   <data name="NewRoomButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>New room</value>
+    <value>New group (Ctrl+N)</value>
   </data>
   <data name="NewRoomButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>New room</value>
+    <value>New group</value>
   </data>
   <data name="MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>More</value>
@@ -1202,5 +1196,191 @@
   </data>
   <data name="DateJump.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Go to a date</value>
+  </data>
+  <data name="AttachContact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="BlockedNotice" xml:space="preserve">
+    <value>Blocked.</value>
+  </data>
+  <data name="ContactAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ContactCardName" xml:space="preserve">
+    <value>Contact card of {0}</value>
+  </data>
+  <data name="ShareContactTitle" xml:space="preserve">
+    <value>Share a contact</value>
+  </data>
+  <data name="ShareContactSend" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="EmojiRecent" xml:space="preserve">
+    <value>recent</value>
+  </data>
+  <data name="FailureAdminPending" xml:space="preserve">
+    <value>Your admin role is still being set up. Try again in a moment.</value>
+  </data>
+  <data name="FailureAttachmentTooLarge" xml:space="preserve">
+    <value>This file is larger than an attachment can be.</value>
+  </data>
+  <data name="ForwardNeedsDownload" xml:space="preserve">
+    <value>Open the attachments first: forwarding sends them from this device.</value>
+  </data>
+  <data name="LinkPreviewName" xml:space="preserve">
+    <value>Link preview: {0}</value>
+  </data>
+  <data name="LinkPreviews" xml:space="preserve">
+    <value>Show previews of links I send</value>
+  </data>
+  <data name="LinkPreviewsNote" xml:space="preserve">
+    <value>To make a preview, this device opens the page, which tells the site your address. People who receive it see the preview without opening the site.</value>
+  </data>
+  <data name="MentionJumpName" xml:space="preserve">
+    <value>{0} unread mentions, go to the first</value>
+  </data>
+  <data name="NewGroupStep" xml:space="preserve">
+    <value>Step {0} of 3: {1}</value>
+  </data>
+  <data name="NewGroupPeople" xml:space="preserve">
+    <value>people</value>
+  </data>
+  <data name="NewGroupAbout" xml:space="preserve">
+    <value>name and photo</value>
+  </data>
+  <data name="NewGroupSettings" xml:space="preserve">
+    <value>settings</value>
+  </data>
+  <data name="NotifyDefaultsNote" xml:space="preserve">
+    <value>Rooms follow these unless you chose a level for them.</value>
+  </data>
+  <data name="NotifyDirect" xml:space="preserve">
+    <value>Direct chats</value>
+  </data>
+  <data name="NotifyGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="NotifyReactions" xml:space="preserve">
+    <value>Reactions to my messages</value>
+  </data>
+  <data name="NotifyFollowsDefault" xml:space="preserve">
+    <value>Follows the setting for {0}.</value>
+  </data>
+  <data name="NotifyUseDefault" xml:space="preserve">
+    <value>Use the default setting</value>
+  </data>
+  <data name="PeopleSearch" xml:space="preserve">
+    <value>Search people</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Nobody to invite yet. Add contacts, or invite people with a link once the group exists.</value>
+  </data>
+  <data name="PeopleMet" xml:space="preserve">
+    <value>{0} (met in a room)</value>
+  </data>
+  <data name="PollDeadline" xml:space="preserve">
+    <value>Close at a set time</value>
+  </data>
+  <data name="PollClosesOn" xml:space="preserve">
+    <value>Closes on</value>
+  </data>
+  <data name="PollClosesAt" xml:space="preserve">
+    <value>{0}, closes {1}</value>
+  </data>
+  <data name="PollEditQuestion" xml:space="preserve">
+    <value>Edit question</value>
+  </data>
+  <data name="RecordingOne" xml:space="preserve">
+    <value>{0} is recording a voice message…</value>
+  </data>
+  <data name="RecordingMany" xml:space="preserve">
+    <value>{1} people are recording voice messages…</value>
+  </data>
+  <data name="SharedMedia" xml:space="preserve">
+    <value>Photos and videos</value>
+  </data>
+  <data name="SharedFiles" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="SharedVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="SharedLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="SharedPolls" xml:space="preserve">
+    <value>Polls</value>
+  </data>
+  <data name="SharedNone" xml:space="preserve">
+    <value>Nothing shared here yet.</value>
+  </data>
+  <data name="SpokenReactions" xml:space="preserve">
+    <value>reactions {0}</value>
+  </data>
+  <data name="StatusOnline" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="StrangerTitle" xml:space="preserve">
+    <value>Not in your contacts</value>
+  </data>
+  <data name="StrangerBody" xml:space="preserve">
+    <value>You haven’t added {0}. Add them if you know them, or block them.</value>
+  </data>
+  <data name="StrangerAlsoReport" xml:space="preserve">
+    <value>Also report to the relay’s operator</value>
+  </data>
+  <data name="StrangerBlockTitle" xml:space="preserve">
+    <value>Block {0}?</value>
+  </data>
+  <data name="UploadCancel" xml:space="preserve">
+    <value>Stop sending</value>
+  </data>
+  <data name="DismissPreviewButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove the preview</value>
+  </data>
+  <data name="DismissPreviewButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove the preview</value>
+  </data>
+  <data name="EmojiButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="EmojiButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="MentionButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Go to the first unread mention</value>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Back to the rooms</value>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Back to the rooms</value>
+  </data>
+  <data name="StrangerBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Not in your contacts</value>
+  </data>
+  <data name="StrangerAdd.Content" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="StrangerBlock.Content" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="NavChats.Content" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
+  <data name="NavArchived.Content" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="NavStarred.Content" xml:space="preserve">
+    <value>Starred</value>
   </data>
 </root>

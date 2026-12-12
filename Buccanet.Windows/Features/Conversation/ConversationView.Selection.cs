@@ -81,7 +81,9 @@ public sealed partial class ConversationView
 
     private async void OnSelectionForward(object sender, RoutedEventArgs e)
     {
-        var messages = _selected.Values.Where(m => !m.Deleted).OrderBy(m => m.Seq).ToList();
+        var messages = await Forwardable(_selected.Values.Where(m => !m.Deleted).OrderBy(m => m.Seq));
+        if (messages.Count < _selected.Count) Context.ShowNotice(Strings.Get("ForwardNeedsDownload"));
+        if (messages.Count == 0) return;
         var rooms = await ForwardDialog.ChooseAsync(Session, XamlRoot, messages.Count);
         if (rooms.Length == 0) return;
         EndSelection();
@@ -114,6 +116,18 @@ public sealed partial class ConversationView
         {
             foreach (var message in messages) await Session.Client.DeleteForEveryone(message.RoomId, message.Id);
         });
+    }
+
+    /// <summary>The messages that can go now: forwarding waits until this device holds their attachments.</summary>
+    private async Task<List<ChatMessage>> Forwardable(IEnumerable<ChatMessage> messages)
+    {
+        var ready = new List<ChatMessage>();
+        foreach (var message in messages)
+        {
+            var allowed = await Session.Client.MessageActions(message.RoomId, message.Id);
+            if (allowed.Forward && !allowed.ForwardNeedsDownload) ready.Add(message);
+        }
+        return ready;
     }
 
     private async Task<bool> AllowDeleteForEveryone(List<ChatMessage> messages)

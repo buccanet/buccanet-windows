@@ -25,9 +25,10 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
         {
             allowed = await Session.Client.MessageActions(room.RoomId, message.Id);
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            allowed = new MessageActions(false, !message.Deleted, false, false, false, false, false);
+            Context.ShowNotice(Strings.Failure(error));
+            return;
         }
         var menu = MessageMenu.Build(message, allowed, this, bubble);
         menu.Opened += (_, _) => Dim(bubble, true);
@@ -71,8 +72,14 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
         Clipboard.SetContent(package);
     }
 
-    public async void Forward(ChatMessage message)
+    /// <summary>Forwards a message, once this device holds its attachments; otherwise says to open them first.</summary>
+    public async void Forward(ChatMessage message, MessageActions allowed)
     {
+        if (allowed.ForwardNeedsDownload)
+        {
+            Context.ShowNotice(Strings.Get("ForwardNeedsDownload"));
+            return;
+        }
         var rooms = await ForwardDialog.ChooseAsync(Session, XamlRoot, 1);
         if (rooms.Length == 0) return;
         Context.Try(async () =>

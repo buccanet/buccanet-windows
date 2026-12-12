@@ -1,35 +1,94 @@
 using Buccanet.Sdk;
-using Buccanet.Windows.Core;
+using Buccanet.Windows.Features.Media;
+using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace Buccanet.Windows.Features.RoomDetails;
 
-/// <summary>What a room's members shared, newest first: photos and videos, links, and files.</summary>
-public sealed record Shared(List<(ChatMessage Message, AttachmentView Attachment)> Media, List<(ChatMessage Message, string Link)> Links, List<(ChatMessage Message, AttachmentView File)> Files)
+/// <summary>
+/// What a room's members shared across its whole history, newest first, by kind: photos and videos, files, voice
+/// messages, links and polls, as <c>shared_in_room</c> gathers them.
+/// </summary>
+public sealed class SharedContent(ShellContext context, string roomId, Action<string, string> openMessage)
 {
-    private const int Pages = 10;
+    public static readonly SharedKind[] Kinds = [SharedKind.Media, SharedKind.Files, SharedKind.Voice, SharedKind.Links, SharedKind.Polls];
+    private readonly StackPanel _items = new() { Spacing = 6 };
+    private readonly StackPanel _chips = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
+    private SharedKind _kind = SharedKind.Media;
 
-    /// <summary>Reads the room's history back a page at a time, up to five hundred messages.</summary>
-    public static async Task<Shared> CollectAsync(Session session, string roomId)
+    public UIElement View()
     {
-        var messages = new List<ChatMessage>();
-        ulong? before = null;
-        for (var page = 0; page < Pages; page++)
-        {
-            var read = await session.Client.MessagesPage(roomId, before, 50);
-            messages.InsertRange(0, read.Messages);
-            if (!read.MoreBefore || read.Messages.Length == 0) break;
-            before = read.Messages[0].Seq;
-        }
-        return Of(messages);
+        ShowChips();
+        _ = LoadAsync();
+        return new StackPanel { Spacing = 8, Children = { new ScrollViewer { Content = _chips, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollMode = ScrollMode.Disabled }, _items } };
     }
 
-    public static Shared Of(IEnumerable<ChatMessage> messages)
+    public static string Label(SharedKind kind) => Strings.Get("Shared" + kind);
+
+    private void ShowChips()
     {
-        var newest = messages.Where(m => !m.Deleted).Reverse().ToList();
-        var media = newest.SelectMany(m => m.Attachments.Where(a => a.Kind is AttachmentKind.Image or AttachmentKind.Video).Select(a => (m, a))).ToList();
-        var files = newest.SelectMany(m => m.Attachments.Where(a => a.Kind is AttachmentKind.File or AttachmentKind.Audio).Select(a => (m, a))).ToList();
-        var links = newest.SelectMany(m => LinkDetector.Find(m.Text).Where(l => l.Kind == LinkKind.Web).Select(l => (m, l.Target))).ToList();
-        return new Shared(media, links, files);
+        _chips.Children.Clear();
+        foreach (var kind in Kinds)
+        {
+            var chip = new ToggleButton { Content = Label(kind), IsChecked = kind == _kind, Style = (Style)Application.Current.Resources["ChipStyle"] };
+            chip.Click += async (_, _) =>
+            {
+                _kind = kind;
+                ShowChips();
+                await LoadAsync();
+            };
+            _chips.Children.Add(chip);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _items.Children.Clear();
+        var messages = await context.Session.Client.SharedInRoom(roomId, _kind);
+        if (messages.Length == 0) _items.Children.Add(new TextBlock { Text = Strings.Get("SharedNone"), Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
+        if (_kind == SharedKind.Media) ShowMedia(messages);
+        else foreach (var message in messages.Take(60)) _items.Children.Add(Row(message));
+    }
+
+    private void ShowMedia(ChatMessage[] messages)
+    {
+        var viewed = messages.SelectMany(m => m.Attachments.Where(a => a.Kind is AttachmentKind.Image or AttachmentKind.Video).Select(a => new ViewedMedia(m, a))).ToList();
+        var grid = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 84, ItemHeight = 84 };
+        for (var i = 0; i < Math.Min(60, viewed.Count); i++)
+        {
+            var index = i;
+            var tile = new MediaTile(80, 80);
+            tile.Show(viewed[i].Attachment, context.Session, null);
+            tile.Click += (_, _) => MediaViewer.Open(context, _items.XamlRoot, viewed, index);
+            grid.Children.Add(tile);
+        }
+        _items.Children.Add(grid);
+    }
+
+    /// <summary>A file, voice message, link or poll with who sent it and when; choosing it opens it in the room.</summary>
+    private Button Row(ChatMessage message)
+    {
+        var what = _kind switch
+        {
+            SharedKind.Links => LinkPreviews.FirstLink(message.Text) ?? message.Text,
+            SharedKind.Polls => message.Poll?.Question ?? message.Text,
+            _ => message.Attachments.FirstOrDefault()?.Name ?? Strings.Get(_kind == SharedKind.Voice ? "KindVoice" : "KindFile"),
+        };
+        var when = TimeLabels.Local(message.At) is { } at ? at.ToString("g", Strings.Culture) : "";
+        var body = new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = RoomPreview.OneLine(what), TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = $"{(message.Own ? Strings.Get("You") : message.AuthorName)} · {when}", Style = (Style)Application.Current.Resources["MetaTextStyle"] },
+            },
+        };
+        var row = new Button { Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+        row.Click += (_, _) => openMessage(message.RoomId, message.Id);
+        return row;
     }
 }

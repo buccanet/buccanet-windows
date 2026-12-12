@@ -8,6 +8,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -16,10 +17,14 @@
         <Grid x:Name="Header" Padding="{StaticResource PanePadding}" ColumnSpacing="{StaticResource Space3}" Visibility="Collapsed"
               BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="TitleButton" x:Uid="RoomInfoButton" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnRoomInfo">
+            <Button x:Name="BackButton" x:Uid="BackButton" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed" Click="OnBack">
+                <FontIcon Glyph="&#xE72B;" FontSize="16" />
+            </Button>
+            <Button x:Name="TitleButton" Grid.Column="1" x:Uid="RoomInfoButton" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnRoomInfo">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
                     <PersonPicture x:Name="HeaderAvatar" Width="36" Height="36" />
                     <StackPanel VerticalAlignment="Center">
@@ -31,7 +36,7 @@
                     </StackPanel>
                 </StackPanel>
             </Button>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space1}" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space1}" VerticalAlignment="Center">
                 <Button x:Name="RoomSearchButton" x:Uid="RoomSearchButton" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchButton">
                     <FontIcon Glyph="&#xE721;" FontSize="16" />
                 </Button>
@@ -71,7 +76,15 @@
             </StackPanel>
         </Grid>
 
-        <Button x:Name="PinnedBar" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6,16,6"
+        <InfoBar x:Name="StrangerBar" x:Uid="StrangerBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational" Margin="16,8,16,0">
+            <InfoBar.ActionButton>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}">
+                    <Button x:Uid="StrangerAdd" Click="OnStrangerAdd" />
+                    <Button x:Uid="StrangerBlock" Click="OnStrangerBlock" />
+                </StackPanel>
+            </InfoBar.ActionButton>
+        </InfoBar>
+        <Button x:Name="PinnedBar" Grid.Row="2" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6,16,6"
                 CornerRadius="0" BorderThickness="0,0,0,1" Click="OnPinnedBar">
             <Grid ColumnSpacing="{StaticResource Space3}">
                 <Grid.ColumnDefinitions>
@@ -88,7 +101,7 @@
             </Grid>
         </Button>
 
-        <Grid x:Name="RoomSearchBar" Grid.Row="2" Padding="16,6,16,6" ColumnSpacing="{StaticResource Space2}" Visibility="Collapsed"
+        <Grid x:Name="RoomSearchBar" Grid.Row="3" Padding="16,6,16,6" ColumnSpacing="{StaticResource Space2}" Visibility="Collapsed"
               BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -112,8 +125,8 @@
             </Button>
         </Grid>
 
-        <Grid x:Name="Wallpaper" Grid.Row="3" />
-        <ScrollViewer x:Name="Scroller" Grid.Row="3" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+        <Grid x:Name="Wallpaper" Grid.Row="4" />
+        <ScrollViewer x:Name="Scroller" Grid.Row="4" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto" ViewChanged="OnViewChanged" Visibility="Collapsed">
             <ItemsRepeater x:Name="Timeline" Margin="{StaticResource TimelinePadding}">
                 <ItemsRepeater.Layout>
@@ -121,28 +134,35 @@
                 </ItemsRepeater.Layout>
             </ItemsRepeater>
         </ScrollViewer>
-        <ProgressRing x:Name="LoadingRing" Grid.Row="3" Width="24" Height="24" VerticalAlignment="Top" Margin="0,12,0,0" IsActive="False" Visibility="Collapsed" />
-        <Button x:Name="JumpButton" x:Uid="JumpButton" Grid.Row="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
+        <ProgressRing x:Name="LoadingRing" Grid.Row="4" Width="24" Height="24" VerticalAlignment="Top" Margin="0,12,0,0" IsActive="False" Visibility="Collapsed" />
+        <Button x:Name="MentionButton" x:Uid="MentionButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24,24,24,80"
+                CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnUnreadMention">
+            <Grid>
+                <TextBlock Text="@" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <InfoBadge x:Name="MentionCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0" />
+            </Grid>
+        </Button>
+        <Button x:Name="JumpButton" x:Uid="JumpButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
                 CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnJumpToLatest">
             <Grid>
                 <FontIcon Glyph="&#xE70D;" FontSize="16" />
                 <InfoBadge x:Name="NewCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0" Visibility="Collapsed" />
             </Grid>
         </Button>
-        <StackPanel x:Name="EmptyState" Grid.RowSpan="6" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="{StaticResource Space2}">
+        <StackPanel x:Name="EmptyState" Grid.RowSpan="7" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="{StaticResource Space2}">
             <FontIcon Glyph="&#xE8BD;" FontSize="40" Foreground="{ThemeResource MetaBrush}" />
             <TextBlock x:Uid="PickARoom" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" />
         </StackPanel>
-        <Border x:Name="DropOverlay" Grid.RowSpan="6" Visibility="Collapsed" IsHitTestVisible="False"
+        <Border x:Name="DropOverlay" Grid.RowSpan="7" Visibility="Collapsed" IsHitTestVisible="False"
                 Background="{ThemeResource SmokeFillColorDefaultBrush}">
             <TextBlock x:Uid="DropHere" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
 
-        <InfoBar x:Name="UndoBar" Grid.Row="4" IsOpen="False" Severity="Informational" IsClosable="True" Margin="16,0,16,8">
+        <InfoBar x:Name="UndoBar" Grid.Row="5" IsOpen="False" Severity="Informational" IsClosable="True" Margin="16,0,16,8">
             <InfoBar.ActionButton>
                 <Button x:Uid="UndoButton" Click="OnUndo" />
             </InfoBar.ActionButton>
         </InfoBar>
-        <composer:ComposerView x:Name="Composer" Grid.Row="5" Visibility="Collapsed" />
+        <composer:ComposerView x:Name="Composer" Grid.Row="6" Visibility="Collapsed" />
     </Grid>
 </UserControl>

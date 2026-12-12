@@ -14,17 +14,40 @@
             <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchRooms" />
             <KeyboardAccelerator Key="F" Modifiers="Control,Shift" Invoked="OnSearchRoom" />
             <KeyboardAccelerator Key="Escape" Invoked="OnEscape" />
+            <KeyboardAccelerator Key="N" Modifiers="Control" Invoked="OnNewGroup" />
+            <KeyboardAccelerator Key="Down" Modifiers="Menu" Invoked="OnNextRoom" />
+            <KeyboardAccelerator Key="Up" Modifiers="Menu" Invoked="OnPreviousRoom" />
         </Grid.KeyboardAccelerators>
         <onboarding:OnboardingView x:Name="Onboarding" Visibility="Collapsed" />
-        <Grid x:Name="ChatView" Visibility="Collapsed">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340" MinWidth="280" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <rooms:RoomListView x:Name="RoomList" />
-            <voice:MiniPlayer x:Name="MiniPlayer" VerticalAlignment="Bottom" />
-            <conversation:ConversationView x:Name="Conversation" Grid.Column="1" />
-        </Grid>
+        <NavigationView x:Name="Navigation" Visibility="Collapsed" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="True" ItemInvoked="OnNavigation" SizeChanged="OnChatSizeChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="ChatsItem" x:Uid="NavChats" IsSelected="True">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8BD;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ArchivedItem" x:Uid="NavArchived">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7B8;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="StarredItem" x:Uid="NavStarred" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE734;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <Grid x:Name="ChatView">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="340" MinWidth="280" />
+                    <ColumnDefinition x:Name="ConversationColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+                <rooms:RoomListView x:Name="RoomList" />
+                <voice:MiniPlayer x:Name="MiniPlayer" VerticalAlignment="Bottom" />
+                <conversation:ConversationView x:Name="Conversation" Grid.Column="1" />
+            </Grid>
+        </NavigationView>
         <InfoBar x:Name="NoticeBar" Margin="{StaticResource PanePadding}" MaxWidth="560" VerticalAlignment="Top" HorizontalAlignment="Center" IsOpen="False" Severity="Informational" />
     </Grid>
 </Window>

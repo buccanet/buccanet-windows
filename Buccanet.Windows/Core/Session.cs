@@ -25,9 +25,15 @@ public sealed class Session
     private readonly Action<Action> _onUi;
     private BuccanetClient? _client;
     private bool _pendingLoaded;
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private readonly object _refreshLock = new();
+    private bool _refreshQueued;
 
     public RoomDirectory Rooms { get; } = new();
     public List<PendingJoin> Pending { get; } = new();
+
+    /// <summary>The person's contacts, kept in step with ContactsUpdated.</summary>
+    public IReadOnlyList<Contact> Contacts { get; private set; } = [];
     public string Name { get; private set; } = "";
     public string DeviceId { get; private set; } = "";
     public ConnectionState Connection { get; private set; } = ConnectionState.Connecting;
@@ -70,10 +76,12 @@ public sealed class Session
         DeviceId = client.DeviceId();
         client.SetMediaDir(_store.MediaDirectory);
         await RefreshRoomsAsync();
+        var contacts = await client.Contacts();
         var lists = await client.Lists();
         var keep = await client.KeepArchived();
         _onUi(() =>
         {
+            Contacts = contacts;
             Rooms.KeepArchived = keep;
             Rooms.ReplaceLists(lists);
         });
@@ -84,6 +92,29 @@ public sealed class Session
     {
         var rooms = await Client.Rooms();
         _onUi(() => Rooms.Replace(rooms));
+    }
+
+    /// <summary>
+    /// Reads the rooms again after a burst of events at most twice: one read runs, and events that arrive meanwhile
+    /// share a single read after it.
+    /// </summary>
+    private async void QueueRoomsRefresh()
+    {
+        lock (_refreshLock)
+        {
+            if (_refreshQueued) return;
+            _refreshQueued = true;
+        }
+        await _refreshGate.WaitAsync();
+        try
+        {
+            lock (_refreshLock) _refreshQueued = false;
+            await RefreshRoomsAsync();
+        }
+        finally
+        {
+            _refreshGate.Release();
+        }
     }
 
     public async Task<RoomInfo> CreateRoomAsync(string title, bool approval)
@@ -138,7 +169,10 @@ public sealed class Session
         switch (clientEvent)
         {
             case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
-                _ = RefreshRoomsAsync();
+                QueueRoomsRefresh();
+                break;
+            case ClientEvent.ContactsUpdated updated:
+                _onUi(() => Contacts = updated.Contacts);
                 break;
             case ClientEvent.ListsUpdated lists:
                 _onUi(() => Rooms.ReplaceLists(lists.Lists));

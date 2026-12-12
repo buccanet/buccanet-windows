@@ -10,6 +10,22 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <StackPanel Spacing="{StaticResource Space2}">
+        <Grid x:Name="LinkCard" ColumnSpacing="{StaticResource Space3}" Padding="8,6,4,6" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource QuoteBrush}" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image x:Name="LinkThumbnail" Width="48" Height="48" Stretch="UniformToFill" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="LinkTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock x:Name="LinkDescription" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <Button x:Uid="DismissPreviewButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnDismissPreview">
+                <FontIcon Glyph="&#xE711;" FontSize="12" />
+            </Button>
+        </Grid>
         <Grid x:Name="Banner" ColumnSpacing="{StaticResource Space3}" Padding="8,6,4,6" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource QuoteBrush}" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -25,6 +41,7 @@
                 <FontIcon Glyph="&#xE711;" FontSize="12" />
             </Button>
         </Grid>
+        </StackPanel>
 
         <Border x:Name="MentionPanel" Grid.Row="1" Visibility="Collapsed" MaxHeight="220" CornerRadius="{StaticResource CardRadius}"
                 Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
@@ -34,21 +51,25 @@
         <Grid x:Name="InputRow" Grid.Row="2" ColumnSpacing="{StaticResource Space2}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="AttachButton" x:Uid="AttachButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom">
+            <Button x:Name="EmojiButton" x:Uid="EmojiButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom" Click="OnEmoji">
+                <FontIcon Glyph="&#xE76E;" FontSize="16" />
+            </Button>
+            <Button x:Name="AttachButton" Grid.Column="1" x:Uid="AttachButton" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Bottom">
                 <FontIcon Glyph="&#xE723;" FontSize="16" />
                 <Button.Flyout>
                     <MenuFlyout x:Name="AttachMenu" Placement="TopEdgeAlignedLeft" />
                 </Button.Flyout>
             </Button>
-            <TextBox x:Name="Input" x:Uid="ComposerInput" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="168"
+            <TextBox x:Name="Input" x:Uid="ComposerInput" Grid.Column="2" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="168"
                      ScrollViewer.VerticalScrollBarVisibility="Auto" IsSpellCheckEnabled="True"
                      PreviewKeyDown="OnInputKey" TextChanged="OnInputChanged" SelectionChanged="OnInputSelectionChanged"
                      TextCompositionStarted="OnCompositionStarted" TextCompositionEnded="OnCompositionEnded" Paste="OnPaste"
                      AutomationProperties.AutomationId="composer" />
-            <Grid Grid.Column="2" VerticalAlignment="Bottom">
+            <Grid Grid.Column="3" VerticalAlignment="Bottom">
                 <Button x:Name="SendButton" x:Uid="SendButton" Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource HitTarget}" MinHeight="{StaticResource HitTarget}"
                         Padding="8" Click="OnSend" Visibility="Collapsed" AutomationProperties.AutomationId="send">
                     <FontIcon Glyph="&#xE724;" FontSize="16" />

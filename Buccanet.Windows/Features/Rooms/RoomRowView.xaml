@@ -25,6 +25,7 @@
         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="{StaticResource Space1}">
             <TextBlock x:Name="TimeText" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" />
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right">
+                <TextBlock x:Name="MentionMark" Text="@" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="LockIcon" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="MutedIcon" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />

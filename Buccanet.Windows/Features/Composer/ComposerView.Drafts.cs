@@ -63,6 +63,7 @@ public sealed partial class ComposerView
         _draftTimer?.Start();
         Typing(room.RoomId, ComposerRules.CanSend(Input.Text));
         UpdateMentions();
+        UpdateLinkPreview();
     }
 
     private void OnInputSelectionChanged(object sender, RoutedEventArgs e)

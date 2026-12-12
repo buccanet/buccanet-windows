@@ -1,5 +1,7 @@
+using System.Globalization;
 using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Notifications;
+using Buccanet.Windows.Features.Settings;
 using Buccanet.Windows.Features.Voice;
 using Buccanet.Windows.Localization;
 using Microsoft.UI.Xaml;
@@ -8,7 +10,7 @@ using WinRT.Interop;
 
 namespace Buccanet.Windows.Features.Shell;
 
-/// <summary>The window: onboarding until the device exists, then the rooms beside the open conversation.</summary>
+/// <summary>The window: onboarding until the device exists, then the navigation with the rooms beside the open conversation.</summary>
 public sealed partial class MainWindow : Window
 {
     private readonly Session _session;
@@ -18,13 +20,17 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = Strings.Get("AppTitle");
+        Root.FlowDirection = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1180, 760));
         _session = new Session(SecureStore.Default(), action => DispatcherQueue.TryEnqueue(() => action()));
         _context = new ShellContext(_session, WindowNative.GetWindowHandle(this), ShowNotice);
         _session.Notice += notice => ShowNotice(Strings.Of(notice));
         Onboarding.Created += ShowChat;
         RoomList.RoomChosen += (roomId, messageId) => Conversation.Open(roomId, messageId);
+        RoomList.ArchiveShown += archive => Navigation.SelectedItem = archive ? ArchivedItem : ChatsItem;
         Conversation.RoomClosed += () => RoomList.ClearSelection();
+        Conversation.RoomShown += Arrange;
+        Conversation.BackRequested += () => Conversation.Close();
         Activated += OnActivated;
         _ = OpenAsync();
     }
@@ -51,14 +57,16 @@ public sealed partial class MainWindow : Window
     private void ShowChat()
     {
         Onboarding.Visibility = Visibility.Collapsed;
-        ChatView.Visibility = Visibility.Visible;
+        Navigation.Visibility = Visibility.Visible;
+        AppSettings.Load(_session.LocalDirectory);
+        Wallpapers.Wallpapers.Load(_session.LocalDirectory);
         RoomList.Attach(_context);
         Conversation.Attach(_context);
-        Wallpapers.Wallpapers.Load(_session.LocalDirectory);
         VoicePlayer.Shared.Attach(_session, DispatcherQueue);
         MiniPlayer.Follow(() => Conversation.Room?.RoomId);
         Conversation.RoomShown += MiniPlayer.Show;
         Toasts.Attach(_context, DispatcherQueue, Conversation.Showing, OpenFromNotification);
+        Arrange();
     }
 
     /// <summary>A notification was clicked: the window comes forward on its room.</summary>
@@ -73,23 +81,32 @@ public sealed partial class MainWindow : Window
     {
         var active = args.WindowActivationState != WindowActivationState.Deactivated;
         Conversation.WindowActive = active;
-        if (ChatView.Visibility == Visibility.Visible) _session.Client.SetAway(!active);
+        if (Navigation.Visibility == Visibility.Visible) _session.Client.SetAway(!active);
     }
 
-    private void OnSearchRooms(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        args.Handled = RoomList.FocusSearch();
-    }
+    private void OnSearchRooms(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = RoomList.FocusSearch();
 
-    private void OnSearchRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        args.Handled = Conversation.OpenRoomSearch();
-    }
+    private void OnSearchRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = Conversation.OpenRoomSearch();
 
     /// <summary>Escape closes the innermost thing open: a banner or search in the room, then the room search field.</summary>
-    private void OnEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    private void OnEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = Conversation.Escape() || RoomList.Escape();
+
+    private async void OnNewGroup(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        args.Handled = Conversation.Escape() || RoomList.Escape();
+        args.Handled = true;
+        await RoomList.NewGroupAsync();
+    }
+
+    private void OnNextRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        RoomList.Step(1);
+    }
+
+    private void OnPreviousRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        RoomList.Step(-1);
     }
 
     private void ShowNotice(string text)

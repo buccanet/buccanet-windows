@@ -47,6 +47,23 @@ public sealed class MessageInfoDialog
         var list = receipts.ToList();
         if (list.Count == 0) return;
         _lines.Children.Add(new TextBlock { Text = Strings.Get(key), Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], Margin = new Thickness(0, 8, 0, 0) });
-        foreach (var receipt in list) _lines.Children.Add(new TextBlock { Text = receipt.Name, Margin = new Thickness(8, 2, 0, 2) });
+        foreach (var receipt in list) _lines.Children.Add(Line(receipt));
+    }
+
+    /// <summary>A member with the time this device learned it read or received the message, when it kept one.</summary>
+    private static Grid Line(Receipt receipt)
+    {
+        var line = new Grid { Margin = new Thickness(8, 2, 0, 2), ColumnSpacing = 12 };
+        line.ColumnDefinitions.Add(new ColumnDefinition());
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.Children.Add(new TextBlock { Text = receipt.Name });
+        var at = receipt.Read ? receipt.ReadAtMs : receipt.Received ? receipt.ReceivedAtMs : null;
+        if (at is { } ms)
+        {
+            var when = new TextBlock { Text = Rules.TimeLabels.FromUnixMs(ms).ToString("g", Strings.Culture), Style = (Style)Application.Current.Resources["MetaTextStyle"] };
+            Grid.SetColumn(when, 1);
+            line.Children.Add(when);
+        }
+        return line;
     }
 }

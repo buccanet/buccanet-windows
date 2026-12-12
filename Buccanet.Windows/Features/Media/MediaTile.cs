@@ -15,7 +15,8 @@ namespace Buccanet.Windows.Features.Media;
 /// </summary>
 public sealed partial class MediaTile : Button
 {
-    private static readonly Dictionary<string, ImageSource> Decoded = new();
+    /// <summary>Decoded pictures in memory, up to about 64 MB of pixels; the bytes stay in the media store.</summary>
+    private static readonly BoundedCache<ImageSource> Decoded = new(64L * 1024 * 1024);
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
     private readonly ProgressRing _ring = new() { IsIndeterminate = false, Width = 40, Height = 40, Maximum = 100 };
     private readonly Grid _overlay = new();
@@ -37,11 +38,13 @@ public sealed partial class MediaTile : Button
         Content = root;
     }
 
-    public void Show(AttachmentView attachment, Session session, string? moreLabel)
+    /// <param name="cancel">Stops the upload of an attachment of the person; null for others' attachments.</param>
+    public void Show(AttachmentView attachment, Session session, string? moreLabel, Action? cancel = null)
     {
         var changed = _attachmentId != attachment.Id;
         _attachmentId = attachment.Id;
         ShowOverlay(attachment, moreLabel);
+        if (cancel is not null && attachment.State == TransferState.Uploading) _overlay.Children.Add(CancelButton(cancel));
         var moving = attachment.State is TransferState.Uploading or TransferState.Downloading;
         _ring.Visibility = moving ? Visibility.Visible : Visibility.Collapsed;
         _ring.Value = MediaRules.Progress(attachment.Done, attachment.Total) * 100;
@@ -75,6 +78,21 @@ public sealed partial class MediaTile : Button
         }
     }
 
+    private static Button CancelButton(Action cancel)
+    {
+        var button = new Button
+        {
+            Content = new FontIcon { Glyph = Glyphs.Close, FontSize = 12 },
+            Style = (Style)Application.Current.Resources["IconButtonStyle"],
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Get("UploadCancel"));
+        ToolTipService.SetToolTip(button, Strings.Get("UploadCancel"));
+        button.Click += (_, _) => cancel();
+        return button;
+    }
+
     private static Brush OnMedia() => (Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"];
 
     private static Border Label(string text, HorizontalAlignment horizontal, VerticalAlignment vertical) => new()
@@ -88,21 +106,29 @@ public sealed partial class MediaTile : Button
         VerticalAlignment = vertical,
     };
 
+    /// <summary>The memory a decoded picture takes, from its size scaled to the decode width, four bytes a pixel.</summary>
+    private static long Cost(AttachmentView attachment, int decodeWidth)
+    {
+        if (decodeWidth == 0 || attachment.Width is not { } width || attachment.Height is not { } height || width == 0) return 16 * 1024;
+        var scale = Math.Min(1.0, (double)decodeWidth / width);
+        return (long)(width * scale * height * scale * 4);
+    }
+
     private async Task LoadAsync(AttachmentView attachment, Session session)
     {
         var full = attachment.Kind == AttachmentKind.Image && attachment.State == TransferState.Ready;
         var key = (full ? "full:" : "thumb:") + attachment.Id;
-        if (Decoded.TryGetValue(key, out var known))
+        if (Decoded.TryGet(key, out var known))
         {
             _image.Source = known;
             return;
         }
-        if (_image.Source is null && Decoded.TryGetValue("thumb:" + attachment.Id, out var thumb)) _image.Source = thumb;
+        if (_image.Source is null && Decoded.TryGet("thumb:" + attachment.Id, out var thumb)) _image.Source = thumb;
         var bytes = full ? await session.Client.Media(attachment.Id) : await session.Client.MediaThumbnail(attachment.Id);
-        var picture = await Pictures.FromBytes(bytes, full ? (int)(Width * 2) : 0);
+        var decodeWidth = full ? (int)(Width * 2) : 0;
+        var picture = await Pictures.FromBytes(bytes, decodeWidth);
         if (picture is null) return;
-        if (Decoded.Count > 200) Decoded.Clear();
-        Decoded[key] = picture;
+        Decoded.Put(key, picture, Cost(attachment, decodeWidth));
         if (_attachmentId == attachment.Id) _image.Source = picture;
     }
 }

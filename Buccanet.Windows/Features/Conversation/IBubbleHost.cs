@@ -9,6 +9,9 @@ public interface IBubbleHost
 {
     ShellContext Context { get; }
     RoomInfo? Room { get; }
+
+    /// <summary>The widest a bubble grows: about 80% of the conversation's width.</summary>
+    double BubbleMaxWidth { get; }
     bool Selecting { get; }
     bool IsSelected(string messageId);
     void ToggleSelected(ChatMessage message);
@@ -21,6 +24,9 @@ public interface IBubbleHost
     void JumpTo(string messageId);
     void OpenMember(string deviceId);
     void OpenMedia(ChatMessage message, string attachmentId);
+
+    /// <summary>Whether the person asked Windows for fewer animations.</summary>
+    bool ReducedMotion { get; }
 
     /// <summary>The media, poll or event a message carries, drawn inside its bubble; null for a text.</summary>
     UIElement? Parts(ChatMessage message);

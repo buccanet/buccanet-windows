@@ -1,3 +1,4 @@
+using Buccanet.Sdk;
 using Buccanet.Windows.Features.Search;
 using Buccanet.Windows.Features.Shell;
 using Buccanet.Windows.Localization;
@@ -28,11 +29,15 @@ public sealed partial class RoomListView
     {
         var query = SearchBox.Text.Trim();
         if (query.Length == 0 || _context is null) return;
-        var found = await Session.Client.Search(query);
+        var kind = _results?.Kind;
+        var found = kind is { } only
+            ? new SearchResults([], [], await Session.Client.SearchKind(query, only))
+            : await Session.Client.Search(query);
         if (SearchBox.Text.Trim() != query) return;
         if (_results is null)
         {
             _results = new SearchResultsView();
+            _results.KindChanged += async () => await SearchAsync();
             _results.RoomChosen += (roomId, messageId) =>
             {
                 Select(roomId);

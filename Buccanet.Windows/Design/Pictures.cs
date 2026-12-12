@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using Buccanet.Windows.Core;
+using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Storage.Streams;
@@ -9,7 +10,9 @@ namespace Buccanet.Windows.Design;
 /// <summary>Images from bytes the core holds, decoded at the size they show, and the photos already decoded.</summary>
 public static class Pictures
 {
-    private static readonly Dictionary<string, ImageSource> Photos = new();
+    /// <summary>Decoded photos of members, contacts and rooms, the most recent kept up to about 8 MB.</summary>
+    private static readonly BoundedCache<ImageSource> Photos = new(8L * 1024 * 1024);
+    private const long PhotoCost = 96 * 96 * 4;
 
     public static async Task<ImageSource?> FromBytes(byte[]? bytes, int decodeWidth = 0)
     {
@@ -34,9 +37,9 @@ public static class Pictures
     public static async Task<ImageSource?> Photo(Session session, string? photoId)
     {
         if (photoId is null) return null;
-        if (Photos.TryGetValue(photoId, out var known)) return known;
+        if (Photos.TryGet(photoId, out var known)) return known;
         var image = await FromBytes(await session.Client.Photo(photoId), 96);
-        if (image is not null) Photos[photoId] = image;
+        if (image is not null) Photos.Put(photoId, image, PhotoCost);
         return image;
     }
 
@@ -46,9 +49,9 @@ public static class Pictures
         if (room.Photo is { } photoId)
         {
             var key = "room:" + photoId;
-            if (Photos.TryGetValue(key, out var known)) return known;
+            if (Photos.TryGet(key, out var known)) return known;
             var image = await FromBytes(await session.Client.RoomPhoto(room.RoomId), 96);
-            if (image is not null) Photos[key] = image;
+            if (image is not null) Photos.Put(key, image, PhotoCost);
             return image;
         }
         var peer = room.Peer is null ? null : room.Members.FirstOrDefault(member => member.PersonId == room.Peer);
