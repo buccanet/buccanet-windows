@@ -88,10 +88,17 @@ public sealed class Session
         _ = Task.Run(() => client.Run());
     }
 
+    /// <summary>Reads the rooms and completes once the UI thread holds them, so a caller can open what it just made.</summary>
     public async Task RefreshRoomsAsync()
     {
         var rooms = await Client.Rooms();
-        _onUi(() => Rooms.Replace(rooms));
+        var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _onUi(() =>
+        {
+            Rooms.Replace(rooms);
+            applied.SetResult();
+        });
+        await applied.Task;
     }
 
     /// <summary>

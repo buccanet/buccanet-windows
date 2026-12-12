@@ -48,7 +48,9 @@ public sealed class AppRun : IDisposable
     public AutomationElement Find(string id, Func<AutomationElement, bool>? where = null)
     {
         var found = Retry.WhileNull(() => Search(id, where), Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
-        return found ?? throw new TimeoutException($"No element {id} appeared.");
+        if (found is not null) return found;
+        Shot("missing-" + id);
+        throw new TimeoutException($"No element {id} appeared.");
     }
 
     public AutomationElement? TryFind(string id, Func<AutomationElement, bool>? where = null) => Search(id, where);
@@ -81,7 +83,11 @@ public sealed class AppRun : IDisposable
     {
         Front();
         var element = Find(id, where);
-        if (element.Patterns.Invoke.IsSupported)
+        if (element.Patterns.Toggle.IsSupported)
+        {
+            element.Patterns.Toggle.Pattern.Toggle();
+        }
+        else if (element.Patterns.Invoke.IsSupported)
         {
             element.Patterns.Invoke.Pattern.Invoke();
         }

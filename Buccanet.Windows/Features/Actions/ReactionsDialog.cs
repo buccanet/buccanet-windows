@@ -59,13 +59,11 @@ public sealed class ReactionsDialog
 
     private void AddFilter(string? emoji, string label)
     {
-        var chip = new ToggleButton { Content = label, IsChecked = _filter == emoji, Style = (Style)Application.Current.Resources["ChipStyle"] };
-        chip.Click += (_, _) =>
+        _filters.Children.Add(Design.Chips.Choice(label, _filter == emoji, () =>
         {
             _filter = emoji;
             Render();
-        };
-        _filters.Children.Add(chip);
+        }));
     }
 
     private UIElement Line(ReactionDetail detail)

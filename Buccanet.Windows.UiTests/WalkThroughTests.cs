@@ -156,6 +156,7 @@ public sealed class WalkThroughTests
         app.Shot("15-poll-composer");
         app.Click("PrimaryButton");
         app.WaitNamed("poll-option", "Pizza");
+        app.Find("poll-status", e => (e.Name ?? "").Contains("closes"));
         app.Shot("16-poll");
     }
 
@@ -167,6 +168,7 @@ public sealed class WalkThroughTests
         app.Shot("17-search");
         app.Click("kind-Links");
         app.WaitNamed("search-result", "Grace");
+        Assert.Null(app.TryFind("search-result", e => (e.Name ?? "").Contains("from Windows")));
         app.Shot("18-search-links");
         app.Press(VirtualKeyShort.ESCAPE);
     }

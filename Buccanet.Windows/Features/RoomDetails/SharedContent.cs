@@ -1,4 +1,5 @@
 using Buccanet.Sdk;
+using Buccanet.Windows.Design;
 using Buccanet.Windows.Features.Media;
 using Buccanet.Windows.Features.Shell;
 using Buccanet.Windows.Localization;
@@ -34,14 +35,12 @@ public sealed class SharedContent(ShellContext context, string roomId, Action<st
         _chips.Children.Clear();
         foreach (var kind in Kinds)
         {
-            var chip = new ToggleButton { Content = Label(kind), IsChecked = kind == _kind, Style = (Style)Application.Current.Resources["ChipStyle"] };
-            chip.Click += async (_, _) =>
+            _chips.Children.Add(Chips.Choice(Label(kind), kind == _kind, async () =>
             {
                 _kind = kind;
                 ShowChips();
                 await LoadAsync();
-            };
-            _chips.Children.Add(chip);
+            }));
         }
     }
 

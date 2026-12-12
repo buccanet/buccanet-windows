@@ -39,13 +39,12 @@ public sealed partial class RoomListView
 
     private void AddChip(string label, RoomFilter filter, ChatList? list)
     {
-        var chip = new ToggleButton { Content = label, IsChecked = _filter == filter, Style = (Style)Application.Current.Resources["ChipStyle"] };
-        chip.Click += (_, _) =>
+        var chip = Chips.Choice(label, _filter == filter, () =>
         {
             _filter = filter;
             _chipsShown = "";
             Sync();
-        };
+        });
         if (list is not null) chip.ContextFlyout = ListMenu(list);
         FilterChips.Children.Add(chip);
     }

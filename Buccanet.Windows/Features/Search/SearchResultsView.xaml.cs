@@ -35,14 +35,13 @@ public sealed partial class SearchResultsView : UserControl
 
     private void AddKind(SharedKind? kind, string label)
     {
-        var chip = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = label, IsChecked = Kind == kind, Style = Shared("ChipStyle") };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, "kind-" + (kind?.ToString() ?? "All"));
-        chip.Click += (_, _) =>
+        var chip = Design.Chips.Choice(label, Kind == kind, () =>
         {
             Kind = kind;
             ShowKinds();
             KindChanged?.Invoke();
-        };
+        });
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, "kind-" + (kind?.ToString() ?? "All"));
         KindChips.Children.Add(chip);
     }
 

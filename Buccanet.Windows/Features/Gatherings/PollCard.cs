@@ -31,6 +31,7 @@ public sealed partial class PollCard : StackPanel
         MinWidth = 280;
         Children.Add(new TextBlock { Text = poll.Question, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], TextWrapping = TextWrapping.Wrap });
         var status = new TextBlock { Text = Status(), Style = (Style)Application.Current.Resources["MetaTextStyle"] };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(status, "poll-status");
         Children.Add(status);
         CloseAtDeadline(status);
         for (var i = 0; i < poll.Options.Length; i++) Children.Add(Option(i, poll.Options[i]));
