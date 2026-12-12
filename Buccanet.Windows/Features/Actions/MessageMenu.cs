@@ -57,7 +57,7 @@ public static class MessageMenu
             var emoji = RoomRules.QuickReactions[index];
             var button = new AppBarButton
             {
-                Icon = new FontIcon { Glyph = emoji, FontFamily = EmojiFont },
+                Icon = new FontIcon { Glyph = emoji, FontFamily = EmojiFont, FontSize = 20 },
                 Label = emoji,
                 LabelPosition = CommandBarLabelPosition.Collapsed,
                 IsCompact = true,

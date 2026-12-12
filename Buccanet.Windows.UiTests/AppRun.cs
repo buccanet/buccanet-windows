@@ -81,8 +81,16 @@ public sealed class AppRun : IDisposable
     {
         Front();
         var element = Find(id, where);
-        if (element.Patterns.Invoke.IsSupported) element.Patterns.Invoke.Pattern.Invoke();
-        else element.Click();
+        if (element.Patterns.Invoke.IsSupported)
+        {
+            element.Patterns.Invoke.Pattern.Invoke();
+        }
+        else
+        {
+            // Toggles, rows and items take the keyboard: focus scrolls them into view, Space presses them.
+            element.Focus();
+            Keyboard.Press(VirtualKeyShort.SPACE);
+        }
         Wait.UntilInputIsProcessed();
     }
 

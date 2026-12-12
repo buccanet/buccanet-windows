@@ -155,6 +155,7 @@ public sealed partial class MessageBubble : UserControl
         IReadOnlyList<TextSpan> spans = message switch
         {
             { Deleted: true } => [new TextSpan(Strings.Get("MessageDeleted"), TextStyle.Italic)],
+            { Poll: not null } or { Event: not null } or { Contact: not null } => [],
             { Unreadable: true } => [new TextSpan(message.Text, TextStyle.Italic)],
             _ => MessageInlines.Spans(message, _host!.Room),
         };
