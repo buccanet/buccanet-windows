@@ -22,6 +22,8 @@ Query strings (`?key=value`) are forbidden across every repository: apps, relay,
 - `Buccanet.Windows.Tests/`: the session test against a relay and the unit tests of `Rules/`.
 - The C# bindings take their configuration, names included, from the core's `core/buccanet-ffi/uniffi.toml`.
 - `build-core.ps1` builds the core from `vendor/buccanet` and the C# bindings; neither is committed.
+- `tools/typecheck/check.sh` checks the app on macOS or Linux: it type checks the C# against the WinUI references, checks the XAML against the WinUI metadata and the string catalogue, and runs the rule tests. Run it before every push.
+- The string catalogues `Strings/en-US` and `Strings/fr-FR` are the source of every visible string; keep their keys in step.
 
 Functions stay around 40 lines, files around 400. Scratch work goes in `.tmp/`.
 
