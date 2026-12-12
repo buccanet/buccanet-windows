@@ -1,6 +1,6 @@
-# Builds the Windows app and runs its tests against a live relay on a Windows runner.
-# While the Buccanet repositories are private, BUCCANET_READ_TOKEN must hold a token with read
-# access to buccanet/buccanet and buccanet/buccanet-relay.
+# Builds the Windows app and runs its tests against a live relay on a Windows runner. The core
+# (buccanet/buccanet) and the relay (buccanet/buccanet-relay) are public, so the job's own token
+# checks them out.
 name: windows
 on:
   workflow_dispatch:
@@ -16,14 +16,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
-          token: ${{ secrets.BUCCANET_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: buccanet/buccanet-relay
           path: relay
           submodules: recursive
-          token: ${{ secrets.BUCCANET_READ_TOKEN }}
           persist-credentials: false
       # Pinned by commit, so the toolchain is named here instead of in the ref.
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
