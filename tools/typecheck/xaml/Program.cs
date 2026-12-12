@@ -31,11 +31,22 @@ internal sealed partial class XamlChecker
     {
         var assemblies = new[] { args[1], args[2], args[3] };
         var runtime = Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll");
-        var beside = Directory.GetFiles(Path.GetDirectoryName(args[1])!, "*.dll");
+        var beside = new[] { args[1], args[3] }.SelectMany(path => Directory.GetFiles(Path.GetDirectoryName(path)!, "*.dll")).Concat(AppSdk(args[2]));
         var context = new MetadataLoadContext(new PathAssemblyResolver(runtime.Concat(beside).Concat(assemblies).Distinct()));
         _types = assemblies.Select(context.LoadFromAssemblyPath).SelectMany(Types).ToList();
         _keys = Keys(XDocument.Load(args[4]), args[0]);
         _uids = XDocument.Load(args[5]).Root!.Elements("data").Select(data => (string)data.Attribute("name")!).ToHashSet();
+    }
+
+    /// <summary>Every assembly of the Windows App SDK packages, which WinUI types refer to, from the NuGet folder.</summary>
+    private static IEnumerable<string> AppSdk(string winui)
+    {
+        var packages = Directory.GetParent(winui)!.Parent!.Parent!.Parent!.Parent!.FullName;
+        return Directory.GetDirectories(packages, "microsoft.windowsappsdk*")
+            .SelectMany(package => Directory.GetFiles(package, "*.dll", SearchOption.AllDirectories))
+            .Where(dll => dll.Contains("/lib/net") && !dll.Contains("/runtimes/"))
+            .GroupBy(Path.GetFileName)
+            .Select(group => group.Last());
     }
 
     private static IEnumerable<Type> Types(Assembly assembly)
@@ -74,6 +85,7 @@ internal sealed partial class XamlChecker
             var parts = element.Name.LocalName.Split('.');
             var owner = Resolve(element.Name.Namespace + parts[0]);
             if (owner is null || !HasMember(owner, parts[1]) && !HasAttached(owner, parts[1])) Problem(file, element, $"unknown property element {element.Name.LocalName}");
+            else CheckAssignable(file, element, owner, parts[1]);
             return;
         }
         var type = Resolve(element.Name);
@@ -112,6 +124,22 @@ internal sealed partial class XamlChecker
         }
         CheckEnum(file, element, type, name, attribute.Value);
     }
+
+    /// <summary>A property element takes children its property can hold: a single value of its type, or items of a collection.</summary>
+    private void CheckAssignable(string file, XElement element, Type owner, string property)
+    {
+        if (PropertyType(owner, property) is not { } target || target.FullName == "System.Object" || IsCollection(target)) return;
+        foreach (var child in element.Elements())
+        {
+            if (Resolve(child.Name) is { } type && !target.IsAssignableFrom(type))
+            {
+                Problem(file, child, $"{type.Name} cannot go in {owner.Name}.{property}, which takes a {target.Name}");
+            }
+        }
+    }
+
+    private static bool IsCollection(Type type) =>
+        type.GetInterfaces().Any(i => i.Name.StartsWith("IList") || i.Name.StartsWith("ICollection") || i.Name.StartsWith("IEnumerable"));
 
     private void CheckEnum(string file, XElement element, Type type, string name, string value)
     {

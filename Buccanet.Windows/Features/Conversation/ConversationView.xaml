@@ -77,12 +77,12 @@
         </Grid>
 
         <InfoBar x:Name="StrangerBar" x:Uid="StrangerBar" Grid.Row="1" IsOpen="False" IsClosable="False" Severity="Informational" Margin="16,8,16,0">
-            <InfoBar.ActionButton>
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}">
+            <InfoBar.Content>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}" Margin="0,0,0,12">
                     <Button x:Uid="StrangerAdd" Click="OnStrangerAdd" />
                     <Button x:Uid="StrangerBlock" Click="OnStrangerBlock" />
                 </StackPanel>
-            </InfoBar.ActionButton>
+            </InfoBar.Content>
         </InfoBar>
         <Button x:Name="PinnedBar" Grid.Row="2" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6,16,6"
                 CornerRadius="0" BorderThickness="0,0,0,1" Click="OnPinnedBar">
