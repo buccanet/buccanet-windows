@@ -38,26 +38,35 @@ jobs:
       - name: Relay
         shell: pwsh
         working-directory: relay
+        run: cargo build --release
+      - name: Core and bindings
+        shell: pwsh
+        run: ./build-core.ps1
+      # The relay runs in the step that tests against it: a process a step starts ends with it.
+      - name: Tests against the relay
+        shell: pwsh
         run: |
-          cargo build --release
           $bytes = [System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
           $secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
           Write-Output "::add-mask::$secret"
           $env:RELAY_KEYS_SECRET = $secret
           $env:PORT = "8758"; $env:MONGODB_URI = "mongodb://127.0.0.1:27017"; $env:MONGODB_DB = "buccanet_ci"
           $env:PUBLIC_ORIGIN = "http://localhost:8759"; $env:MESSAGE_TTL_DAYS = "30"; $env:LIMITS_SCALE = "200"
-          Start-Process -FilePath target/release/buccanet-relay.exe -NoNewWindow `
+          $relay = Start-Process -FilePath relay/target/release/buccanet-relay.exe -PassThru -WindowStyle Hidden `
             -RedirectStandardOutput "$env:RUNNER_TEMP/relay.out.log" -RedirectStandardError "$env:RUNNER_TEMP/relay.err.log"
-      - name: Core and bindings
-        shell: pwsh
-        run: ./build-core.ps1
-      - name: Relay answers
-        shell: pwsh
-        run: |
-          $health = Invoke-WebRequest -Uri "http://127.0.0.1:8758/healthz" -UseBasicParsing
-          if ($health.Content -ne "ok") { throw "the relay did not answer ok" }
-      - name: Tests
-        run: dotnet test Buccanet.Windows.Tests -p:Platform=x64
+          $ready = $false
+          foreach ($attempt in 1..30) {
+            try {
+              $ready = (Invoke-WebRequest -Uri "http://127.0.0.1:8758/healthz" -UseBasicParsing).Content -eq "ok"
+            } catch {}
+            if ($ready) { break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $ready) { throw "the relay did not answer ok within 30 seconds" }
+          dotnet test Buccanet.Windows.Tests -p:Platform=x64
+          $tests = $LASTEXITCODE
+          Stop-Process -Id $relay.Id -ErrorAction SilentlyContinue
+          exit $tests
       # WinUI 3 builds its XAML and resources with the MSBuild of Visual Studio on the runner.
       - name: App build
         shell: pwsh
