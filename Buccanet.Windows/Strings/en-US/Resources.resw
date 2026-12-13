@@ -1476,4 +1476,16 @@
   <data name="JumpNewMany" xml:space="preserve">
     <value>Go to the newest messages, {0} new</value>
   </data>
+  <data name="RoomInviteLinks" xml:space="preserve">
+    <value>Invite links</value>
+  </data>
+  <data name="RoomInviteLinksNone" xml:space="preserve">
+    <value>No invite link made on this device still works.</value>
+  </data>
+  <data name="InviteRevoke" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
+  <data name="InviteRevokeName" xml:space="preserve">
+    <value>Revoke the link. {0}</value>
+  </data>
 </root>

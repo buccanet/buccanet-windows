@@ -58,6 +58,7 @@ public sealed partial class RoomDetailsDialog
         _body.Children.Add(SharedSection());
         _body.Children.Add(Members());
         if (_room.Admin) _body.Children.Add(Requests());
+        if (_room.Admin && RoomListPreview.IsGroup(_room)) _body.Children.Add(InviteLinks());
         _body.Children.Add(LeaveButton());
     }
 

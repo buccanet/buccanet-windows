@@ -268,6 +268,9 @@ public sealed class AppRun : IDisposable
         .Select(NameOf).Where(name => name.Length > 0).Take(60));
 
     /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
+    /// <summary>How many elements of this id show, in the window and the dialogs it opened.</summary>
+    public int Count(string id) => _automation.GetDesktop().FindAllDescendants(cf => cf.ByAutomationId(id)).Length;
+
     /// <summary>Waits until a text in the window or a dialog it opened holds every word given.</summary>
     public AutomationElement WaitText(params string[] words)
     {

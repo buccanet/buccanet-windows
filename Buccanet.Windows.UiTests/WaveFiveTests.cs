@@ -1,10 +1,11 @@
+using FlaUI.Core.Tools;
 using FlaUI.Core.WindowsAPI;
 using Xunit;
 
 namespace Buccanet.Windows.UiTests;
 
-/// <summary>Wave 5 on screen: admins only seen by a member, disappearing messages, an event answered, @all, the safety
-/// number verified, report and block, and leaving the room.</summary>
+/// <summary>Wave 5 on screen: the join preview, admins only seen by a member, disappearing messages, an event answered,
+/// @all, a revoked link, the safety number verified, report and block, and leaving the room.</summary>
 public sealed class WaveFiveTests
 {
     [Fact]
@@ -19,9 +20,36 @@ public sealed class WaveFiveTests
         EveryoneMention(app);
         await EventAsync(app, scene.Grace, scene.RoomId);
         await ReminderAsync(app, scene.Grace, scene.RoomId);
+        RevokedLink(app);
         Safety(app);
         ReportAndBlock(app);
         Leave(app);
+    }
+
+    /// <summary>
+    /// The admin makes a link and revokes every link of the room from room details; pasting it to join then says it
+    /// expired or was revoked.
+    /// </summary>
+    private static void RevokedLink(AppRun app)
+    {
+        app.Click("invite");
+        var link = app.Value("invite-text");
+        app.Click("CloseButton");
+        app.Click("room-info");
+        app.Find("InviteRevoke");
+        app.Shot("04c-invite-links");
+        while (app.Count("InviteRevoke") is var left and > 0)
+        {
+            app.Click("InviteRevoke");
+            Assert.True(Retry.WhileTrue(() => app.Count("InviteRevoke") >= left, TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(250)).Result);
+        }
+        app.WaitText("No invite link made on this device");
+        app.Click("CloseButton");
+        app.Click("join");
+        app.Type("join-link", link);
+        app.WaitText("expired or an admin revoked it");
+        app.Shot("04d-revoked-link");
+        app.Click("CloseButton");
     }
 
     /// <summary>
