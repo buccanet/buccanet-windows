@@ -62,6 +62,7 @@ public sealed partial class MainWindow : Window
         Onboarding.Visibility = Visibility.Collapsed;
         Navigation.Visibility = Visibility.Visible;
         ErrorLog.Open(_session.LocalDirectory);
+        TraceLog.Open(_session.LocalDirectory);
         AppSettings.Load(_session.LocalDirectory);
         Wallpapers.Wallpapers.Load(_session.LocalDirectory);
         RoomList.Attach(_context);
@@ -69,7 +70,7 @@ public sealed partial class MainWindow : Window
         VoicePlayer.Shared.Attach(_session, DispatcherQueue);
         MiniPlayer.Follow(() => Conversation.Room?.RoomId);
         Conversation.RoomShown += MiniPlayer.Show;
-        Conversation.PlaceSettled += place => LastPlace.Save(_session.LocalDirectory, place);
+        Conversation.PlaceSettled += place => SavePlace(place, "the view settled");
         Toasts.Attach(_context, DispatcherQueue, Conversation.Showing, OpenFromNotification);
         Arrange();
         ResumePlace();
@@ -78,14 +79,22 @@ public sealed partial class MainWindow : Window
     /// <summary>Opens the room the person left the app in, where they were reading.</summary>
     private void ResumePlace()
     {
-        if (LastPlace.Load(_session.LocalDirectory) is not { } place || _session.Rooms.Find(place.RoomId) is null) return;
+        var place = LastPlace.Load(_session.LocalDirectory);
+        TraceLog.Write($"launch read place room={place?.RoomId ?? "none"} message={place?.MessageId ?? "none"} known={place is not null && _session.Rooms.Find(place.RoomId) is not null}");
+        if (place is null || _session.Rooms.Find(place.RoomId) is null) return;
         RoomList.Select(place.RoomId);
         Conversation.Resume(place);
     }
 
     private void KeepPlace()
     {
-        if (Navigation.Visibility == Visibility.Visible) LastPlace.Save(_session.LocalDirectory, Conversation.Place());
+        if (Navigation.Visibility == Visibility.Visible) SavePlace(Conversation.Place(), "the window closed");
+    }
+
+    private void SavePlace(LastPlace? place, string when)
+    {
+        TraceLog.Write($"place saved as {when}: room={place?.RoomId ?? "none"} message={place?.MessageId ?? "none"}");
+        LastPlace.Save(_session.LocalDirectory, place);
     }
 
     /// <summary>A notification was clicked: the window comes forward on its room.</summary>

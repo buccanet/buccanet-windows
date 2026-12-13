@@ -247,10 +247,10 @@
     <value>Send read receipts</value>
   </data>
   <data name="PrivacyPresence" xml:space="preserve">
-    <value>Show when I’m online</value>
+    <value>Online status</value>
   </data>
   <data name="PrivacyNote" xml:space="preserve">
-    <value>Each choice works both ways: what you don’t share, you don’t see from others.</value>
+    <value>Typing and read receipts work both ways: if you don’t share them, you don’t see them from others.</value>
   </data>
   <data name="SearchRooms" xml:space="preserve">
     <value>Rooms</value>
@@ -1502,5 +1502,41 @@
   </data>
   <data name="SystemJoinedYou" xml:space="preserve">
     <value>You joined</value>
+  </data>
+  <data name="PrivacyPhoto" xml:space="preserve">
+    <value>Profile photo</value>
+  </data>
+  <data name="AudienceEveryone" xml:space="preserve">
+    <value>Everyone</value>
+  </data>
+  <data name="AudienceContacts" xml:space="preserve">
+    <value>My contacts</value>
+  </data>
+  <data name="AudienceNobody" xml:space="preserve">
+    <value>Nobody</value>
+  </data>
+  <data name="PrivacyPresenceEveryone" xml:space="preserve">
+    <value>Anyone in a room with you sees when you are online.</value>
+  </data>
+  <data name="PrivacyPresenceContacts" xml:space="preserve">
+    <value>Rooms where every member is one of your contacts see when you are online.</value>
+  </data>
+  <data name="PrivacyPresenceNobody" xml:space="preserve">
+    <value>Only your own devices see when you are online.</value>
+  </data>
+  <data name="PrivacyPhotoEveryone" xml:space="preserve">
+    <value>Anyone in a room with you sees your photo.</value>
+  </data>
+  <data name="PrivacyPhotoContacts" xml:space="preserve">
+    <value>Rooms where every member is one of your contacts see your photo; others see your initials.</value>
+  </data>
+  <data name="PrivacyPhotoNobody" xml:space="preserve">
+    <value>Only your own devices see your photo; others see your initials.</value>
+  </data>
+  <data name="ProfilePhoto" xml:space="preserve">
+    <value>Profile photo</value>
+  </data>
+  <data name="ProfilePhotoChanged" xml:space="preserve">
+    <value>Your profile photo changed.</value>
   </data>
 </root>

@@ -1,4 +1,5 @@
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Tools;
 using Xunit;
 
 namespace Buccanet.Windows.UiTests;
@@ -28,6 +29,12 @@ public sealed class MessagesTests
     }
 
     private static AutomationElement Bubble(AppRun app, string text) => app.WaitNamed("message", text);
+
+    private static AutomationElement Quote(AppRun app) =>
+        Bubble(app, "About my first pin").FindFirstDescendant(cf => cf.ByAutomationId("quote")) ?? throw new InvalidOperationException("The reply has no quote.");
+
+    /// <summary>The words the reply's quote shows, its author and its line.</summary>
+    private static string QuoteText(AppRun app) => string.Join(" ", Quote(app).FindAllDescendants().Select(AppRun.NameOf));
 
     private static void Act(AppRun app, string text, string action)
     {
@@ -77,10 +84,9 @@ public sealed class MessagesTests
         var reply = Bubble(app, "About my first pin");
         Assert.NotNull(reply.FindFirstDescendant(cf => cf.ByAutomationId("quote")));
         await grace.Client.DeleteForEveryone(roomId, first);
-        app.WaitText("This message was deleted");
-        var quote = Bubble(app, "About my first pin").FindFirstDescendant(cf => cf.ByAutomationId("quote"));
-        Assert.NotNull(quote);
-        Assert.False(quote.IsEnabled);
+        var said = Retry.WhileFalse(() => QuoteText(app).Contains("This message was deleted"), TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result;
+        Assert.True(said, "The quote never said its message was deleted.");
+        Assert.False(Quote(app).IsEnabled);
         app.Shot("04-deleted-quote");
     }
 }

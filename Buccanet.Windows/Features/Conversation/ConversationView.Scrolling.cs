@@ -1,3 +1,4 @@
+using Buccanet.Windows.Core;
 using Buccanet.Windows.Design;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
@@ -109,6 +110,7 @@ public sealed partial class ConversationView
         _atBottom = false;
         AfterLayout(TakeStock);
         KeepPlaceSoon();
+        TraceLog.Write($"settle: target={_target ?? "none"} resuming={_resuming}");
         if (_target is { } target)
         {
             _target = null;
@@ -179,6 +181,7 @@ public sealed partial class ConversationView
     private void Reveal(string messageId, bool flash, double ratio)
     {
         var index = _timeline!.Rows.IndexFromKey(messageId);
+        TraceLog.Write($"reveal: message={messageId} row={index} ratio={ratio}");
         if (index < 0) return;
         var element = BringIntoView(index, ratio);
         if (flash && element is MessageBubble bubble) bubble.Flash();

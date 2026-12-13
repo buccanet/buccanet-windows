@@ -114,7 +114,7 @@ public sealed partial class RoomDetailsDialog
     /// <summary>A picture cropped to a centred square and encoded under 64 KB, as the room's photo.</summary>
     private async Task ChangePhotoAsync()
     {
-        if (await RoomPhotoPicker.PickAsync(_context) is { } jpeg) await Refresh(Session.Client.SetRoomPhoto(_room.RoomId, jpeg));
+        if (await SquarePhotoPicker.PickAsync(_context) is { } jpeg) await Refresh(Session.Client.SetRoomPhoto(_room.RoomId, jpeg));
     }
 
     private StackPanel Members()

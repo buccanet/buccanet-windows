@@ -247,10 +247,10 @@
     <value>Envoyer les confirmations de lecture</value>
   </data>
   <data name="PrivacyPresence" xml:space="preserve">
-    <value>Montrer quand je suis en ligne</value>
+    <value>Statut en ligne</value>
   </data>
   <data name="PrivacyNote" xml:space="preserve">
-    <value>Chaque choix vaut dans les deux sens : ce que vous ne partagez pas, vous ne le voyez pas chez les autres.</value>
+    <value>La saisie et les confirmations de lecture valent dans les deux sens : si vous ne les partagez pas, vous ne les voyez pas chez les autres.</value>
   </data>
   <data name="SearchRooms" xml:space="preserve">
     <value>Salons</value>
@@ -1502,5 +1502,41 @@
   </data>
   <data name="SystemJoinedYou" xml:space="preserve">
     <value>Vous avez rejoint le salon</value>
+  </data>
+  <data name="PrivacyPhoto" xml:space="preserve">
+    <value>Photo de profil</value>
+  </data>
+  <data name="AudienceEveryone" xml:space="preserve">
+    <value>Tout le monde</value>
+  </data>
+  <data name="AudienceContacts" xml:space="preserve">
+    <value>Mes contacts</value>
+  </data>
+  <data name="AudienceNobody" xml:space="preserve">
+    <value>Personne</value>
+  </data>
+  <data name="PrivacyPresenceEveryone" xml:space="preserve">
+    <value>Toute personne présente dans un salon avec vous voit quand vous êtes en ligne.</value>
+  </data>
+  <data name="PrivacyPresenceContacts" xml:space="preserve">
+    <value>Les salons dont tous les membres sont vos contacts voient quand vous êtes en ligne.</value>
+  </data>
+  <data name="PrivacyPresenceNobody" xml:space="preserve">
+    <value>Seuls vos propres appareils voient quand vous êtes en ligne.</value>
+  </data>
+  <data name="PrivacyPhotoEveryone" xml:space="preserve">
+    <value>Toute personne présente dans un salon avec vous voit votre photo.</value>
+  </data>
+  <data name="PrivacyPhotoContacts" xml:space="preserve">
+    <value>Les salons dont tous les membres sont vos contacts voient votre photo ; les autres voient vos initiales.</value>
+  </data>
+  <data name="PrivacyPhotoNobody" xml:space="preserve">
+    <value>Seuls vos propres appareils voient votre photo ; les autres voient vos initiales.</value>
+  </data>
+  <data name="ProfilePhoto" xml:space="preserve">
+    <value>Photo de profil</value>
+  </data>
+  <data name="ProfilePhotoChanged" xml:space="preserve">
+    <value>Votre photo de profil a changé.</value>
   </data>
 </root>

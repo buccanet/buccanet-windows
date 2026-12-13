@@ -4,8 +4,8 @@ using Windows.Graphics.Imaging;
 
 namespace Buccanet.Windows.Features.Media;
 
-/// <summary>Picks a picture for a room, cropped to a centred square and encoded under 64 KB.</summary>
-public static class RoomPhotoPicker
+/// <summary>Picks a picture for a room or a profile, cropped to a centred square and encoded under 64 KB.</summary>
+public static class SquarePhotoPicker
 {
     public static async Task<byte[]?> PickAsync(ShellContext context)
     {

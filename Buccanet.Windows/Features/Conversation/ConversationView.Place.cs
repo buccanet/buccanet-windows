@@ -29,7 +29,13 @@ public sealed partial class ConversationView
     }
 
     /// <summary>The open room, with the message at the top of the view while the person reads above the end; null for a locked room.</summary>
-    public LastPlace? Place() => _timeline?.Room is { Locked: false } room ? new LastPlace(room.RoomId, _atBottom ? null : MessageAtTop()) : null;
+    public LastPlace? Place()
+    {
+        if (_timeline?.Room is not { Locked: false } room) return null;
+        var top = _atBottom ? null : MessageAtTop();
+        TraceLog.Write($"place read: following={_atBottom} offset={Scroller.VerticalOffset:0} scrollable={Scroller.ScrollableHeight:0} top={top ?? "none"}");
+        return new LastPlace(room.RoomId, top);
+    }
 
     /// <summary>Opens the room where the person left it, the message they read at the top of the view, without a highlight.</summary>
     public void Resume(LastPlace place)

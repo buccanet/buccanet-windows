@@ -81,7 +81,7 @@ public sealed class NewGroupDialog
         var photo = new Button { Content = Strings.Get("RoomPhotoChange") };
         photo.Click += async (_, _) =>
         {
-            if (await RoomPhotoPicker.PickAsync(_context) is not { } jpeg) return;
+            if (await SquarePhotoPicker.PickAsync(_context) is not { } jpeg) return;
             _photo = jpeg;
             _photoView.ProfilePicture = await Design.Pictures.FromBytes(jpeg, 144);
         };

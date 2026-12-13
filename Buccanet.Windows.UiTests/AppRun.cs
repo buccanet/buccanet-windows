@@ -323,13 +323,16 @@ public sealed class AppRun : IDisposable
     }
 
     /// <summary>The app's error log, kept beside the screenshots under the scenario's name.</summary>
-    private void KeepErrorLog()
+    /// <summary>Keeps the app's error and trace logs beside the screenshots, under the scenario's prefix.</summary>
+    private void KeepLogs()
     {
-        var log = Path.Combine(_data, "errors.log");
-        if (!File.Exists(log)) return;
         var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
         Directory.CreateDirectory(folder);
-        File.Copy(log, Path.Combine(folder, Prefix + "errors.log"), overwrite: true);
+        foreach (var name in new[] { "errors.log", "trace.log" })
+        {
+            var log = Path.Combine(_data, name);
+            if (File.Exists(log)) File.Copy(log, Path.Combine(folder, Prefix + name), overwrite: true);
+        }
     }
 
     /// <summary>Saves the screen as it is now under the step's name, for a person to look at.</summary>
@@ -347,7 +350,7 @@ public sealed class AppRun : IDisposable
     {
         if (_closed) return;
         _closed = true;
-        KeepErrorLog();
+        KeepLogs();
         _app.Close();
         if (!_app.HasExited) _app.Kill();
         _automation.Dispose();

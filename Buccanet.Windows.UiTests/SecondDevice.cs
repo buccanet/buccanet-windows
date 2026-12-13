@@ -99,6 +99,25 @@ public sealed class SecondDevice
         throw new TimeoutException("Grace never became an admin on her device.");
     }
 
+    /// <summary>The photo of a member as this device knows it in a room: its bytes, or null while it has none.</summary>
+    public async Task<byte[]?> PhotoOfAsync(string roomId, string name)
+    {
+        var room = (await Client.Rooms()).FirstOrDefault(r => r.RoomId == roomId);
+        var member = room?.Members.FirstOrDefault(m => m.Name == name);
+        return member?.Photo is { } id ? await Client.Photo(id) : null;
+    }
+
+    /// <summary>Waits until this device holds a member's photo in a room.</summary>
+    public async Task<bool> SeesPhotoAsync(string roomId, string name)
+    {
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            if (await PhotoOfAsync(roomId, name) is { Length: > 0 }) return true;
+            await Task.Delay(500);
+        }
+        return false;
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>
