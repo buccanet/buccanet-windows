@@ -68,12 +68,12 @@ public sealed partial class VoiceRecordBar : Grid
         _locked = locked;
         _recorder = new VoiceRecorder();
         _recorder.Level += level => DispatcherQueue.TryEnqueue(() => _waveform.Push((byte)(level * 255), LiveBars));
-        Visibility = Visibility.Visible;
-        _waveform.Show([]);
-        ShowControls();
         try
         {
             await _recorder.StartAsync();
+            Visibility = Visibility.Visible;
+            _waveform.Show([]);
+            ShowControls();
             _tick.Start();
             RecordingChanged?.Invoke(true);
         }
