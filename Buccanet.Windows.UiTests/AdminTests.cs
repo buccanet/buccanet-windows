@@ -1,3 +1,4 @@
+using FlaUI.Core.Tools;
 using Xunit;
 
 namespace Buccanet.Windows.UiTests;
@@ -44,7 +45,7 @@ public sealed class AdminTests
         app.Click("CloseButton");
     }
 
-    /// <summary>The person renames the room, describes it and gives it a photo from room details.</summary>
+    /// <summary>The person renames the room, describes it and gives it a photo from room details; each change posts its line.</summary>
     private static void OwnSettings(AppRun app, string folder)
     {
         app.Click("room-info");
@@ -57,6 +58,10 @@ public sealed class AdminTests
         app.Shot("03-room-settings");
         app.Click("CloseButton");
         app.WaitNamed("room", "Launch plan two");
+        app.WaitNamed("timeline-note", "The room is now called Launch plan two");
+        app.WaitNamed("timeline-note", "The description changed");
+        app.WaitNamed("timeline-note", "The room photo changed");
+        app.Shot("03b-own-setting-lines");
     }
 
     /// <summary>Grace, now an admin, renames, describes and changes the photo: each change posts its line here.</summary>
@@ -67,11 +72,14 @@ public sealed class AdminTests
         await grace.Client.SetRoomDescription(roomId, "Grace's plan");
         await grace.Client.SetRoomPhoto(roomId, TestFiles.Pixel);
         app.WaitNamed("timeline-note", "The room is now called Launch plan three");
-        app.WaitNamed("timeline-note", "The description changed");
-        app.WaitNamed("timeline-note", "The room photo changed");
         app.WaitNamed("room-title", "Launch plan three");
+        Assert.True(Retry.WhileFalse(() => Lines(app, "The description changed") == 2 && Lines(app, "The room photo changed") == 2, TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(250)).Result);
         app.Shot("04-setting-lines");
     }
+
+    /// <summary>How many system lines in view read exactly this.</summary>
+    private static int Lines(AppRun app, string text) =>
+        app.Window.FindAllDescendants(cf => cf.ByAutomationId("timeline-note")).Count(e => AppRun.NameOf(e) == text);
 
     /// <summary>Dismissed, Grace loses the badge and the room says so.</summary>
     private static void DismissAdmin(AppRun app)
