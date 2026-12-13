@@ -71,7 +71,10 @@ public sealed class ReadingTests
         app.Gone("room-preview", e => AppRun.NameOf(e).Contains("Half a thought"));
     }
 
-    /// <summary>Sixty messages later, scrolling to the top pages back to the room's first message.</summary>
+    /// <summary>
+    /// Sixty messages later, scrolling to the top through UI Automation, as a screen reader does, pages back to the
+    /// room's first message; the view then stays there when a message arrives.
+    /// </summary>
     private static async Task HistoryAsync(AppRun app, SecondDevice grace, string roomId)
     {
         for (var i = 1; i <= FillerCount; i++) await grace.Client.QueueText(roomId, $"{Fillers} {i}");
@@ -79,9 +82,9 @@ public sealed class ReadingTests
         app.Select("room", IsOther);
         app.Select("room", IsRoom);
         app.WaitNamed("message", $"{Fillers} {FillerCount}");
-        for (var attempt = 0; attempt < 30 && app.TryWait("message", e => AppRun.NameOf(e).Contains(Hello), TimeSpan.FromSeconds(1)) is null; attempt++)
+        for (var attempt = 0; attempt < 10 && app.TryWait("message", e => AppRun.NameOf(e).Contains(Hello), TimeSpan.FromSeconds(2)) is null; attempt++)
         {
-            app.WheelUp("timeline-scroller", 10);
+            app.ScrollToTop("timeline-scroller");
         }
         app.WaitNamed("message", Hello);
         app.Shot("05-history-start");
