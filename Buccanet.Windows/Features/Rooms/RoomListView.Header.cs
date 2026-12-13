@@ -25,6 +25,12 @@ public sealed partial class RoomListView
     private async void OnJoin(object sender, RoutedEventArgs e)
     {
         if (await JoinDialog.ShowAsync(Session, XamlRoot) is not { } chosen) return;
+        if (chosen.Seen.Joined)
+        {
+            Select(chosen.Seen.RoomId);
+            Choose(chosen.Seen.RoomId, null);
+            return;
+        }
         JoinButton.IsEnabled = false;
         try
         {

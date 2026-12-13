@@ -20,6 +20,7 @@ public sealed class WaveFiveTests
         EveryoneMention(app);
         await EventAsync(app, scene.Grace, scene.RoomId);
         await ReminderAsync(app, scene.Grace, scene.RoomId);
+        OwnRoomLink(app);
         RevokedLink(app);
         Safety(app);
         ReportAndBlock(app);
@@ -50,6 +51,22 @@ public sealed class WaveFiveTests
         app.WaitText("expired or an admin revoked it");
         app.Shot("04d-revoked-link");
         app.Click("CloseButton");
+    }
+
+    /// <summary>The person opens a link to a room they are in: the dialog says so and Open takes them there.</summary>
+    private static void OwnRoomLink(AppRun app)
+    {
+        app.Click("invite");
+        var link = app.Value("invite-text");
+        app.Click("CloseButton");
+        app.Select("room", e => AppRun.NameOf(e).Contains("Announcements"));
+        app.Click("join");
+        app.Type("join-link", link);
+        app.WaitNamed("join-already", "already in this room");
+        app.WaitNamed("join-name", Steps.Room);
+        app.Shot("04e-already-in");
+        app.Click("PrimaryButton");
+        app.WaitNamed("room-title", Steps.Room);
     }
 
     /// <summary>

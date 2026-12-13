@@ -1488,4 +1488,13 @@
   <data name="InviteRevokeName" xml:space="preserve">
     <value>Revoke the link. {0}</value>
   </data>
+  <data name="JoinOpenRoom" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="JoinAlreadyIn" xml:space="preserve">
+    <value>You’re already in this room</value>
+  </data>
+  <data name="JoinAlreadyInDetail" xml:space="preserve">
+    <value>Open it to read and write there.</value>
+  </data>
 </root>

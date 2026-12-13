@@ -43,7 +43,10 @@ public sealed class JoinDialog
         };
     }
 
-    /// <summary>Shows the dialog; the link and what the relay said about it once the person asks to join, else null.</summary>
+    /// <summary>
+    /// Shows the dialog; the link and what the relay said about it once the person asks to join, or to open a room they
+    /// are in already, else null.
+    /// </summary>
     public static async Task<(string Link, RoomPreview Seen)?> ShowAsync(Session session, XamlRoot root)
     {
         var dialog = new JoinDialog(session, root);
@@ -67,7 +70,7 @@ public sealed class JoinDialog
             if (edit != _edits) return;
             Show(seen);
             _shown = (link, seen);
-            _dialog.PrimaryButtonText = Strings.Get(seen.Approval ? "AskToJoin" : "JoinNow");
+            _dialog.PrimaryButtonText = Strings.Get(seen.Joined ? "JoinOpenRoom" : seen.Approval ? "AskToJoin" : "JoinNow");
             _dialog.IsPrimaryButtonEnabled = true;
         }
         catch (Exception error)
@@ -84,6 +87,11 @@ public sealed class JoinDialog
         group.Children.Add(new PersonPicture { DisplayName = name, Width = 40, Height = 40 });
         group.Children.Add(Lines(name, Strings.Format(InviteSummary.MembersKey(seen.MemberCount), seen.MemberCount), "join-name", "join-members"));
         _summary.Children.Add(group);
+        if (seen.Joined)
+        {
+            _summary.Children.Add(Detail(Glyphs.People, Strings.Get("JoinAlreadyIn"), Strings.Get("JoinAlreadyInDetail"), "join-already"));
+            return;
+        }
         var door = InviteSummary.DoorKey(seen.Approval);
         _summary.Children.Add(Detail(Glyphs.People, Strings.Get(door), Strings.Get(door + "Detail"), "join-door"));
         if (InviteSummary.ExpiresAt(seen.ExpiresAt) is { } until)
