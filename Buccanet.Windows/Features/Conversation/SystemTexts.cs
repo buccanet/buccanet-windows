@@ -6,8 +6,10 @@ namespace Buccanet.Windows.Features.Conversation;
 /// <summary>What happened to a room, worded as the quiet centred line the timeline shows.</summary>
 public static class SystemTexts
 {
-    public static string Line(SystemEvent happened) => happened switch
+    /// <param name="ownDeviceId">This device, whose own arrival reads You joined.</param>
+    public static string Line(SystemEvent happened, string ownDeviceId) => happened switch
     {
+        SystemEvent.MemberJoined joined when joined.DeviceId == ownDeviceId => Strings.Get("SystemJoinedYou"),
         SystemEvent.MemberJoined joined => Strings.Format("SystemJoined", joined.Name),
         SystemEvent.MemberLeft left => Strings.Format("SystemLeft", left.Name),
         SystemEvent.AdminAdded added => Strings.Format("SystemAdminAdded", added.Name),

@@ -19,9 +19,9 @@ public sealed class MessagesTests
         var app = scene.App;
         await scene.Grace.Client.QueueText(scene.RoomId, First);
         await scene.Grace.Client.QueueText(scene.RoomId, Second);
-        Act(app, First, "action-pin");
+        Pin(app, First);
         app.WaitNamed("pinned", First);
-        Act(app, Second, "action-pin");
+        Pin(app, Second);
         Pins(app);
         Stars(app);
         await DeletedQuoteAsync(app, scene.Grace, scene.RoomId);
@@ -33,6 +33,13 @@ public sealed class MessagesTests
     {
         app.ContextMenu(Bubble(app, text));
         app.Click(action);
+    }
+
+    /// <summary>Pins a message for the duration the dialog offers first.</summary>
+    private static void Pin(AppRun app, string text)
+    {
+        Act(app, text, "action-pin");
+        app.Click("PrimaryButton");
     }
 
     /// <summary>Two pins: the bar shows one at a time with its place, and each press jumps and moves to the next.</summary>

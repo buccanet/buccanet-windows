@@ -69,6 +69,7 @@ public sealed partial class MainWindow : Window
         VoicePlayer.Shared.Attach(_session, DispatcherQueue);
         MiniPlayer.Follow(() => Conversation.Room?.RoomId);
         Conversation.RoomShown += MiniPlayer.Show;
+        Conversation.PlaceSettled += place => LastPlace.Save(_session.LocalDirectory, place);
         Toasts.Attach(_context, DispatcherQueue, Conversation.Showing, OpenFromNotification);
         Arrange();
         ResumePlace();

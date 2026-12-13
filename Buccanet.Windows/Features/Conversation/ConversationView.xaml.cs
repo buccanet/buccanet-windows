@@ -114,6 +114,8 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
     private void LeaveRoom()
     {
         ReadBeforeLeaving();
+        // Until the next room settles where it opens, messages arriving while it loads do not take the view down.
+        _atBottom = false;
         if (_timeline?.Room is { } previous) Composer.Leave(previous.RoomId);
         EndSelection();
         CloseRoomSearch();
@@ -194,6 +196,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         Scroller.Visibility = Visibility.Collapsed;
         Composer.Visibility = Visibility.Collapsed;
         EmptyState.Visibility = Visibility.Visible;
+        KeepPlaceSoon();
         RoomClosed?.Invoke();
         RoomShown?.Invoke();
     }

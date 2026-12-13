@@ -9,7 +9,8 @@ namespace Buccanet.Windows.Features.Rooms;
 /// <summary>The words of a room's preview: who wrote it, then its text or what kind of message it is.</summary>
 public static class PreviewTexts
 {
-    public static string Line(Preview preview, ChatMessage? last)
+    /// <param name="ownDeviceId">This device, so its own arrival reads You joined.</param>
+    public static string Line(Preview preview, ChatMessage? last, string ownDeviceId)
     {
         var body = preview.Kind switch
         {
@@ -17,7 +18,7 @@ public static class PreviewTexts
             PreviewKind.Locked => Strings.Get("PreviewLocked"),
             PreviewKind.VoiceDraft => Strings.Format("PreviewVoiceDraft", preview.Body),
             PreviewKind.Deleted => Strings.Get("MessageDeleted"),
-            PreviewKind.System when last?.System is { } system => SystemTexts.Line(system),
+            PreviewKind.System when last?.System is { } system => SystemTexts.Line(system, ownDeviceId),
             PreviewKind.Poll when last?.Poll is { } poll => poll.Question,
             PreviewKind.Event when last?.Event is { } gathering => gathering.Info.Title,
             _ when preview.Body.Length > 0 => preview.Body,

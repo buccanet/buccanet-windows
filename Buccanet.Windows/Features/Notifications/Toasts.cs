@@ -87,7 +87,7 @@ public static class Toasts
         var room = _context!.Session.Rooms.Find(message.RoomId);
         var title = room is null ? message.AuthorName : RoomNames.Of(room);
         var locked = room?.Locked == true;
-        var line = locked ? Strings.Get("NotificationLocked") : $"{message.AuthorName}: {Body(message)}";
+        var line = locked ? Strings.Get("NotificationLocked") : $"{message.AuthorName}: {Body(message, _context.Session.DeviceId)}";
         var lines = Lines.TryGetValue(message.RoomId, out var kept) ? kept : Lines[message.RoomId] = new();
         lines.Add(line);
         if (lines.Count > LinesKept) lines.RemoveAt(0);
@@ -108,11 +108,11 @@ public static class Toasts
         AppNotificationManager.Default.Show(builder.BuildNotification());
     }
 
-    private static string Body(ChatMessage message)
+    private static string Body(ChatMessage message, string ownDeviceId)
     {
         var preview = RoomListPreview.Kind(message);
         if (message.Text.Trim().Length > 0) return RoomListPreview.OneLine(message.Text);
-        return Rooms.PreviewTexts.Line(new Preview(preview, false, "", ""), message);
+        return Rooms.PreviewTexts.Line(new Preview(preview, false, "", ""), message, ownDeviceId);
     }
 
     /// <summary>Someone reacted to a message of the person.</summary>

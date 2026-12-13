@@ -13,7 +13,8 @@ public sealed partial class TimelineNote : UserControl
     protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Text);
 
-    public void Show(TimelineRow row)
+    /// <param name="ownDeviceId">This device, so its own arrival reads You joined.</param>
+    public void Show(TimelineRow row, string ownDeviceId)
     {
         var unread = row is UnreadRow;
         Pill.Visibility = unread ? Visibility.Collapsed : Visibility.Visible;
@@ -22,7 +23,7 @@ public sealed partial class TimelineNote : UserControl
         {
             DayRow day => TimeLabels.DayLabel(day.Day, DateTime.Now, Strings.Culture, Strings.Get("Today"), Strings.Get("Yesterday")),
             UnreadRow count => Strings.Format(count.Count == 1 ? "UnreadOne" : "UnreadMany", count.Count),
-            SystemRow happened when happened.Message.System is { } system => SystemTexts.Line(system),
+            SystemRow happened when happened.Message.System is { } system => SystemTexts.Line(system, ownDeviceId),
             _ => "",
         };
         PillText.Text = text;

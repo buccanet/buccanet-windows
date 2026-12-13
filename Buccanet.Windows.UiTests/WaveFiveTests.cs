@@ -71,7 +71,8 @@ public sealed class WaveFiveTests
 
     /// <summary>
     /// The person pastes Grace's link to her announcements room and recognizes it before asking: its name, one member and
-    /// an admin who decides. Once in, where only admins write, the composer gives way to the sentence.
+    /// an admin who decides. Once in, the room opens with the line You joined, and where only admins write, the
+    /// composer gives way to the sentence.
     /// </summary>
     private static async Task<string> AdminsOnlyAsync(AppRun app, SecondDevice grace)
     {
@@ -88,6 +89,7 @@ public sealed class WaveFiveTests
         await grace.ApproveAllAsync(room.RoomId);
         app.Select("room", e => AppRun.NameOf(e).Contains("Announcements"));
         app.Find("admins-only");
+        app.WaitNamed("timeline-note", "You joined");
         app.Shot("01-admins-only");
         return room.RoomId;
     }

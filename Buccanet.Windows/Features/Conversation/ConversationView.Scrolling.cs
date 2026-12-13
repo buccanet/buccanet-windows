@@ -35,6 +35,7 @@ public sealed partial class ConversationView
         TakeStock();
         EndNudge(e.IsIntermediate);
         if (e.IsIntermediate || _timeline is null) return;
+        KeepPlaceSoon();
         if (Scroller.VerticalOffset < NearEdge) await _timeline.LoadOlderAsync();
         else if (Scroller.ScrollableHeight - Scroller.VerticalOffset < NearEdge) await _timeline.LoadNewerAsync();
     }
@@ -107,6 +108,7 @@ public sealed partial class ConversationView
     {
         _atBottom = false;
         AfterLayout(TakeStock);
+        KeepPlaceSoon();
         if (_target is { } target)
         {
             _target = null;
@@ -129,7 +131,11 @@ public sealed partial class ConversationView
         _atBottom = true;
         Scroller.UpdateLayout();
         Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
-        AfterLayout(() => Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true));
+        AfterLayout(() =>
+        {
+            // A room that opened at a target since then keeps its place.
+            if (_atBottom) Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
+        });
         _readPace?.Start();
     }
 

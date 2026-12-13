@@ -22,7 +22,7 @@ public sealed partial class TimelineFactory(IBubbleHost host) : IElementFactory
             return bubble;
         }
         var note = _notes.Count > 0 ? _notes.Pop() : new TimelineNote();
-        note.Show((TimelineRow)args.Data);
+        note.Show((TimelineRow)args.Data, host.Context.Session.DeviceId);
         return note;
     }
 

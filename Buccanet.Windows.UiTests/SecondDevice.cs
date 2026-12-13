@@ -102,8 +102,13 @@ public sealed class SecondDevice
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>
+    /// <remarks>
+    /// Grace's own message counts once the relay accepted it, so this waits for her outbox to empty: read before, the
+    /// newest seq she knows can be one she had already read, and no receipt goes out.
+    /// </remarks>
     public async Task ReadAllAsync(string roomId)
     {
+        for (var attempt = 0; attempt < 40 && (await Client.Outbox(roomId)).Length > 0; attempt++) await Task.Delay(250);
         var page = await Client.MessagesPage(roomId, null, 50);
         if (page.Messages.LastOrDefault(m => m.Seq > 0) is { } newest) await Client.MarkRead(roomId, newest.Seq);
     }

@@ -26,20 +26,20 @@ public sealed partial class RoomRowView : UserControl
         TitleText.Text = title;
         Avatar.DisplayName = title;
         TimeText.Text = room.LastActivityMs == 0 ? "" : TimeLabels.RoomTime(TimeLabels.FromUnixMs(room.LastActivityMs), now, Strings.Culture, Strings.Get("Yesterday"));
-        ShowPreview(RoomListPreview.For(room, session.VoiceDrafts.Length(room.RoomId)), room);
+        ShowPreview(RoomListPreview.For(room, session.VoiceDrafts.Length(room.RoomId)), room, session.DeviceId);
         ShowMarks(room);
         Describe(title, room);
         if (changedRoom) Avatar.ProfilePicture = null;
         _ = LoadPhotoAsync(room, session);
     }
 
-    private void ShowPreview(Preview preview, RoomInfo room)
+    private void ShowPreview(Preview preview, RoomInfo room, string ownDeviceId)
     {
         DraftLabel.Visibility = preview.Kind is PreviewKind.Draft or PreviewKind.VoiceDraft ? Visibility.Visible : Visibility.Collapsed;
         var glyph = PreviewTexts.Glyph(preview.Kind);
         PreviewIcon.Glyph = glyph ?? "";
         PreviewIcon.Visibility = glyph is null ? Visibility.Collapsed : Visibility.Visible;
-        PreviewText.Text = PreviewTexts.Line(preview, room.LastMessage);
+        PreviewText.Text = PreviewTexts.Line(preview, room.LastMessage, ownDeviceId);
     }
 
     private void ShowMarks(RoomInfo room)
