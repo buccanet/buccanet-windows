@@ -6,10 +6,16 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Buccanet.Windows.Features.Composer;
 
-/// <summary>What a room's composer holds while the person is elsewhere: the text, the caret, a reply or an edit.</summary>
-public sealed record DraftState(string Text, int SelectionStart, int SelectionLength, ChatMessage? ReplyTo, ChatMessage? Editing)
+/// <summary>
+/// What a room's composer holds while the person is elsewhere: the text, the caret, the message it answers, or an edit.
+/// The text and the reply are kept by the core with the room, so both come back after a restart.
+/// </summary>
+public sealed record DraftState(string Text, int SelectionStart, int SelectionLength, Quote? ReplyTo, ChatMessage? Editing)
 {
     public static readonly DraftState Empty = new("", 0, 0, null, null);
+
+    /// <summary>The id of the message the draft answers, when that message can still be answered.</summary>
+    public string? ReplyId => ReplyTo is { Available: true, Deleted: false } quote ? quote.Id : null;
 }
 
 /// <summary>Drafts kept per room, handed to the core at a measured pace, and the typing signal while the person writes.</summary>
@@ -38,7 +44,7 @@ public sealed partial class ComposerView
     {
         if (_drafts.TryGetValue(room.RoomId, out var kept)) return kept;
         var text = room.Draft ?? "";
-        return DraftState.Empty with { Text = text, SelectionStart = text.Length };
+        return DraftState.Empty with { Text = text, SelectionStart = text.Length, ReplyTo = room.DraftReply };
     }
 
     private void Remember(string roomId)
@@ -73,19 +79,19 @@ public sealed partial class ComposerView
         UpdateMentions();
     }
 
-    /// <summary>Hands the draft to the core, line breaks included; a blank one clears it.</summary>
+    /// <summary>Hands the draft and the message it answers to the core, line breaks included; a blank text clears it.</summary>
     private void FlushDraft(string roomId)
     {
-        var text = _drafts.GetValueOrDefault(roomId, DraftState.Empty);
-        var editing = text.Editing is not null;
-        _ = SaveDraftAsync(roomId, editing ? "" : text.Text);
+        var draft = _drafts.GetValueOrDefault(roomId, DraftState.Empty);
+        var editing = draft.Editing is not null;
+        _ = SaveDraftAsync(roomId, editing ? "" : draft.Text, editing ? null : draft.ReplyTo?.Id);
     }
 
-    private async Task SaveDraftAsync(string roomId, string text)
+    private async Task SaveDraftAsync(string roomId, string text, string? replyTo)
     {
         try
         {
-            await Session.Client.SetDraft(roomId, text);
+            await Session.Client.SetDraft(roomId, text, replyTo);
         }
         catch (Exception)
         {

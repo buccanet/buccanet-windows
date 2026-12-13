@@ -14,7 +14,10 @@ public sealed partial class ComposerView
     {
         if (_room is not { } room || message.RoomId != room.RoomId) return;
         Remember(room.RoomId);
-        _drafts[room.RoomId] = Draft with { ReplyTo = message, Editing = null };
+        var author = message.Own ? Strings.Get("You") : message.AuthorName;
+        var quote = new Quote(message.Id, author, RoomListPreview.OneLine(message.Text), true, false);
+        _drafts[room.RoomId] = Draft with { ReplyTo = quote, Editing = null };
+        FlushDraft(room.RoomId);
         ShowBanner(Draft);
         Input.Focus(FocusState.Programmatic);
     }
@@ -36,15 +39,27 @@ public sealed partial class ComposerView
 
     private void ShowBanner(DraftState draft)
     {
-        var quoted = draft.Editing ?? draft.ReplyTo;
-        Banner.Visibility = quoted is null ? Visibility.Collapsed : Visibility.Visible;
-        if (quoted is null) return;
-        var editing = draft.Editing is not null;
-        BannerGlyph.Glyph = editing ? Glyphs.Edit : Glyphs.Reply;
-        BannerTitle.Text = editing ? Strings.Get("EditingBanner") : Strings.Format("ReplyingTo", quoted.Own ? Strings.Get("You") : quoted.AuthorName);
-        BannerText.Text = RoomListPreview.OneLine(quoted.Text);
+        var shown = draft.Editing is not null || draft.ReplyTo is not null;
+        Banner.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        if (!shown) return;
+        if (draft.Editing is { } edited)
+        {
+            BannerGlyph.Glyph = Glyphs.Edit;
+            BannerTitle.Text = Strings.Get("EditingBanner");
+            BannerText.Text = RoomListPreview.OneLine(edited.Text);
+        }
+        else if (draft.ReplyTo is { } quote)
+        {
+            BannerGlyph.Glyph = Glyphs.Reply;
+            BannerTitle.Text = Strings.Format("ReplyingTo", quote.AuthorName);
+            BannerText.Text = Answered(quote);
+        }
         ShowSendButton();
     }
+
+    /// <summary>The line the reply bar shows for the message answered, or why it can no longer be answered.</summary>
+    private static string Answered(Quote quote) =>
+        quote.Deleted ? Strings.Get("MessageDeleted") : quote.Available ? RoomListPreview.OneLine(quote.Excerpt) : Strings.Get("MessageUnavailable");
 
     private void OnCancelBanner(object sender, RoutedEventArgs e) => CancelBanner();
 
@@ -53,8 +68,15 @@ public sealed partial class ComposerView
         if (_room is not { } room) return;
         var editing = Draft.Editing is not null;
         _drafts[room.RoomId] = editing ? DraftState.Empty : Draft with { ReplyTo = null };
-        if (editing) Open(room);
-        else ShowBanner(Draft);
+        if (editing)
+        {
+            Open(room);
+        }
+        else
+        {
+            FlushDraft(room.RoomId);
+            ShowBanner(Draft);
+        }
         Input.Focus(FocusState.Programmatic);
     }
 }

@@ -94,11 +94,11 @@ public sealed partial class ComposerView
     private async Task SendDraftsAsync(IReadOnlyList<AttachmentDraft> drafts, string caption)
     {
         if (_room is not { } room) return;
-        var replyTo = Draft.ReplyTo?.Id;
+        var replyTo = Draft.ReplyId;
         try
         {
             var message = await Session.Client.QueueMedia(room.RoomId, caption, drafts.ToArray(), replyTo);
-            if (replyTo is not null) _drafts[room.RoomId] = Draft with { ReplyTo = null };
+            if (Draft.ReplyTo is not null) _drafts[room.RoomId] = Draft with { ReplyTo = null };
             ShowBanner(Draft);
             _host?.Queued(message);
         }

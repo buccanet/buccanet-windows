@@ -30,7 +30,7 @@ public class SessionTests
         var page = await session.Client.MessagesPage(room.RoomId, null, 50);
         Assert.Contains(page.Messages, m => m.Id == pending.Id && m.Text == "  Hello from Windows\nwith a second line ");
 
-        await session.Client.SetDraft(room.RoomId, "half written");
+        await session.Client.SetDraft(room.RoomId, "half written", null);
         await session.RefreshRoomsAsync();
         Assert.Equal("half written", session.Rooms.Find(room.RoomId)?.Draft);
 

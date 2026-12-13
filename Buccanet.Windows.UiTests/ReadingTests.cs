@@ -117,11 +117,14 @@ public sealed class ReadingTests
     }
 
     /// <summary>
-    /// A draft left in the room and the app closed: launched again, it opens the room where the person was reading,
-    /// near the first message, with the draft back in the composer.
+    /// A reply to the first message left as a draft and the app closed: launched again, it opens the room where the
+    /// person was reading, near the first message, with the draft and its reply bar back in the composer.
     /// </summary>
     private static void Restart(Scene scene)
     {
+        scene.App.ContextMenu(scene.App.WaitNamed("message", Hello));
+        scene.App.Click("action-reply");
+        scene.App.Find("composer-banner");
         scene.App.Type("composer", "Kept across a restart");
         scene.App.WaitNamed("room-preview", "Kept across a restart");
         scene.App.Dispose();
@@ -130,6 +133,9 @@ public sealed class ReadingTests
         again.WaitNamed("room-title", Steps.Room);
         again.WaitNamed("message", Hello);
         Assert.Equal("Kept across a restart", again.Value("composer"));
+        var banner = again.Find("composer-banner");
+        Assert.NotNull(banner.FindFirstDescendant(cf => cf.ByName(Hello)));
+        again.WaitText("Replying to");
         again.Shot("08-restarted");
     }
 

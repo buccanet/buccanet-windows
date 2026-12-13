@@ -135,10 +135,10 @@ public sealed partial class ComposerView : UserControl
                 _host?.Updated(await client.EditMessage(roomId, edited.Id, text));
                 return;
             }
-            var message = (preview, draft.ReplyTo) switch
+            var message = (preview, draft.ReplyId) switch
             {
-                ({ } shown, var quoted) => await client.QueueWithPreview(roomId, text, quoted?.Id, shown),
-                (null, { } quoted) => await client.QueueReply(roomId, text, quoted.Id),
+                ({ } shown, var replyTo) => await client.QueueWithPreview(roomId, text, replyTo, shown),
+                (null, { } replyTo) => await client.QueueReply(roomId, text, replyTo),
                 _ => await client.QueueText(roomId, text),
             };
             _host?.Queued(message);
