@@ -71,6 +71,8 @@ public sealed class ReactionsDialog
         var text = $"{detail.Emoji}  {(detail.Own ? Strings.Get("You") : detail.Name)}";
         if (!detail.Own) return new TextBlock { Text = text, Margin = new Thickness(8, 6, 8, 6) };
         var mine = new Button { Content = new StackPanel { Children = { new TextBlock { Text = text }, new TextBlock { Text = Strings.Get("ReactionTapToRemove"), Style = (Style)Application.Current.Resources["MetaTextStyle"] } } } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(mine, "reaction-mine");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(mine, $"{text}, {Strings.Get("ReactionTapToRemove")}");
         mine.Click += (_, _) => _context.Try(() => _context.Session.Client.React(_message.RoomId, _message.Id, ""));
         return mine;
     }

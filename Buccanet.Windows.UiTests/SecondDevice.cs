@@ -81,6 +81,13 @@ public sealed class SecondDevice
         return false;
     }
 
+    /// <summary>The id of the newest message with this text among the room's last fifty.</summary>
+    public async Task<string> MessageIdAsync(string roomId, string text)
+    {
+        var page = await Client.MessagesPage(roomId, null, 50);
+        return page.Messages.Last(m => m.Text == text).Id;
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>

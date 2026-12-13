@@ -126,7 +126,7 @@
         </Grid>
 
         <Grid x:Name="Wallpaper" Grid.Row="4" />
-        <ScrollViewer x:Name="Scroller" Grid.Row="4" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+        <ScrollViewer x:Name="Scroller" AutomationProperties.AutomationId="timeline-scroller" Grid.Row="4" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto" ViewChanged="OnViewChanged" Visibility="Collapsed">
             <ItemsRepeater x:Name="Timeline" AutomationProperties.AutomationId="timeline" Margin="{StaticResource TimelinePadding}">
                 <ItemsRepeater.Layout>

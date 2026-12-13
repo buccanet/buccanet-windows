@@ -1467,4 +1467,13 @@
   <data name="FailureInviteExpired" xml:space="preserve">
     <value>Ce lien a expiré ou un administrateur l’a révoqué. Demandez-en un nouveau à un membre du groupe.</value>
   </data>
+  <data name="JumpLatest" xml:space="preserve">
+    <value>Aller aux derniers messages</value>
+  </data>
+  <data name="JumpNewOne" xml:space="preserve">
+    <value>Aller aux derniers messages, 1 nouveau</value>
+  </data>
+  <data name="JumpNewMany" xml:space="preserve">
+    <value>Aller aux derniers messages, {0} nouveaux</value>
+  </data>
 </root>

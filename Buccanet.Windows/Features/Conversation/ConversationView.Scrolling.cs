@@ -1,3 +1,4 @@
+using Buccanet.Windows.Design;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Dispatching;
@@ -114,6 +115,9 @@ public sealed partial class ConversationView
         JumpButton.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         NewCount.Visibility = _newCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         NewCount.Value = _newCount;
+        Optics.Badge(NewCount);
+        var name = _newCount > 0 ? Strings.Format(_newCount == 1 ? "JumpNewOne" : "JumpNewMany", _newCount) : Strings.Get("JumpLatest");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(JumpButton, name);
     }
 
     /// <summary>Jumps to a message, loading the window around it when needed, and highlights it briefly.</summary>

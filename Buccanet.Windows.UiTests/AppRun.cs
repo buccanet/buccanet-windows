@@ -268,6 +268,30 @@ public sealed class AppRun : IDisposable
         .Select(NameOf).Where(name => name.Length > 0).Take(60));
 
     /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
+    /// <summary>Waits until a text in the window or a dialog it opened holds every word given.</summary>
+    public AutomationElement WaitText(params string[] words)
+    {
+        bool Matches(AutomationElement e) => words.All(word => NameOf(e).Contains(word, StringComparison.CurrentCultureIgnoreCase));
+        AutomationElement? Look() => Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text)).FirstOrDefault(Matches)
+            ?? _automation.GetDesktop().FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text)).FirstOrDefault(Matches);
+        var found = Retry.WhileNull(Look, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (found is not null) return found;
+        Shot("missing-text");
+        throw new TimeoutException($"No text with {string.Join(", ", words)} appeared.");
+    }
+
+    /// <summary>Waits until the element of this id has the keyboard focus, as the composer when a room opens.</summary>
+    public void Focused(string id)
+    {
+        var focused = Retry.WhileFalse(() => Find(id).Properties.HasKeyboardFocus.ValueOrDefault, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (focused) return;
+        Shot("unfocused-" + id);
+        throw new TimeoutException($"{id} never took the focus.");
+    }
+
+    /// <summary>Scrolls the element of this id to its top, as a person reading back through a room.</summary>
+    public void ScrollToTop(string id) => Find(id).Patterns.Scroll.Pattern.SetScrollPercent(-1, 0);
+
     public static void Note(string line)
     {
         var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");

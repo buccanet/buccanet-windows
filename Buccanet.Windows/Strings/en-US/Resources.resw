@@ -1467,4 +1467,13 @@
   <data name="FailureInviteExpired" xml:space="preserve">
     <value>This link expired or an admin revoked it. Ask someone in the group for a new one.</value>
   </data>
+  <data name="JumpLatest" xml:space="preserve">
+    <value>Go to the newest messages</value>
+  </data>
+  <data name="JumpNewOne" xml:space="preserve">
+    <value>Go to the newest messages, 1 new</value>
+  </data>
+  <data name="JumpNewMany" xml:space="preserve">
+    <value>Go to the newest messages, {0} new</value>
+  </data>
 </root>

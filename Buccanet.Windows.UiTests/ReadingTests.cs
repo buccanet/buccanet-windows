@@ -1,0 +1,115 @@
+using FlaUI.Core.AutomationElements;
+using Xunit;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>
+/// Wave 1 reading position on screen: a run of one author named once, the unread count and line, the composer focused
+/// on opening, a draft kept per room, paging back to the start, the jump button with its count, and a quote that jumps
+/// to its message.
+/// </summary>
+public sealed class ReadingTests
+{
+    private const string Hello = "Hello from Windows";
+    private const string Fillers = "Filler";
+    private const int FillerCount = 60;
+
+    private static bool IsRoom(AutomationElement e) => AppRun.NameOf(e).Contains(Steps.Room);
+
+    private static bool IsOther(AutomationElement e) => AppRun.NameOf(e).Contains("Other room");
+
+    [Fact]
+    public async Task ReadingPosition()
+    {
+        using var scene = await Scene.StartAsync("r-");
+        var app = scene.App;
+        var helloId = await scene.Grace.MessageIdAsync(scene.RoomId, Hello);
+        await RunOfOneAuthorAsync(app, scene.Grace, scene.RoomId);
+        Steps.CreateGroup(app, "Other room");
+        await UnreadAsync(app, scene.Grace, scene.RoomId);
+        Draft(app);
+        await HistoryAsync(app, scene.Grace, scene.RoomId);
+        await NewBelowAsync(app, scene.Grace, scene.RoomId, helloId);
+        QuoteJump(app);
+    }
+
+    /// <summary>Three messages of Grace in a row carry her name once.</summary>
+    private static async Task RunOfOneAuthorAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        foreach (var text in new[] { "Run one", "Run two", "Run three" }) await grace.Client.QueueText(roomId, text);
+        app.WaitNamed("message", "Run three");
+        var names = app.Window.FindAllDescendants(cf => cf.ByAutomationId("author")).Count(e => AppRun.NameOf(e) == "Grace Hopper");
+        Assert.Equal(1, names);
+        app.Shot("01-run");
+    }
+
+    /// <summary>Two messages while the person is elsewhere: the row counts them, and opening shows the line above them.</summary>
+    private static async Task UnreadAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        await grace.Client.QueueText(roomId, "Unread one");
+        await grace.Client.QueueText(roomId, "Unread two");
+        app.WaitNamed("room", Steps.Room, "2 unread");
+        app.Shot("02-unread-count");
+        app.Select("room", IsRoom);
+        app.WaitNamed("timeline-note", "2 unread messages");
+        app.Focused("composer");
+        app.Shot("03-unread-line");
+    }
+
+    /// <summary>Text left in the composer shows as the room's draft in the list and comes back with its room.</summary>
+    private static void Draft(AppRun app)
+    {
+        app.Type("composer", "Half a thought");
+        app.Select("room", IsOther);
+        app.WaitNamed("room-preview", "Half a thought");
+        app.WaitText("Draft");
+        app.Shot("04-draft");
+        app.Select("room", IsRoom);
+        app.WaitNamed("message", "Unread two");
+        Assert.Equal("Half a thought", app.Value("composer"));
+        app.Type("composer", "");
+        app.Gone("room-preview", e => AppRun.NameOf(e).Contains("Half a thought"));
+    }
+
+    /// <summary>Sixty messages later, scrolling to the top pages back to the room's first message.</summary>
+    private static async Task HistoryAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        for (var i = 1; i <= FillerCount; i++) await grace.Client.QueueText(roomId, $"{Fillers} {i}");
+        app.WaitNamed("message", $"{Fillers} {FillerCount}");
+        app.Select("room", IsOther);
+        app.Select("room", IsRoom);
+        app.WaitNamed("message", $"{Fillers} {FillerCount}");
+        for (var attempt = 0; attempt < 10 && app.TryWait("message", e => AppRun.NameOf(e).Contains(Hello), TimeSpan.FromSeconds(2)) is null; attempt++)
+        {
+            app.ScrollToTop("timeline-scroller");
+        }
+        app.WaitNamed("message", Hello);
+        app.Shot("05-history-start");
+    }
+
+    /// <summary>
+    /// Read from far above, Grace's reply arrives: the jump button counts it, and pressing it goes to the newest
+    /// messages and goes away.
+    /// </summary>
+    private static async Task NewBelowAsync(AppRun app, SecondDevice grace, string roomId, string helloId)
+    {
+        app.Find("jump");
+        await grace.Client.QueueReply(roomId, "About your first message", helloId);
+        app.WaitNamed("jump", "1 new");
+        app.Shot("06-jump-count");
+        app.Click("jump");
+        app.WaitNamed("message", "About your first message");
+        app.Gone("jump");
+    }
+
+    /// <summary>The reply's quote, pressed from the newest page, brings the first message back into view.</summary>
+    private static void QuoteJump(AppRun app)
+    {
+        app.Select("room", IsOther);
+        app.Select("room", IsRoom);
+        app.WaitNamed("message", "About your first message");
+        app.Click("quote");
+        app.WaitNamed("message", Hello);
+        app.Shot("07-quote-jump");
+    }
+}

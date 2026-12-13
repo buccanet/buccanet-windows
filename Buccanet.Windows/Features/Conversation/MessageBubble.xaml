@@ -35,8 +35,8 @@
             <Border x:Name="CustomSurface" Visibility="Collapsed" />
             <Border x:Name="FlashSurface" Background="{ThemeResource HighlightBrush}" Opacity="0" IsHitTestVisible="False" />
             <StackPanel x:Name="Stack" Padding="{StaticResource BubblePadding}" Spacing="{StaticResource Space1}">
-                <TextBlock x:Name="AuthorText" Style="{StaticResource AuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
-                <TextBlock x:Name="AgentAuthorText" Style="{StaticResource AgentAuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
+                <TextBlock x:Name="AuthorText" AutomationProperties.AutomationId="author" Style="{StaticResource AuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
+                <TextBlock x:Name="AgentAuthorText" AutomationProperties.AutomationId="author" Style="{StaticResource AgentAuthorTextStyle}" Visibility="Collapsed" Tapped="OnAuthorTapped" />
                 <StackPanel x:Name="ForwardedLabel" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE72A;" FontSize="10" Foreground="{ThemeResource MetaBrush}" />
                     <TextBlock x:Uid="ForwardedLabel" AutomationProperties.AutomationId="forwarded" Style="{StaticResource MetaTextStyle}" FontStyle="Italic" />
