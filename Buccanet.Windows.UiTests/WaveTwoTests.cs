@@ -59,7 +59,7 @@ public sealed class WaveTwoTests
     {
         app.ContextMenu(Message(app, "Final wording"));
         app.Click("action-star");
-        app.Find("message", e => AppRun.NameOf(e).Contains("Final wording") && e.FindFirstDescendant(cf => cf.ByAutomationId("starred")) is not null);
+        Message(app, "Final wording", "starred");
         app.ContextMenu(Message(app, "Final wording"));
         app.Click("action-pin");
         app.Click("PrimaryButton");

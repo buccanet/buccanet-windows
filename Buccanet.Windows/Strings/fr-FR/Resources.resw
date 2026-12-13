@@ -1389,4 +1389,22 @@
   <data name="PeopleRemove" xml:space="preserve">
     <value>Retirer {0}</value>
   </data>
+  <data name="SpokenStarred" xml:space="preserve">
+    <value>favori</value>
+  </data>
+  <data name="SpokenPinned" xml:space="preserve">
+    <value>épinglé</value>
+  </data>
+  <data name="SpokenDisappears" xml:space="preserve">
+    <value>éphémère</value>
+  </data>
+  <data name="SpokenMarkedUnread" xml:space="preserve">
+    <value>marqué non lu</value>
+  </data>
+  <data name="SpokenMuted" xml:space="preserve">
+    <value>silencieux</value>
+  </data>
+  <data name="SpokenLocked" xml:space="preserve">
+    <value>verrouillé</value>
+  </data>
 </root>

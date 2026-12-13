@@ -32,12 +32,12 @@ public sealed class WaveThreeTests
     private static void PinAndMarks(AppRun app)
     {
         RoomMenu(app, "PinRoom");
-        app.Find("room-pinned");
+        app.WaitNamed("room", Steps.Room, "pinned");
         RoomMenu(app, "MarkUnread");
-        app.Find("room-unread");
+        app.WaitNamed("room", Steps.Room, "marked unread");
         app.Shot("01-pinned-unread");
         RoomMenu(app, "MarkRead");
-        app.Gone("room-unread");
+        app.Gone("room", e => IsRoom(e) && AppRun.NameOf(e).Contains("marked unread"));
     }
 
     /// <summary>A list made from the chips, the room added to it from its menu, and the chips filtering.</summary>
@@ -66,12 +66,12 @@ public sealed class WaveThreeTests
         app.ContextMenuOnItem("room", IsRoom);
         app.Expand("Notifications");
         app.Click("notify-Off");
-        app.Find("room-muted");
+        app.WaitNamed("room", Steps.Room, "muted");
         app.Shot("04-muted");
         app.Click("room-info");
         app.Click("NotifyUseDefault");
         app.Click("CloseButton");
-        app.Gone("room-muted");
+        app.Gone("room", e => IsRoom(e) && AppRun.NameOf(e).Contains("muted"));
         app.Click("more");
         app.Click("menu-settings");
         app.Click("settings-Notifications");

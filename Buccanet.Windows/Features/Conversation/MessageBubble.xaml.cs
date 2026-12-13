@@ -197,7 +197,13 @@ public sealed partial class MessageBubble : UserControl
         var when = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
         var state = message.Own && message.Delivery is { } delivery ? Strings.Get("Delivery" + delivery) : "";
         var reactions = message.Reactions.Length == 0 ? "" : Strings.Format("SpokenReactions", string.Join(", ", message.Reactions.Select(r => $"{r.Emoji} {r.Count}")));
-        return string.Join(", ", new[] { who, text, when, state, reactions }.Where(part => part.Length > 0));
+        var marks = new[]
+        {
+            message.Starred ? Strings.Get("SpokenStarred") : "",
+            message.Pinned ? Strings.Get("SpokenPinned") : "",
+            message.ExpiresAtMs is not null ? Strings.Get("SpokenDisappears") : "",
+        };
+        return string.Join(", ", new[] { who, text, when, state, reactions }.Concat(marks).Where(part => part.Length > 0));
     }
 
     /// <summary>Draws the eye to this message after a jump: the highlight fades out over a second and a half.</summary>

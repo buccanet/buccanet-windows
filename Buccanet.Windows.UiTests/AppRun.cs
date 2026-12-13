@@ -19,8 +19,11 @@ public sealed class AppRun : IDisposable
     private readonly Application _app;
     private readonly UIA3Automation _automation;
 
-    private AppRun(Application app, UIA3Automation automation, Window window)
+    private readonly string _data;
+
+    private AppRun(Application app, UIA3Automation automation, Window window, string data)
     {
+        _data = data;
         _app = app;
         _automation = automation;
         Window = window;
@@ -42,7 +45,7 @@ public sealed class AppRun : IDisposable
         var app = Application.Launch(start);
         var automation = new UIA3Automation();
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("The app showed no window.");
-        var run = new AppRun(app, automation, window);
+        var run = new AppRun(app, automation, window, data);
         run.Maximize();
         return run;
     }
@@ -213,7 +216,10 @@ public sealed class AppRun : IDisposable
         var item = Retry.WhileNull(() => Find(listId).FindFirstDescendant(cf => cf.ByName(itemName)), Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result
             ?? throw new TimeoutException($"No {itemName} in {listId}.");
         while (!item.Patterns.SelectionItem.IsSupported && item.Parent is { } parent) item = parent;
-        item.Patterns.SelectionItem.Pattern.AddToSelection();
+        var selection = item.Patterns.SelectionItem.Pattern;
+        var several = selection.SelectionContainer.Value?.Patterns.Selection.PatternOrDefault?.CanSelectMultiple.Value == true;
+        if (several) selection.AddToSelection();
+        else selection.Select();
         Wait.UntilInputIsProcessed();
     }
 
@@ -257,6 +263,16 @@ public sealed class AppRun : IDisposable
         Front();
     }
 
+    /// <summary>The app's error log, kept beside the screenshots under the scenario's name.</summary>
+    private void KeepErrorLog()
+    {
+        var log = Path.Combine(_data, "errors.log");
+        if (!File.Exists(log)) return;
+        var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
+        Directory.CreateDirectory(folder);
+        File.Copy(log, Path.Combine(folder, Prefix + "errors.log"), overwrite: true);
+    }
+
     /// <summary>Saves the screen as it is now under the step's name, for a person to look at.</summary>
     public void Shot(string name)
     {
@@ -269,6 +285,7 @@ public sealed class AppRun : IDisposable
 
     public void Dispose()
     {
+        KeepErrorLog();
         _app.Close();
         if (!_app.HasExited) _app.Kill();
         _automation.Dispose();

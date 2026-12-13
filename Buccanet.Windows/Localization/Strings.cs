@@ -21,5 +21,10 @@ public static class Strings
 
     public static string Of(Notice notice) => Format(notice.Key, notice.Args.Cast<object>().ToArray());
 
-    public static string Failure(Exception error) => Get(Failures.Key(error));
+    /// <summary>The sentence for a failure; its detail goes to the error log.</summary>
+    public static string Failure(Exception error)
+    {
+        ErrorLog.Write(error);
+        return Get(Failures.Key(error));
+    }
 }

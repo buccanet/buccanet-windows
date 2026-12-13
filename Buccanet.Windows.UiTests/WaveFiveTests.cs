@@ -43,9 +43,8 @@ public sealed class WaveFiveTests
         app.Choose("disappearing-choice", "24 hours");
         app.Click("CloseButton");
         app.WaitNamed("timeline-note", "disappear", "24 hours");
-        app.Find("disappearing");
         Steps.Send(app, "This one goes in a day");
-        app.Find("message", e => AppRun.NameOf(e).Contains("goes in a day") && e.FindFirstDescendant(cf => cf.ByAutomationId("timer-mark")) is not null);
+        app.WaitNamed("message", "goes in a day", "disappears");
         app.Shot("02-disappearing");
     }
 

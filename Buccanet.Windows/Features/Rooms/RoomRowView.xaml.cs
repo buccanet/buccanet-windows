@@ -56,7 +56,14 @@ public sealed partial class RoomRowView : UserControl
     private void Describe(string title, RoomInfo room)
     {
         var name = room.Unread > 0 ? Strings.Format("RoomRowUnreadName", title, room.Unread) : title;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, name);
+        var marks = new[]
+        {
+            room.MarkedUnread ? Strings.Get("SpokenMarkedUnread") : "",
+            room.PinnedAtMs is not null ? Strings.Get("SpokenPinned") : "",
+            room.Notifications == NotificationLevel.Off ? Strings.Get("SpokenMuted") : "",
+            room.Locked ? Strings.Get("SpokenLocked") : "",
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, string.Join(", ", marks.Prepend(name).Where(part => part.Length > 0)));
     }
 
     private async Task LoadPhotoAsync(RoomInfo room, Session session)
