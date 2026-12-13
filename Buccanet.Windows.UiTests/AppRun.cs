@@ -87,8 +87,13 @@ public sealed class AppRun : IDisposable
 
     public void Click(string id, Func<AutomationElement, bool>? where = null)
     {
+        Activate(Find(id, where));
+    }
+
+    /// <summary>Presses an element the way it takes input: invoked, toggled, or focused and given Space.</summary>
+    public void Activate(AutomationElement element)
+    {
         Front();
-        var element = Find(id, where);
         if (element.Patterns.Invoke.IsSupported)
         {
             element.Patterns.Invoke.Pattern.Invoke();
@@ -193,9 +198,9 @@ public sealed class AppRun : IDisposable
     public static string NameOf(AutomationElement element) => element.Properties.Name.ValueOrDefault ?? "";
 
     /// <summary>Waits until no element of this id matches any more, as a message deleted or a room archived.</summary>
-    public void Gone(string id, Func<AutomationElement, bool>? where = null)
+    public void Gone(string id, Func<AutomationElement, bool>? where = null, TimeSpan? patience = null)
     {
-        var gone = Retry.WhileTrue(() => Search(id, where) is not null, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        var gone = Retry.WhileTrue(() => Search(id, where) is not null, patience ?? Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
         if (gone) return;
         Shot("still-" + id);
         throw new TimeoutException($"{id} stayed.");

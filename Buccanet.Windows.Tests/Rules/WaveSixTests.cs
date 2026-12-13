@@ -124,13 +124,10 @@ public class RoomNameTests
 public class LeavingTests
 {
     [Fact]
-    public void TheOnlyAdminChoosesASuccessorAmongTheOthers()
+    public void WhoCanTakeOverAreTheOtherMembersPeopleFirst()
     {
-        MemberInfo Member(string id, bool admin, bool own) => new(id, id, DeviceKind.Human, admin, id, null, false, own, false, true);
-        var room = Samples.Room() with { Admin = true, Members = [Member("me", true, true), Member("grace", false, false)] };
-        Assert.Equal(["grace"], RoomRules.Successors(room).Select(m => m.DeviceId));
-        Assert.Empty(RoomRules.Successors(room with { Members = [Member("me", true, true), Member("grace", true, false)] }));
-        Assert.Empty(RoomRules.Successors(room with { Admin = false }));
-        Assert.Empty(RoomRules.Successors(room with { Members = [Member("me", true, true)] }));
+        MemberInfo Member(string id, DeviceKind kind, bool own) => new(id, id, kind, false, id, null, false, own, false, true);
+        var room = Samples.Room() with { Members = [Member("me", DeviceKind.Human, true), Member("zed", DeviceKind.Agent, false), Member("grace", DeviceKind.Human, false)] };
+        Assert.Equal(["grace", "zed"], RoomRules.Successors(room).Select(m => m.DeviceId));
     }
 }

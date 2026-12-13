@@ -1408,6 +1408,21 @@
     <value>locked</value>
   </data>
   <data name="RoomLeaveSuccessor" xml:space="preserve">
-    <value>You are the only admin. Who takes over?</value>
+    <value>You are the only admin of this room. Choose who becomes admin before you leave.</value>
+  </data>
+  <data name="RoomLeaveHandOver" xml:space="preserve">
+    <value>Make admin and leave</value>
+  </data>
+  <data name="FailureLastAdmin" xml:space="preserve">
+    <value>Make another member admin before leaving.</value>
+  </data>
+  <data name="DisappearingSeconds" xml:space="preserve">
+    <value>{0} seconds</value>
+  </data>
+  <data name="DisappearingMinutes" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="DisappearingHours" xml:space="preserve">
+    <value>{0} hours</value>
   </data>
 </root>

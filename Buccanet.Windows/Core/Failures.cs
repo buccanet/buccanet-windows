@@ -16,6 +16,7 @@ public static class Failures
     public const string HandleUnknown = "handle_unknown";
     public const string AdminPending = "admin_pending";
     public const string AttachmentTooLarge = "attachment_too_large";
+    public const string LastAdmin = "last_admin";
 
     /// <summary>The stable code of a core failure, or null for a failure that carries none.</summary>
     public static string? Code(Exception error) => (error as BuccanetException.Failed)?.code;
@@ -31,6 +32,7 @@ public static class Failures
         HandleUnknown => "FailureHandleUnknown",
         AdminPending => "FailureAdminPending",
         AttachmentTooLarge => "FailureAttachmentTooLarge",
+        LastAdmin => "FailureLastAdmin",
         _ => "FailureOther",
     };
 }

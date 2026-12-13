@@ -169,25 +169,47 @@ public sealed partial class RoomDetailsDialog
         return leave;
     }
 
-    /// <summary>
-    /// Leaves the room after a confirmation that says what happens; the only admin first chooses who takes over, since
-    /// a room keeps an admin.
-    /// </summary>
+    /// <summary>Leaves the room after a confirmation that says what happens.</summary>
     private async Task LeaveAsync(XamlRoot root)
     {
+        var body = new TextBlock { Text = Strings.Get("RoomLeaveBody"), TextWrapping = TextWrapping.Wrap };
+        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), body, Strings.Get("RoomLeave"), destructive: true)) return;
+        try
+        {
+            if (await LeaveOrHandOverAsync(root)) await Session.RefreshRoomsAsync();
+        }
+        catch (Exception error)
+        {
+            _context.ShowNotice(Strings.Failure(error));
+        }
+    }
+
+    /// <summary>Leaves; the core answers last_admin to the only admin, who then names who takes over and leaves.</summary>
+    private async Task<bool> LeaveOrHandOverAsync(XamlRoot root)
+    {
+        try
+        {
+            await Session.Client.LeaveRoom(_room.RoomId);
+            return true;
+        }
+        catch (Exception error) when (Failures.Code(error) == Failures.LastAdmin)
+        {
+            if (!await HandOverAsync(root)) return false;
+            await Session.Client.LeaveRoom(_room.RoomId);
+            return true;
+        }
+    }
+
+    /// <summary>The core keeps an admin in every room: the only admin chooses who takes over before leaving.</summary>
+    private async Task<bool> HandOverAsync(XamlRoot root)
+    {
         var successors = RoomRules.Successors(_room);
-        var body = new StackPanel { Spacing = 12, Children = { new TextBlock { Text = Strings.Get("RoomLeaveBody"), TextWrapping = TextWrapping.Wrap } } };
         var choice = new RadioButtons { Header = Strings.Get("RoomLeaveSuccessor"), SelectedIndex = 0 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(choice, "successor");
         foreach (var member in successors) choice.Items.Add(member.Name);
-        if (successors.Count > 0) body.Children.Add(choice);
-        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), body, Strings.Get("RoomLeave"), destructive: true)) return;
-        _context.Try(async () =>
-        {
-            if (successors.Count > 0) await Session.Client.SetAdmin(_room.RoomId, successors[Math.Max(0, choice.SelectedIndex)].DeviceId, true);
-            await Session.Client.LeaveRoom(_room.RoomId);
-            await Session.RefreshRoomsAsync();
-        });
+        if (successors.Count == 0 || !await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return false;
+        await Session.Client.SetAdmin(_room.RoomId, successors[Math.Max(0, choice.SelectedIndex)].DeviceId, true);
+        return true;
     }
 
     private static StackPanel Section(string key) => new()

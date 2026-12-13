@@ -193,7 +193,14 @@ public sealed partial class MessageBubble : UserControl
     private static string Spoken(ChatMessage message, RoomInfo? room)
     {
         var who = message.Own ? Strings.Get("You") : message.AuthorName;
-        var text = message.Deleted ? Strings.Get("MessageDeleted") : string.Concat(MessageInlines.Spans(message, room).Select(span => span.Text));
+        var text = message switch
+        {
+            { Deleted: true } => Strings.Get("MessageDeleted"),
+            { Poll: { } poll } => poll.Question,
+            { Event: { } gathering } => gathering.Info.Title,
+            { Contact: { } contact } => contact.Name,
+            _ => string.Concat(MessageInlines.Spans(message, room).Select(span => span.Text)),
+        };
         var when = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
         var state = message.Own && message.Delivery is { } delivery ? Strings.Get("Delivery" + delivery) : "";
         var reactions = message.Reactions.Length == 0 ? "" : Strings.Format("SpokenReactions", string.Join(", ", message.Reactions.Select(r => $"{r.Emoji} {r.Count}")));

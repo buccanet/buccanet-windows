@@ -1408,6 +1408,21 @@
     <value>verrouillé</value>
   </data>
   <data name="RoomLeaveSuccessor" xml:space="preserve">
-    <value>Vous êtes le seul administrateur. Qui prend le relais ?</value>
+    <value>Vous êtes le seul administrateur de ce salon. Choisissez qui le devient avant de partir.</value>
+  </data>
+  <data name="RoomLeaveHandOver" xml:space="preserve">
+    <value>Nommer et quitter</value>
+  </data>
+  <data name="FailureLastAdmin" xml:space="preserve">
+    <value>Nommez un autre membre administrateur avant de partir.</value>
+  </data>
+  <data name="DisappearingSeconds" xml:space="preserve">
+    <value>{0} secondes</value>
+  </data>
+  <data name="DisappearingMinutes" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="DisappearingHours" xml:space="preserve">
+    <value>{0} heures</value>
   </data>
 </root>

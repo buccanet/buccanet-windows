@@ -12,18 +12,20 @@ public sealed class WaveFiveTests
     {
         using var scene = await Scene.StartAsync("w5-");
         var app = scene.App;
-        await AdminsOnlyAsync(app, scene.Grace);
+        var announcements = await AdminsOnlyAsync(app, scene.Grace);
+        await ShortDisappearingAsync(app, scene.Grace, announcements);
         Steps.OpenRoom(app);
         Disappearing(app);
         EveryoneMention(app);
         await EventAsync(app, scene.Grace, scene.RoomId);
+        await ReminderAsync(app, scene.Grace, scene.RoomId);
         Safety(app);
         ReportAndBlock(app);
         Leave(app);
     }
 
     /// <summary>In Grace's announcements room, where only admins write, the composer gives way to the sentence.</summary>
-    private static async Task AdminsOnlyAsync(AppRun app, SecondDevice grace)
+    private static async Task<string> AdminsOnlyAsync(AppRun app, SecondDevice grace)
     {
         var room = await grace.Client.CreateRoom("Announcements", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
         await grace.Client.SetRoomSettings(room.RoomId, new Buccanet.Sdk.SettingsEdit(true, null, null));
@@ -35,6 +37,18 @@ public sealed class WaveFiveTests
         app.Select("room", e => AppRun.NameOf(e).Contains("Announcements"));
         app.Find("admins-only");
         app.Shot("01-admins-only");
+        return room.RoomId;
+    }
+
+    /// <summary>With messages set to disappear after 30 seconds, Grace's message shows it, then leaves the room by itself.</summary>
+    private static async Task ShortDisappearingAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, 30, null));
+        await grace.Client.QueueText(roomId, "Gone in thirty seconds");
+        app.WaitNamed("message", "Gone in thirty seconds", "disappears");
+        app.Shot("01b-disappears-soon");
+        app.Gone("message", e => AppRun.NameOf(e).Contains("Gone in thirty seconds"), TimeSpan.FromSeconds(90));
+        app.Shot("01c-disappeared");
     }
 
     private static void Disappearing(AppRun app)
@@ -74,6 +88,30 @@ public sealed class WaveFiveTests
         app.Shot("04-event");
     }
 
+    /// <summary>
+    /// An event Grace proposes sixteen minutes ahead, which the person answers Going: its reminder is due a minute later,
+    /// fifteen minutes before the start, as a notification when the runner shows them.
+    /// </summary>
+    private static async Task ReminderAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        var start = DateTimeOffset.Now.AddMinutes(16).ToString("yyyy-MM-ddTHH:mm:sszzz");
+        await grace.Client.QueueEvent(roomId, new Buccanet.Sdk.EventInfo("Launch sync", start, null, null, null, false));
+        app.WaitNamed("event-name", "Launch sync");
+        var card = app.WaitNamed("message", "Launch sync");
+        app.Activate(card.FindFirstDescendant(cf => cf.ByAutomationId("EventGoing")) ?? throw new InvalidOperationException("The event shows no Going."));
+        var reminder = app.OnDesktop("Launch sync starts soon", TimeSpan.FromSeconds(100));
+        if (reminder is not null)
+        {
+            app.Shot("04b-reminder");
+            AppRun.Note("reminder: the notification showed a minute after answering Going");
+            return;
+        }
+        var history = ToastHistory.Texts();
+        AppRun.Note(history.Any(text => text.Contains("Launch sync"))
+            ? "reminder: the notification history holds the reminder"
+            : "reminder: no reminder showed and the notification history held none");
+    }
+
     private static void Safety(AppRun app)
     {
         app.Click("room-info");
@@ -104,10 +142,12 @@ public sealed class WaveFiveTests
     {
         app.Click("room-info");
         app.Click("RoomLeave");
-        app.Choose("successor", "Grace Hopper");
         app.Shot("09-leave-confirm");
         app.Click("PrimaryButton");
+        app.Choose("successor", "Grace Hopper");
+        app.Shot("09b-hand-over");
+        app.Click("PrimaryButton");
         app.Gone("room", e => AppRun.NameOf(e).Contains(Steps.Room));
-        app.Shot("10-left");
+        app.Shot("11-left");
     }
 }

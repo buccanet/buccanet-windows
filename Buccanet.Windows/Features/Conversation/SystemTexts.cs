@@ -30,6 +30,9 @@ public static class SystemTexts
         86_400 => Strings.Get("Disappearing24Hours"),
         604_800 => Strings.Get("Disappearing7Days"),
         7_776_000 => Strings.Get("Disappearing90Days"),
-        _ => Strings.Format("DisappearingDays", Math.Max(1, secs / 86_400)),
+        < 60 => Strings.Format("DisappearingSeconds", secs),
+        < 3_600 => Strings.Format("DisappearingMinutes", secs / 60),
+        < 86_400 => Strings.Format("DisappearingHours", secs / 3_600),
+        _ => Strings.Format("DisappearingDays", secs / 86_400),
     };
 }
