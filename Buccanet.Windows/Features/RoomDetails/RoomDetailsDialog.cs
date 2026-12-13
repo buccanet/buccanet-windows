@@ -93,6 +93,8 @@ public sealed partial class RoomDetailsDialog
         }
         var title = new TextBox { Header = Strings.Get("RoomName"), Text = _room.Title ?? "", IsReadOnly = !editable, MaxLength = 100 };
         var description = new TextBox { Header = Strings.Get("RoomDescription"), Text = _room.Description ?? "", IsReadOnly = !editable, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 1000 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(title, "room-name-field");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(description, "room-description-field");
         panel.Children.Add(title);
         panel.Children.Add(description);
         if (editable)
