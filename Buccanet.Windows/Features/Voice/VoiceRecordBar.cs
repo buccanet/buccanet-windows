@@ -30,6 +30,7 @@ public sealed partial class VoiceRecordBar : Grid
     private VoiceRecorder? _recorder;
     private AttachmentDraft? _recorded;
     private bool _locked;
+    private VoiceState _state = VoiceState.Idle;
 
     public VoiceRecordBar()
     {
@@ -58,6 +59,12 @@ public sealed partial class VoiceRecordBar : Grid
     /// <summary>Recording started (true) or stopped, sent or cancelled (false).</summary>
     public event Action<bool>? RecordingChanged;
 
+    /// <summary>Recording stopped into a preview, by the person or by an interruption: the room keeps it as a draft.</summary>
+    public event Action<AttachmentDraft>? Previewed;
+
+    /// <summary>The person deleted the recording, so a draft kept for the room goes too.</summary>
+    public event Action? Discarded;
+
     public event Action? Closed;
 
     public bool Active => _recorder is not null || _recorded is not null;
@@ -68,17 +75,20 @@ public sealed partial class VoiceRecordBar : Grid
         _locked = locked;
         _recorder = new VoiceRecorder();
         _recorder.Level += level => DispatcherQueue.TryEnqueue(() => _waveform.Push((byte)(level * 255), LiveBars));
+        _recorder.Interrupted += () => DispatcherQueue.TryEnqueue(async () => await OnInterruptedAsync());
         try
         {
             await _recorder.StartAsync();
+            _state = locked ? VoiceState.Locked : VoiceState.Holding;
             Visibility = Visibility.Visible;
             _waveform.Show([]);
             ShowControls();
             _tick.Start();
             RecordingChanged?.Invoke(true);
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            Core.ErrorLog.Write(error);
             _recorder = null;
             Close();
             Failed?.Invoke(Strings.Get("MicrophoneDenied"));
@@ -97,6 +107,7 @@ public sealed partial class VoiceRecordBar : Grid
         if (dy < -LockDistance)
         {
             _locked = true;
+            _state = VoiceState.Locked;
             ShowControls();
         }
     }
@@ -108,7 +119,14 @@ public sealed partial class VoiceRecordBar : Grid
         await FinishAndSendAsync();
     }
 
-    public async void Cancel()
+    /// <summary>The person deletes the recording: it goes, and so does the room's voice draft.</summary>
+    public void Cancel()
+    {
+        _ = AbandonAsync();
+        Discarded?.Invoke();
+    }
+
+    private async Task AbandonAsync()
     {
         _tick.Stop();
         var recorder = _recorder;
@@ -136,6 +154,7 @@ public sealed partial class VoiceRecordBar : Grid
 
     private void Close()
     {
+        _state = VoiceState.Idle;
         RecordingChanged?.Invoke(false);
         _recorded = null;
         Visibility = Visibility.Collapsed;
@@ -167,6 +186,7 @@ public sealed partial class VoiceRecordBar : Grid
         if (_recorder is null) return;
         if (_recorder.Paused) await _recorder.ResumeAsync();
         else await _recorder.PauseAsync();
+        _state = _recorder.Paused ? VoiceState.Paused : VoiceState.Locked;
         ShowControls();
     }
 
@@ -175,12 +195,46 @@ public sealed partial class VoiceRecordBar : Grid
     {
         _recorded = await StopAsync();
         if (_recorded is null) return;
-        _waveform.Show(_recorded.Waveform, LiveBars);
-        _timer.Text = TimeLabels.Duration(TimeSpan.FromMilliseconds(_recorded.DurationMs ?? 0));
+        RecordingChanged?.Invoke(false);
+        Previewed?.Invoke(_recorded);
+        await ShowDraftAsync(_recorded);
+    }
+
+    /// <summary>
+    /// The microphone went away, another app took it or a limit was reached: recording stops into a preview, keeping
+    /// what was recorded, and the person reads why.
+    /// </summary>
+    private async Task OnInterruptedAsync()
+    {
+        if (_recorder is null || VoiceStates.OnInterrupted(_state) != VoiceState.Preview) return;
+        _locked = true;
+        await PreviewAsync();
+        Failed?.Invoke(Strings.Get("VoiceInterrupted"));
+    }
+
+    /// <summary>Takes what was recorded, to keep as the room's draft when the person leaves the room; null when nothing was.</summary>
+    public async Task<AttachmentDraft?> KeepAsync()
+    {
+        if (!VoiceStates.KeepsDraftOnLeaving(_state)) return null;
+        var kept = await StopAsync();
+        _preview.Source = null;
+        Close();
+        return kept;
+    }
+
+    /// <summary>Shows a voice draft kept for the room, ready to listen to, send or delete.</summary>
+    public async Task ShowDraftAsync(AttachmentDraft draft)
+    {
+        _recorded = draft;
+        _locked = true;
+        _state = VoiceState.Preview;
+        Visibility = Visibility.Visible;
+        _waveform.Show(draft.Waveform, LiveBars);
+        _timer.Text = TimeLabels.Duration(TimeSpan.FromMilliseconds(draft.DurationMs ?? 0));
         var stream = new InMemoryRandomAccessStream();
-        await stream.WriteAsync(_recorded.Bytes.AsBuffer());
+        await stream.WriteAsync(draft.Bytes.AsBuffer());
         stream.Seek(0);
-        _preview.Source = MediaSource.CreateFromStream(stream, _recorded.Mime);
+        _preview.Source = MediaSource.CreateFromStream(stream, draft.Mime);
         ShowControls();
     }
 
@@ -192,7 +246,7 @@ public sealed partial class VoiceRecordBar : Grid
 
     private static Button Command(string glyph, string key, Action action)
     {
-        var button = new Button { Content = new FontIcon { Glyph = glyph, FontSize = 16 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
+        var button = new Button { Content = Optics.Icon(glyph, 16), Style = (Style)Application.Current.Resources["IconButtonStyle"] };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
         ToolTipService.SetToolTip(button, Strings.Get(key));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Get(key));

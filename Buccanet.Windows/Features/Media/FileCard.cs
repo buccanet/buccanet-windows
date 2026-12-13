@@ -30,7 +30,7 @@ public sealed partial class FileCard : Button
         var grid = new Grid { ColumnSpacing = 12 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.Children.Add(new FontIcon { Glyph = file.Kind == AttachmentKind.Audio ? Glyphs.Play : Glyphs.Document, FontSize = 24 });
+        grid.Children.Add(Optics.Icon(file.Kind == AttachmentKind.Audio ? Glyphs.Play : Glyphs.Document, 24));
         var text = new StackPanel
         {
             Children =

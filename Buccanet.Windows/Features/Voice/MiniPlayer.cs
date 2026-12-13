@@ -55,7 +55,7 @@ public sealed partial class MiniPlayer : Grid
         if (message is null) return;
         _who.Text = message.Own ? Strings.Get("You") : message.AuthorName;
         _time.Text = $"{TimeLabels.Duration(player.Position)} / {TimeLabels.Duration(player.Length)}";
-        _toggle.Content = new FontIcon { Glyph = player.Playing ? Glyphs.Pause : Glyphs.Play, FontSize = 16 };
+        _toggle.Content = Optics.Icon(player.Playing ? Glyphs.Pause : Glyphs.Play, 16);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_toggle, Strings.Get(player.Playing ? "VoicePause" : "VoicePlay"));
     }
 }

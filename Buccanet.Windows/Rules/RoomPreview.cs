@@ -8,6 +8,7 @@ public enum PreviewKind
     Empty,
     Locked,
     Draft,
+    VoiceDraft,
     Text,
     Deleted,
     Photo,
@@ -29,9 +30,11 @@ public sealed record Preview(PreviewKind Kind, bool Own, string Author, string B
 /// <summary>Chooses a room row's preview: a lock hides it, a draft shows before the last message, and media say what they are.</summary>
 public static class RoomPreview
 {
-    public static Preview For(RoomInfo room)
+    /// <param name="voiceDraftMs">The length of a voice message the person recorded here and has not sent.</param>
+    public static Preview For(RoomInfo room, ulong? voiceDraftMs = null)
     {
         if (room.Locked) return new Preview(PreviewKind.Locked, false, "", "");
+        if (voiceDraftMs is { } length) return new Preview(PreviewKind.VoiceDraft, false, "", TimeLabels.Duration(TimeSpan.FromMilliseconds(length)));
         if (!string.IsNullOrWhiteSpace(room.Draft)) return new Preview(PreviewKind.Draft, false, "", OneLine(room.Draft));
         if (room.LastMessage is not { } message) return new Preview(PreviewKind.Empty, false, "", "");
         var author = message.Own || message.System is not null || !IsGroup(room) ? "" : FirstName(message.AuthorName);

@@ -96,7 +96,7 @@ public sealed partial class VoiceBubble : Grid
         var current = player.IsCurrent(_voice);
         var length = TimeSpan.FromMilliseconds(_voice.DurationMs ?? 0);
         var played = current && player.Length > TimeSpan.Zero ? player.Position / player.Length : 0;
-        _play.Content = new FontIcon { Glyph = current && player.Playing ? Glyphs.Pause : Glyphs.Play, FontSize = 16 };
+        _play.Content = Optics.Icon(current && player.Playing ? Glyphs.Pause : Glyphs.Play, 16);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_play, Strings.Get(current && player.Playing ? "VoicePause" : "VoicePlay"));
         _waveform.Paint(played);
         _updating = true;

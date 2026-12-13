@@ -50,7 +50,11 @@ public sealed class Session
     {
         _store = store;
         _onUi = onUi;
+        VoiceDrafts = new VoiceDrafts(store.Directory);
     }
+
+    /// <summary>Voice messages recorded and not sent, kept per room on this device.</summary>
+    public VoiceDrafts VoiceDrafts { get; }
 
     public bool HasDevice => _store.Load() is not null;
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The one source of the app's design: colours by role for light, dark and high contrast, the type levels, the
-    4 based spacing scale and the radii. Every view takes its values from here or from the WinUI theme resources,
+    4 based spacing scale, the radii and the optical corrections. Every view takes its values from here or from the WinUI theme resources,
     through ThemeResource, so the whole app follows the system theme at once.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -21,21 +21,7 @@
             <SolidColorBrush x:Key="SignalBrush" Color="#4D7A00" />
             <SolidColorBrush x:Key="AgentBrush" Color="#1F6FBF" />
             <SolidColorBrush x:Key="AuthorBrush" Color="#7A3E9D" />
-            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-    </Style>
-    <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="12,4,12,4" />
-        <Setter Property="MinHeight" Value="32" />
-    </Style>
-    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="12,4,12,4" />
-        <Setter Property="MinHeight" Value="32" />
-    </Style>
-</ResourceDictionary>
+        </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="BubbleOwnBrush" Color="{ThemeResource SystemAccentColorDark2}" />
             <StaticResource x:Key="BubbleOtherBrush" ResourceKey="CardBackgroundFillColorDefaultBrush" />
@@ -50,16 +36,7 @@
             <SolidColorBrush x:Key="SignalBrush" Color="#9ED11A" />
             <SolidColorBrush x:Key="AgentBrush" Color="#5CA9F2" />
             <SolidColorBrush x:Key="AuthorBrush" Color="#D7A6F2" />
-            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-    </Style>
-    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="12,4,12,4" />
-        <Setter Property="MinHeight" Value="32" />
-    </Style>
-</ResourceDictionary>
+        </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="BubbleOwnBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="BubbleOtherBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -74,16 +51,7 @@
             <SolidColorBrush x:Key="SignalBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="AgentBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="AuthorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-    </Style>
-    <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="12,4,12,4" />
-        <Setter Property="MinHeight" Value="32" />
-    </Style>
-</ResourceDictionary>
+        </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
     <!-- Spacing on a 4 based scale: related items sit closer than independent groups. -->
@@ -106,6 +74,20 @@
     <x:Double x:Key="BubbleMaxWidth">560</x:Double>
     <x:Double x:Key="AvatarSize">44</x:Double>
     <x:Double x:Key="HitTarget">40</x:Double>
+
+    <!--
+        Optical corrections, in pixels at a 16 pixel glyph and scaled with the glyph's size. Segoe Fluent Icons centres
+        each glyph's box, and some glyphs carry their ink to one side of it. The play triangle's mass sits left of its
+        box, so it moves right. The send arrow's mass sits in its tail, so it moves right and a little up. Badge numbers
+        have no descender, so they sit high in a line box sized for one and get a pixel above them. A count badge on a
+        44 pixel button with 16 pixel corners centres on the corner's arc at 45 degrees, 4.7 pixels in from each edge.
+    -->
+    <x:Double x:Key="PlayGlyphOffsetX">1.5</x:Double>
+    <x:Double x:Key="PlayGlyphOffsetY">0</x:Double>
+    <x:Double x:Key="SendGlyphOffsetX">1</x:Double>
+    <x:Double x:Key="SendGlyphOffsetY">-0.5</x:Double>
+    <Thickness x:Key="BadgeValuePadding">4,1,4,0</Thickness>
+    <Thickness x:Key="RoundButtonBadgeMargin">0,-4,-4,0</Thickness>
 
     <!-- Five type levels, all from the WinUI type ramp, so they follow the system text size. -->
     <Style x:Key="MetaTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
@@ -140,6 +122,11 @@
         <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
     </Style>
     <Style x:Key="ChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
         <Setter Property="Padding" Value="12,4,12,4" />
         <Setter Property="MinHeight" Value="32" />

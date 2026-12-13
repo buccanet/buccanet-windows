@@ -60,7 +60,9 @@ public sealed partial class MediaTile : Button
         _overlay.Children.Clear();
         if (attachment.Kind == AttachmentKind.Video)
         {
-            _overlay.Children.Add(new FontIcon { Glyph = Glyphs.Play, FontSize = 28, Foreground = OnMedia() });
+            var play = Optics.Icon(Glyphs.Play, 28);
+            play.Foreground = OnMedia();
+            _overlay.Children.Add(play);
             var length = TimeLabels.Duration(TimeSpan.FromMilliseconds(attachment.DurationMs ?? 0));
             _overlay.Children.Add(Label(length, HorizontalAlignment.Left, VerticalAlignment.Bottom));
         }

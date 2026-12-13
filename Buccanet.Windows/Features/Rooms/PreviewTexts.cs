@@ -15,6 +15,7 @@ public static class PreviewTexts
         {
             PreviewKind.Empty => Strings.Get("PreviewEmpty"),
             PreviewKind.Locked => Strings.Get("PreviewLocked"),
+            PreviewKind.VoiceDraft => Strings.Format("PreviewVoiceDraft", preview.Body),
             PreviewKind.Deleted => Strings.Get("MessageDeleted"),
             PreviewKind.System when last?.System is { } system => SystemTexts.Line(system),
             PreviewKind.Poll when last?.Poll is { } poll => poll.Question,
@@ -30,7 +31,7 @@ public static class PreviewTexts
     {
         PreviewKind.Photo => Glyphs.Photo,
         PreviewKind.Video => Glyphs.Video,
-        PreviewKind.Voice => Glyphs.Microphone,
+        PreviewKind.Voice or PreviewKind.VoiceDraft => Glyphs.Microphone,
         PreviewKind.Audio => Glyphs.Play,
         PreviewKind.File => Glyphs.Document,
         PreviewKind.Poll => Glyphs.Poll,

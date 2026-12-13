@@ -49,6 +49,7 @@ public sealed partial class ComposerView : UserControl
         HideMentions();
         RoomChanged(room);
         Input.Focus(FocusState.Programmatic);
+        _ = RestoreVoiceDraftAsync(room.RoomId);
     }
 
     /// <summary>Keeps the room's draft as the person leaves it, so it never follows them into another room.</summary>
@@ -57,7 +58,7 @@ public sealed partial class ComposerView : UserControl
         Remember(roomId);
         FlushDraft(roomId);
         StopTyping(roomId);
-        RecordBar.Cancel();
+        KeepVoiceDraft(roomId);
     }
 
     public void RoomChanged(RoomInfo room)

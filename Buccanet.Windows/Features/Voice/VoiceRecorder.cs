@@ -34,6 +34,12 @@ public sealed class VoiceRecorder
     private AudioGraph? _graph;
     private AudioFrameOutputNode? _meter;
 
+    /// <summary>
+    /// The recording cannot go on: the microphone went away, another app took it, the default microphone changed, or
+    /// a limit was reached. Raised on a background thread; what was recorded so far is still there to finish.
+    /// </summary>
+    public event Action? Interrupted;
+
     /// <summary>A loudness between 0 and 1, about a hundred times a second, on the audio thread.</summary>
     public event Action<float>? Level;
 
@@ -45,6 +51,9 @@ public sealed class VoiceRecorder
     {
         _capture = new MediaCapture();
         await _capture.InitializeAsync(new MediaCaptureInitializationSettings { StreamingCaptureMode = StreamingCaptureMode.Audio, MediaCategory = MediaCategory.Speech });
+        _capture.Failed += (_, _) => Interrupted?.Invoke();
+        _capture.RecordLimitationExceeded += _ => Interrupted?.Invoke();
+        global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
         var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetTempPath());
         _file = await folder.CreateFileAsync("buccanet-voice.m4a", CreationCollisionOption.GenerateUniqueName);
         _recording = await _capture.PrepareLowLagRecordToStorageFileAsync(MediaEncodingProfile.CreateM4a(AudioEncodingQuality.Medium), _file);
@@ -94,16 +103,27 @@ public sealed class VoiceRecorder
         if (file is not null) await file.DeleteAsync(StorageDeleteOption.PermanentDelete);
     }
 
+    private void OnDeviceChanged(object sender, global::Windows.Media.Devices.DefaultAudioCaptureDeviceChangedEventArgs args) => Interrupted?.Invoke();
+
     private async Task<StorageFile?> StopAsync()
     {
+        global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged -= OnDeviceChanged;
         _clock.Stop();
         _graph?.Stop();
         _graph?.Dispose();
         _graph = null;
         if (_recording is not null)
         {
-            await _recording.StopAsync();
-            await _recording.FinishAsync();
+            try
+            {
+                await _recording.StopAsync();
+                await _recording.FinishAsync();
+            }
+            catch (Exception error)
+            {
+                // A device that went away fails the stop; the file still holds what was written before.
+                Core.ErrorLog.Write(error);
+            }
             _recording = null;
         }
         _capture?.Dispose();

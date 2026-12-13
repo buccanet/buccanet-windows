@@ -26,7 +26,7 @@ public sealed partial class RoomRowView : UserControl
         TitleText.Text = title;
         Avatar.DisplayName = title;
         TimeText.Text = room.LastActivityMs == 0 ? "" : TimeLabels.RoomTime(TimeLabels.FromUnixMs(room.LastActivityMs), now, Strings.Culture, Strings.Get("Yesterday"));
-        ShowPreview(RoomPreview.For(room), room);
+        ShowPreview(RoomPreview.For(room, session.VoiceDrafts.Length(room.RoomId)), room);
         ShowMarks(room);
         Describe(title, room);
         if (changedRoom) Avatar.ProfilePicture = null;
@@ -35,7 +35,7 @@ public sealed partial class RoomRowView : UserControl
 
     private void ShowPreview(Preview preview, RoomInfo room)
     {
-        DraftLabel.Visibility = preview.Kind == PreviewKind.Draft ? Visibility.Visible : Visibility.Collapsed;
+        DraftLabel.Visibility = preview.Kind is PreviewKind.Draft or PreviewKind.VoiceDraft ? Visibility.Visible : Visibility.Collapsed;
         var glyph = PreviewTexts.Glyph(preview.Kind);
         PreviewIcon.Glyph = glyph ?? "";
         PreviewIcon.Visibility = glyph is null ? Visibility.Collapsed : Visibility.Visible;
@@ -51,6 +51,7 @@ public sealed partial class RoomRowView : UserControl
         var unread = room.Unread > 0 || room.MarkedUnread;
         UnreadBadge.Visibility = unread ? Visibility.Visible : Visibility.Collapsed;
         UnreadBadge.Value = room.Unread > 0 ? (int)room.Unread : -1;
+        Optics.Badge(UnreadBadge);
     }
 
     private void Describe(string title, RoomInfo room)

@@ -32,32 +32,7 @@ public sealed partial class ComposerView
         AttachMenu.Items.Add(new MenuFlyoutSeparator());
         AttachMenu.Items.Add(Entry("AttachPoll", Glyphs.Poll, async () => await PollComposer.ShowAsync(_context!, XamlRoot, _room!, Queue)));
         AttachMenu.Items.Add(Entry("AttachEvent", Glyphs.Calendar, async () => await EventComposer.ShowAsync(_context!, XamlRoot, _room!, null, Queue)));
-        VoiceButton.HoldStarted += async () => await RecordBar.StartAsync(locked: false);
-        VoiceButton.HoldMoved += (dx, dy) => RecordBar.Slide(dx, dy);
-        VoiceButton.HoldEnded += async () => await RecordBar.ReleaseAsync();
-        VoiceButton.HandsFree += async () => await RecordBar.StartAsync(locked: true);
-        RecordBar.Send += draft => _ = SendDraftsAsync([draft], "");
-        RecordBar.Failed += text => _context!.ShowNotice(text);
-        RecordBar.RecordingChanged += active => _ = SignalRecordingAsync(active);
-        RecordBar.Closed += () => InputRow.Visibility = _room?.MayWrite == false ? Visibility.Collapsed : Visibility.Visible;
-        RecordBar.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
-        {
-            if (RecordBar.Visibility == Visibility.Visible) InputRow.Visibility = Visibility.Collapsed;
-        });
-    }
-
-    /// <summary>Tells the room the person records a voice message, shown apart from typing; a courtesy signal.</summary>
-    private async Task SignalRecordingAsync(bool active)
-    {
-        if (_room is not { } room) return;
-        try
-        {
-            await Session.Client.SetRecording(room.RoomId, active);
-        }
-        catch (Exception)
-        {
-            // Offline, nobody waits for the signal.
-        }
+        AttachVoice();
     }
 
     private MenuFlyoutItem Entry(string key, string glyph, Func<Task> action)

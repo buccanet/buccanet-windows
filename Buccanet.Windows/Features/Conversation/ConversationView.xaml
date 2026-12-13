@@ -139,14 +139,16 @@
                 CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnUnreadMention">
             <Grid>
                 <TextBlock Text="@" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <InfoBadge x:Name="MentionCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0" />
+                <InfoBadge x:Name="MentionCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{StaticResource RoundButtonBadgeMargin}"
+                           Padding="{StaticResource BadgeValuePadding}" />
             </Grid>
         </Button>
         <Button x:Name="JumpButton" AutomationProperties.AutomationId="jump" x:Uid="JumpButton" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
                 CornerRadius="{StaticResource PillRadius}" Width="44" Height="44" Padding="0" Visibility="Collapsed" Click="OnJumpToLatest">
             <Grid>
                 <FontIcon Glyph="&#xE70D;" FontSize="16" />
-                <InfoBadge x:Name="NewCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0" Visibility="Collapsed" />
+                <InfoBadge x:Name="NewCount" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{StaticResource RoundButtonBadgeMargin}"
+                           Padding="{StaticResource BadgeValuePadding}" Visibility="Collapsed" />
             </Grid>
         </Button>
         <StackPanel x:Name="EmptyState" Grid.RowSpan="7" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="{StaticResource Space2}">

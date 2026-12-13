@@ -1425,4 +1425,10 @@
   <data name="DisappearingHours" xml:space="preserve">
     <value>{0} heures</value>
   </data>
+  <data name="PreviewVoiceDraft" xml:space="preserve">
+    <value>Message vocal {0}</value>
+  </data>
+  <data name="VoiceInterrupted" xml:space="preserve">
+    <value>L’enregistrement s’est arrêté car le micro n’est plus disponible. Ce qui a été enregistré est conservé, prêt à écouter ou à envoyer.</value>
+  </data>
 </root>
