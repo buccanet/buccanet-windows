@@ -1539,4 +1539,7 @@
   <data name="ProfilePhotoChanged" xml:space="preserve">
     <value>Your profile photo changed.</value>
   </data>
+  <data name="SpokenMentionsOnly" xml:space="preserve">
+    <value>mentions only</value>
+  </data>
 </root>

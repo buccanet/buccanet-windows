@@ -62,6 +62,7 @@ public sealed partial class RoomRowView : UserControl
             room.MarkedUnread ? Strings.Get("SpokenMarkedUnread") : "",
             room.PinnedAtMs is not null ? Strings.Get("SpokenPinned") : "",
             room.Notifications == NotificationLevel.Off ? Strings.Get("SpokenMuted") : "",
+            room.Notifications == NotificationLevel.Mentions ? Strings.Get("SpokenMentionsOnly") : "",
             room.Locked ? Strings.Get("SpokenLocked") : "",
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, string.Join(", ", marks.Prepend(name).Where(part => part.Length > 0)));

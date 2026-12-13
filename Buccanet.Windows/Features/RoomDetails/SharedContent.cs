@@ -35,12 +35,14 @@ public sealed class SharedContent(ShellContext context, string roomId, Action<st
         _chips.Children.Clear();
         foreach (var kind in Kinds)
         {
-            _chips.Children.Add(Chips.Choice(Label(kind), kind == _kind, async () =>
+            var chip = Chips.Choice(Label(kind), kind == _kind, async () =>
             {
                 _kind = kind;
                 ShowChips();
                 await LoadAsync();
-            }));
+            });
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, "shared-" + kind);
+            _chips.Children.Add(chip);
         }
     }
 
@@ -62,6 +64,7 @@ public sealed class SharedContent(ShellContext context, string roomId, Action<st
             var index = i;
             var tile = new MediaTile(80, 80);
             tile.Show(viewed[i].Attachment, context.Session, null);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(tile, "shared-media");
             tile.Click += (_, _) => MediaViewer.Open(context, _items.XamlRoot, viewed, index);
             grid.Children.Add(tile);
         }
@@ -87,6 +90,8 @@ public sealed class SharedContent(ShellContext context, string roomId, Action<st
             },
         };
         var row = new Button { Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(row, "shared-item");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, $"{RoomListPreview.OneLine(what)}, {(message.Own ? Strings.Get("You") : message.AuthorName)}, {when}");
         row.Click += (_, _) => openMessage(message.RoomId, message.Id);
         return row;
     }

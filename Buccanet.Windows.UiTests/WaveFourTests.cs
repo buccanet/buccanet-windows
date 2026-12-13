@@ -1,3 +1,4 @@
+using FlaUI.Core.Tools;
 using Windows.Media.Editing;
 using Windows.Media.MediaProperties;
 using Windows.Media.Transcoding;
@@ -6,7 +7,10 @@ using Xunit;
 
 namespace Buccanet.Windows.UiTests;
 
-/// <summary>Wave 4 on screen: an album of several pictures and a room wallpaper. Videos need codecs the runner may lack.</summary>
+/// <summary>
+/// Wave 4 on screen: an album of several pictures, the media shared in the room, and a room wallpaper. Videos need
+/// codecs the runner may lack.
+/// </summary>
 public sealed class WaveFourTests
 {
     [Fact]
@@ -23,6 +27,7 @@ public sealed class WaveFourTests
         app.Find("message", e => e.FindAllDescendants(cf => cf.ByAutomationId("media-tile")).Length == 3);
         app.Shot("02-album");
         await VideoAsync(app, scene.Data);
+        SharedMedia(app);
         app.Click("room-info");
         app.Click("RoomWallpaper");
         app.Choose("wallpapers", "Mint");
@@ -30,6 +35,21 @@ public sealed class WaveFourTests
         app.Click("PrimaryButton");
         app.Shot("04-wallpaper");
         await VideoAsync(app, scene.Data);
+    }
+
+    /// <summary>Room details gather the pictures shared in the room; one opens in the viewer.</summary>
+    private static void SharedMedia(AppRun app)
+    {
+        app.Click("room-info");
+        app.Find("shared-Media");
+        Assert.True(Retry.WhileFalse(() => app.Count("shared-media") >= 3, TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(250)).Result);
+        app.Shot("02b-shared-media");
+        app.Click("shared-media");
+        app.Find("viewer-close");
+        app.Click("viewer-close");
+        app.Gone("viewer-close");
+        app.Click("CloseButton");
+        app.Gone("shared-Media");
     }
 
     private static async Task VideoAsync(AppRun app, string folder)
