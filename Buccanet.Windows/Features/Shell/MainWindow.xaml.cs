@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
         Onboarding.Created += ShowChat;
         RoomList.RoomChosen += (roomId, messageId) => Conversation.Open(roomId, messageId);
         RoomList.ArchiveShown += archive => Navigation.SelectedItem = archive ? ArchivedItem : ChatsItem;
+        Navigation.Loaded += (_, _) => _destination = ChatsItem;
         Conversation.RoomClosed += () => RoomList.ClearSelection();
         Conversation.RoomShown += Arrange;
         Conversation.OpenRequested += OpenEverywhere;

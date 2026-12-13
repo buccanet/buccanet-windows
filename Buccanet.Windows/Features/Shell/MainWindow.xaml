@@ -20,7 +20,7 @@
         </Grid.KeyboardAccelerators>
         <onboarding:OnboardingView x:Name="Onboarding" Visibility="Collapsed" />
         <NavigationView x:Name="Navigation" Visibility="Collapsed" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed"
-                        IsSettingsVisible="True" ItemInvoked="OnNavigation" SizeChanged="OnChatSizeChanged">
+                        IsSettingsVisible="True" ItemInvoked="OnNavigationInvoked" SelectionChanged="OnNavigationSelected" SizeChanged="OnChatSizeChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="ChatsItem" AutomationProperties.AutomationId="nav-rooms" x:Uid="NavChats" IsSelected="True">
                     <NavigationViewItem.Icon>

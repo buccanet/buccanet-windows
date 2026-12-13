@@ -1407,4 +1407,7 @@
   <data name="SpokenLocked" xml:space="preserve">
     <value>locked</value>
   </data>
+  <data name="RoomLeaveSuccessor" xml:space="preserve">
+    <value>You are the only admin. Who takes over?</value>
+  </data>
 </root>

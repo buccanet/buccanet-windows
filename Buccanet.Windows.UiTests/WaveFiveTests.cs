@@ -104,6 +104,7 @@ public sealed class WaveFiveTests
     {
         app.Click("room-info");
         app.Click("RoomLeave");
+        app.Choose("successor", "Grace Hopper");
         app.Shot("09-leave-confirm");
         app.Click("PrimaryButton");
         app.Gone("room", e => AppRun.NameOf(e).Contains(Steps.Room));

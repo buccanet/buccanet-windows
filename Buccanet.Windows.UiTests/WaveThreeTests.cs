@@ -86,11 +86,11 @@ public sealed class WaveThreeTests
         app.Gone("room", IsRoom);
         app.WaitNamed("archived", "1");
         app.Shot("06-archived-entry");
-        app.Click("nav-archived");
+        app.Select("nav-archived");
         app.Find("room", IsRoom);
         app.Shot("07-archive");
         RoomMenu(app, "UnarchiveRoom");
-        app.Click("nav-rooms");
+        app.Select("nav-rooms");
         app.Find("room", IsRoom);
     }
 

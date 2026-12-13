@@ -120,3 +120,17 @@ public class RoomNameTests
         Assert.Null(Buccanet.Windows.Core.RoomDirectory.DisplayName(Samples.Room() with { Title = " " }));
     }
 }
+
+public class LeavingTests
+{
+    [Fact]
+    public void TheOnlyAdminChoosesASuccessorAmongTheOthers()
+    {
+        MemberInfo Member(string id, bool admin, bool own) => new(id, id, DeviceKind.Human, admin, id, null, false, own, false, true);
+        var room = Samples.Room() with { Admin = true, Members = [Member("me", true, true), Member("grace", false, false)] };
+        Assert.Equal(["grace"], RoomRules.Successors(room).Select(m => m.DeviceId));
+        Assert.Empty(RoomRules.Successors(room with { Members = [Member("me", true, true), Member("grace", true, false)] }));
+        Assert.Empty(RoomRules.Successors(room with { Admin = false }));
+        Assert.Empty(RoomRules.Successors(room with { Members = [Member("me", true, true)] }));
+    }
+}

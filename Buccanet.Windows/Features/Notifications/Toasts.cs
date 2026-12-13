@@ -58,14 +58,27 @@ public static class Toasts
         {
             case ClientEvent.Message { MessageValue: var message } when !message.Own && message.System is null:
                 if (_inView?.Invoke(message.RoomId) == true || _context is null) return;
-                if (await _context.Session.Client.Notifies(message)) ShowMessage(message);
+                if (await _context.Session.Client.Notifies(message)) Show(() => ShowMessage(message));
                 break;
             case ClientEvent.RoomUpdated { Room: var room } when room.Unread == 0 && !room.MarkedUnread:
                 Clear(room.RoomId);
                 break;
             case ClientEvent.ReactionReceived reaction when _inView?.Invoke(reaction.RoomId) != true:
-                ShowReaction(reaction);
+                Show(() => ShowReaction(reaction));
                 break;
+        }
+    }
+
+    /// <summary>Shows a notification; one Windows refuses is written to the error log, and the app carries on.</summary>
+    private static void Show(Action show)
+    {
+        try
+        {
+            show();
+        }
+        catch (Exception error)
+        {
+            ErrorLog.Write(error);
         }
     }
 

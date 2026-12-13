@@ -35,6 +35,17 @@ public static class RoomRules
     /// <summary>The share of voters behind one option, between 0 and 1.</summary>
     public static double PollShare(uint votes, uint voters) => voters == 0 ? 0 : Math.Clamp((double)votes / voters, 0, 1);
 
+    /// <summary>
+    /// The members who could take over as admin when the person leaves a room they alone administer; empty when someone
+    /// else already is an admin or nobody else is in the room, so leaving needs no successor.
+    /// </summary>
+    public static List<MemberInfo> Successors(RoomInfo room)
+    {
+        if (!room.Admin) return [];
+        var others = room.Members.Where(member => !member.Own).ToList();
+        return others.Any(member => member.Admin) ? [] : others;
+    }
+
     /// <summary>A 60 digit safety number as 12 groups of 5, four groups to a line.</summary>
     public static string SafetyGroups(string number)
     {

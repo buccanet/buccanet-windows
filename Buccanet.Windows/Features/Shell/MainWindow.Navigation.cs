@@ -12,22 +12,27 @@ public sealed partial class MainWindow
 {
     private const double NarrowWidth = 760;
     private bool _narrow;
+    private NavigationViewItem? _destination;
 
-    private async void OnNavigation(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    /// <summary>Rooms and Archived are destinations: choosing one by mouse, keyboard or UI Automation shows it.</summary>
+    private async void OnNavigationSelected(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (args.IsSettingsInvoked)
+        if (args.IsSettingsSelected)
         {
+            Navigation.SelectedItem = _destination;
             await SettingsDialog.ShowAsync(_context, Root.XamlRoot);
-            Navigation.SelectedItem = ChatsItem;
             return;
         }
-        if (args.InvokedItemContainer == StarredItem)
-        {
-            await RoomList.ShowStarredAsync();
-            return;
-        }
-        RoomList.ShowArchive(args.InvokedItemContainer == ArchivedItem);
+        if (args.SelectedItem is not NavigationViewItem chosen || (chosen != ChatsItem && chosen != ArchivedItem) || chosen == _destination) return;
+        _destination = chosen;
+        RoomList.ShowArchive(chosen == ArchivedItem);
         if (_narrow) Conversation.Close();
+    }
+
+    /// <summary>Starred opens the starred messages without leaving the destination.</summary>
+    private async void OnNavigationInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer == StarredItem) await RoomList.ShowStarredAsync();
     }
 
     private void OnChatSizeChanged(object sender, SizeChangedEventArgs e)
