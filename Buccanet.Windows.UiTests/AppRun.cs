@@ -292,8 +292,14 @@ public sealed class AppRun : IDisposable
         throw new TimeoutException($"{id} never took the focus.");
     }
 
-    /// <summary>Scrolls the element of this id to its top, as a person reading back through a room.</summary>
-    public void ScrollToTop(string id) => Find(id).Patterns.Scroll.Pattern.SetScrollPercent(-1, 0);
+    /// <summary>Turns the mouse wheel up over the element of this id, as a person reading back through a room.</summary>
+    public void WheelUp(string id, int notches)
+    {
+        Front();
+        Mouse.MoveTo(Find(id).BoundingRectangle.Center());
+        Mouse.Scroll(notches);
+        Wait.UntilInputIsProcessed();
+    }
 
     public static void Note(string line)
     {

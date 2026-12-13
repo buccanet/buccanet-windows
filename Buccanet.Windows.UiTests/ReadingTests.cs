@@ -79,9 +79,9 @@ public sealed class ReadingTests
         app.Select("room", IsOther);
         app.Select("room", IsRoom);
         app.WaitNamed("message", $"{Fillers} {FillerCount}");
-        for (var attempt = 0; attempt < 10 && app.TryWait("message", e => AppRun.NameOf(e).Contains(Hello), TimeSpan.FromSeconds(2)) is null; attempt++)
+        for (var attempt = 0; attempt < 30 && app.TryWait("message", e => AppRun.NameOf(e).Contains(Hello), TimeSpan.FromSeconds(1)) is null; attempt++)
         {
-            app.ScrollToTop("timeline-scroller");
+            app.WheelUp("timeline-scroller", 10);
         }
         app.WaitNamed("message", Hello);
         app.Shot("05-history-start");

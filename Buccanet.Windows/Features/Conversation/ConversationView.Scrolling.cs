@@ -15,7 +15,6 @@ public sealed partial class ConversationView
 {
     private const double NearEdge = 480;
     private bool _atBottom = true;
-    private double _lastOffset;
     private int _newCount;
     private DispatcherQueueTimer? _readPace;
 
@@ -25,11 +24,13 @@ public sealed partial class ConversationView
         _readPace.Interval = TimeSpan.FromMilliseconds(600);
         _readPace.IsRepeating = false;
         _readPace.Tick += async (_, _) => await MarkReadAsync();
+        AttachScrollInput();
     }
 
     private async void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
         TakeStock();
+        EndNudge(e.IsIntermediate);
         if (e.IsIntermediate || _timeline is null) return;
         if (Scroller.VerticalOffset < NearEdge) await _timeline.LoadOlderAsync();
         else if (Scroller.ScrollableHeight - Scroller.VerticalOffset < NearEdge) await _timeline.LoadNewerAsync();
@@ -41,8 +42,7 @@ public sealed partial class ConversationView
     /// </summary>
     private void TakeStock()
     {
-        _atBottom = BottomFollow.Following(_atBottom, _lastOffset, Scroller.VerticalOffset, Scroller.ScrollableHeight);
-        _lastOffset = Scroller.VerticalOffset;
+        _atBottom = BottomFollow.Following(_atBottom, PersonMoving, Scroller.ScrollableHeight - Scroller.VerticalOffset);
         if (_atBottom && _timeline?.GapAfter != true)
         {
             _newCount = 0;
@@ -92,7 +92,6 @@ public sealed partial class ConversationView
     private void Settle()
     {
         _atBottom = false;
-        _lastOffset = Scroller.VerticalOffset;
         AfterLayout(TakeStock);
         if (_target is { } target)
         {

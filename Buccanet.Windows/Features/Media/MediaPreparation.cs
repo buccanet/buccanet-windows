@@ -131,23 +131,27 @@ public static class MediaPreparation
         profile.Video.Height = height - height % 2;
         profile.Video.Bitrate = MediaRules.VideoBitrate(duration, BuccanetFfiMethods.AttachmentMaxBytes());
         profile.Audio.Bitrate = 128_000;
-        var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetTempPath());
-        var output = await folder.CreateFileAsync("buccanet-video.mp4", CreationCollisionOption.GenerateUniqueName);
-        try
-        {
-            var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
-            var prepared = await transcoder.PrepareFileTranscodeAsync(file, output, profile);
-            if (!prepared.CanTranscode) throw new MediaTooLargeException(file.Name);
-            await prepared.TranscodeAsync();
-            var bytes = await File.ReadAllBytesAsync(output.Path);
-            if ((ulong)bytes.Length > BuccanetFfiMethods.AttachmentMaxBytes()) throw new MediaTooLargeException(file.Name);
-            var thumbnail = await VideoThumbnail(file);
-            return new AttachmentDraft(AttachmentKind.Video, "video/mp4", Path.ChangeExtension(file.Name, ".mp4"), bytes, profile.Video.Width, profile.Video.Height, (ulong)duration.TotalMilliseconds, [], thumbnail);
-        }
-        finally
-        {
-            await output.DeleteAsync(StorageDeleteOption.PermanentDelete);
-        }
+        var bytes = await TranscodeAsync(file, profile);
+        var thumbnail = await VideoThumbnail(file);
+        return new AttachmentDraft(AttachmentKind.Video, "video/mp4", Path.ChangeExtension(file.Name, ".mp4"), bytes, profile.Video.Width, profile.Video.Height, (ulong)duration.TotalMilliseconds, [], thumbnail);
+    }
+
+    /// <summary>
+    /// Transcodes into a stream the app owns, so the bytes are read from it at once. A file written by the transcoder
+    /// stays open in its sink for a moment after the transcode ends, and reading it then fails.
+    /// </summary>
+    private static async Task<byte[]> TranscodeAsync(StorageFile file, MediaEncodingProfile profile)
+    {
+        using var source = await file.OpenReadAsync();
+        using var destination = new InMemoryRandomAccessStream();
+        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
+        var prepared = await transcoder.PrepareStreamTranscodeAsync(source, destination, profile);
+        if (!prepared.CanTranscode) throw new MediaTooLargeException(file.Name);
+        await prepared.TranscodeAsync();
+        if (destination.Size > BuccanetFfiMethods.AttachmentMaxBytes()) throw new MediaTooLargeException(file.Name);
+        destination.Seek(0);
+        var buffer = await destination.ReadAsync(new global::Windows.Storage.Streams.Buffer((uint)destination.Size), (uint)destination.Size, InputStreamOptions.None);
+        return buffer.ToArray();
     }
 
     private static async Task<byte[]> VideoThumbnail(StorageFile file)

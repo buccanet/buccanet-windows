@@ -1,21 +1,20 @@
 namespace Buccanet.Windows.Rules;
 
 /// <summary>
-/// Whether the reader follows the end of a room. Reaching the end starts following; only scrolling up stops it. Rows
-/// added below while the view catches up leave the reader short of the end for a moment, which keeps them following,
-/// so a burst of messages never strands a reader who was at the bottom.
+/// Whether the reader follows the end of a room. Reaching the end starts following, and only the person moving the
+/// view stops it. Rows added below and the layout settling the heights of rows above move the view too, without the
+/// person, so a burst of messages never strands a reader who was at the end.
 /// </summary>
 public static class BottomFollow
 {
     private const double Slack = 24;
 
     /// <param name="following">Whether the reader followed the end before this change of view.</param>
-    /// <param name="previousOffset">The vertical offset before the change.</param>
-    /// <param name="offset">The vertical offset now.</param>
-    /// <param name="scrollable">How far the content scrolls now.</param>
-    public static bool Following(bool following, double previousOffset, double offset, double scrollable)
+    /// <param name="personMoving">The person is moving the view: wheel, keys, touch or the scroll bar.</param>
+    /// <param name="fromEnd">How far the view now stands above the end.</param>
+    public static bool Following(bool following, bool personMoving, double fromEnd)
     {
-        if (offset >= scrollable - Slack) return true;
-        return following && offset >= previousOffset;
+        if (fromEnd <= Slack) return true;
+        return following && !personMoving;
     }
 }
