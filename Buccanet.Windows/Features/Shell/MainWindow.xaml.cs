@@ -34,6 +34,7 @@ public sealed partial class MainWindow : Window
         Conversation.OpenRequested += OpenEverywhere;
         Conversation.BackRequested += () => Conversation.Close();
         Activated += OnActivated;
+        Closed += (_, _) => KeepPlace();
         _ = OpenAsync();
     }
 
@@ -70,6 +71,20 @@ public sealed partial class MainWindow : Window
         Conversation.RoomShown += MiniPlayer.Show;
         Toasts.Attach(_context, DispatcherQueue, Conversation.Showing, OpenFromNotification);
         Arrange();
+        ResumePlace();
+    }
+
+    /// <summary>Opens the room the person left the app in, where they were reading.</summary>
+    private void ResumePlace()
+    {
+        if (LastPlace.Load(_session.LocalDirectory) is not { } place || _session.Rooms.Find(place.RoomId) is null) return;
+        RoomList.Select(place.RoomId);
+        Conversation.Resume(place);
+    }
+
+    private void KeepPlace()
+    {
+        if (Navigation.Visibility == Visibility.Visible) LastPlace.Save(_session.LocalDirectory, Conversation.Place());
     }
 
     /// <summary>A notification was clicked: the window comes forward on its room.</summary>

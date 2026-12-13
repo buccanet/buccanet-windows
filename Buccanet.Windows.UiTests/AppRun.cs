@@ -20,6 +20,7 @@ public sealed class AppRun : IDisposable
     private readonly UIA3Automation _automation;
 
     private readonly string _data;
+    private bool _closed;
 
     private AppRun(Application app, UIA3Automation automation, Window window, string data)
     {
@@ -271,6 +272,15 @@ public sealed class AppRun : IDisposable
     /// <summary>How many elements of this id show, in the window and the dialogs it opened.</summary>
     public int Count(string id) => _automation.GetDesktop().FindAllDescendants(cf => cf.ByAutomationId(id)).Length;
 
+    /// <summary>Turns the mouse wheel up over the element of this id, as a person reading back through a room.</summary>
+    public void WheelUp(string id, int notches)
+    {
+        Front();
+        Mouse.MoveTo(Find(id).BoundingRectangle.Center());
+        Mouse.Scroll(notches);
+        Wait.UntilInputIsProcessed();
+    }
+
     /// <summary>Waits until a text in the window or a dialog it opened holds every word given.</summary>
     public AutomationElement WaitText(params string[] words)
     {
@@ -332,8 +342,11 @@ public sealed class AppRun : IDisposable
         Capture.Screen().ToFile(Path.Combine(folder, Prefix + name + ".png"));
     }
 
+    /// <summary>Closes the app as a person does, once, keeping its error log; a scenario that restarts it closes it first.</summary>
     public void Dispose()
     {
+        if (_closed) return;
+        _closed = true;
         KeepErrorLog();
         _app.Close();
         if (!_app.HasExited) _app.Kill();

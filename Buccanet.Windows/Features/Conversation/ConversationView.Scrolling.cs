@@ -14,6 +14,9 @@ namespace Buccanet.Windows.Features.Conversation;
 public sealed partial class ConversationView
 {
     private const double NearEdge = 480;
+
+    /// <summary>Where a message a jump aims at lands: a third of the way down, with what led to it above.</summary>
+    private const double FocusRatio = 0.35;
     private bool _atBottom = true;
     private int _newCount;
     private DispatcherQueueTimer? _readPace;
@@ -107,7 +110,8 @@ public sealed partial class ConversationView
         if (_target is { } target)
         {
             _target = null;
-            Reveal(target, flash: true);
+            Reveal(target, flash: !_resuming, ratio: _resuming ? 0 : FocusRatio);
+            _resuming = false;
             return;
         }
         var unread = _timeline!.Rows.IndexFromKey(UnreadRow.UnreadKey);
@@ -157,7 +161,7 @@ public sealed partial class ConversationView
         if (_timeline is null) return;
         if (_timeline.Holds(messageId))
         {
-            AfterLayout(() => Reveal(messageId, flash: true));
+            AfterLayout(() => Reveal(messageId, flash: true, FocusRatio));
             return;
         }
         _target = messageId;
@@ -166,11 +170,11 @@ public sealed partial class ConversationView
         Context.ShowNotice(Strings.Get("MessageUnavailable"));
     }
 
-    private void Reveal(string messageId, bool flash)
+    private void Reveal(string messageId, bool flash, double ratio)
     {
         var index = _timeline!.Rows.IndexFromKey(messageId);
         if (index < 0) return;
-        var element = BringIntoView(index, 0.35);
+        var element = BringIntoView(index, ratio);
         if (flash && element is MessageBubble bubble) bubble.Flash();
     }
 

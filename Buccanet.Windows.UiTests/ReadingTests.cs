@@ -31,6 +31,7 @@ public sealed class ReadingTests
         await HistoryAsync(app, scene.Grace, scene.RoomId);
         await NewBelowAsync(app, scene.Grace, scene.RoomId, helloId);
         QuoteJump(app);
+        Restart(scene);
     }
 
     /// <summary>Three messages of Grace in a row carry her name once.</summary>
@@ -91,18 +92,45 @@ public sealed class ReadingTests
     }
 
     /// <summary>
-    /// Read from far above, Grace's reply arrives: the jump button counts it, and pressing it goes to the newest
-    /// messages and goes away.
+    /// Read from far above, Grace's reply to the person arrives: the jump button counts it and the row and the @ button
+    /// mark the mention. The @ button goes to the reply and, read, the marks go. Read from above again, the jump button
+    /// goes to the newest message and goes away.
     /// </summary>
     private static async Task NewBelowAsync(AppRun app, SecondDevice grace, string roomId, string helloId)
     {
         app.Find("jump");
         await grace.Client.QueueReply(roomId, "About your first message", helloId);
         app.WaitNamed("jump", "1 new");
+        app.Find("room-mention");
         app.Shot("06-jump-count");
-        app.Click("jump");
+        app.Click("mention-jump");
         app.WaitNamed("message", "About your first message");
+        app.Gone("mention-jump");
+        app.Gone("room-mention");
+        app.Shot("06b-mention-read");
+        app.WheelUp("timeline-scroller", 30);
+        await grace.Client.QueueText(roomId, "One more below");
+        app.WaitNamed("jump", "1 new");
+        app.Click("jump");
+        app.WaitNamed("message", "One more below");
         app.Gone("jump");
+    }
+
+    /// <summary>
+    /// A draft left in the room and the app closed: launched again, it opens the room where the person was reading,
+    /// near the first message, with the draft back in the composer.
+    /// </summary>
+    private static void Restart(Scene scene)
+    {
+        scene.App.Type("composer", "Kept across a restart");
+        scene.App.WaitNamed("room-preview", "Kept across a restart");
+        scene.App.Dispose();
+        using var again = AppRun.Start(scene.Data, "Light", "en-US");
+        again.Prefix = "r-";
+        again.WaitNamed("room-title", Steps.Room);
+        again.WaitNamed("message", Hello);
+        Assert.Equal("Kept across a restart", again.Value("composer"));
+        again.Shot("08-restarted");
     }
 
     /// <summary>The reply's quote, pressed from the newest page, brings the first message back into view.</summary>

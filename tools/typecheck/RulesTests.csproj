@@ -13,6 +13,7 @@
     <Compile Include="../../Buccanet.Windows/Core/LoadedMessages.cs" />
     <Compile Include="../../Buccanet.Windows/Core/RoomDirectory.cs" />
     <Compile Include="../../Buccanet.Windows/Core/VoiceDrafts.cs" />
+    <Compile Include="../../Buccanet.Windows/Core/LastPlace.cs" />
     <Compile Include="../../.tmp/generated/*.cs" />
     <Compile Include="../../Buccanet.Windows.Tests/Rules/*.cs" />
   </ItemGroup>

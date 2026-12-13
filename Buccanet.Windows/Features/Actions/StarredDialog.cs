@@ -55,7 +55,7 @@ public static class StarredDialog
                 new TextBlock { Text = when, Style = Shared("MetaTextStyle") },
             },
         };
-        return new Button
+        var row = new Button
         {
             Content = body,
             Style = Shared("IconButtonStyle"),
@@ -63,6 +63,10 @@ public static class StarredDialog
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(8),
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(row, "starred-item");
+        var who = (message.Own ? Strings.Get("You") : message.AuthorName) + where;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, string.Join(", ", new[] { who, text, when }.Where(part => part.Length > 0)));
+        return row;
     }
 
     private static Style Shared(string key) => (Style)Application.Current.Resources[key];
