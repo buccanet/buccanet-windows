@@ -175,6 +175,10 @@ public sealed class AppRun : IDisposable
     public AutomationElement? TryWait(string id, Func<AutomationElement, bool>? where, TimeSpan patience) =>
         Retry.WhileNull(() => Search(id, where), patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
 
+    /// <summary>The texts the window shows now, to tell in outcomes.txt what a step met.</summary>
+    public string Texts() => string.Join(" | ", Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
+        .Select(text => text.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Take(60));
+
     /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
     public static void Note(string line)
     {

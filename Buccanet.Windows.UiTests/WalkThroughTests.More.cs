@@ -70,18 +70,20 @@ public sealed partial class WalkThroughTests
     private static void Voice(AppRun app)
     {
         app.Click("voice");
-        if (app.TryWait("VoiceStop", null, Short) is not null)
+        var stop = app.TryWait("VoiceStop", null, Short);
+        app.Shot("32-voice");
+        if (stop is not null)
         {
             Thread.Sleep(2000);
-            app.Shot("32-voice-recording");
             app.Click("SendButtonName");
             app.Find("voice-play");
             app.Shot("33-voice-bubble");
             AppRun.Note("voice: recorded and sent on the runner's microphone");
             return;
         }
-        Assert.NotNull(NoticeSaying(app, "microphone"));
-        app.Shot("32-voice-no-microphone");
+        var notice = NoticeSaying(app, "microphone");
+        if (notice is null) AppRun.Note("voice: on screen instead: " + app.Texts());
+        Assert.NotNull(notice);
         AppRun.Note("voice: the runner has no microphone; the app said so in its notice");
     }
 
