@@ -116,7 +116,7 @@ public sealed partial class MessageBubble : UserControl
     {
         QuoteCard.Visibility = Shown(quote is not null);
         if (quote is null) return;
-        QuoteAuthor.Text = quote.AuthorName;
+        QuoteAuthor.Text = Quotes.Author(quote, Strings.Get("You"));
         QuoteText.Text = quote.Deleted ? Strings.Get("MessageDeleted") : RoomListPreview.OneLine(quote.Excerpt);
         QuoteCard.IsEnabled = quote.Available && !quote.Deleted;
     }

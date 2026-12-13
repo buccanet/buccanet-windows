@@ -117,8 +117,8 @@ public sealed class ReadingTests
     }
 
     /// <summary>
-    /// A reply to the first message left as a draft and the app closed: launched again, it opens the room where the
-    /// person was reading, near the first message, with the draft and its reply bar back in the composer.
+    /// A reply to the person's own first message left as a draft and the app closed: launched again, it opens the room
+    /// where the person was reading, near the first message, with the draft and its reply bar, Replying to You, back.
     /// </summary>
     private static void Restart(Scene scene)
     {
@@ -135,7 +135,7 @@ public sealed class ReadingTests
         Assert.Equal("Kept across a restart", again.Value("composer"));
         var banner = again.Find("composer-banner");
         Assert.NotNull(banner.FindFirstDescendant(cf => cf.ByName(Hello)));
-        again.WaitText("Replying to");
+        again.WaitText("Replying to You");
         again.Shot("08-restarted");
     }
 

@@ -17,10 +17,10 @@ public sealed partial class ConversationView
         if (pins.Length == 0) return;
         _pinIndex = Math.Clamp(_pinIndex, 0, pins.Length - 1);
         var pin = pins[_pinIndex];
-        PinnedAuthor.Text = pin.AuthorName;
+        PinnedAuthor.Text = Quotes.Author(pin, Strings.Get("You"));
         PinnedText.Text = pin.Deleted ? Strings.Get("MessageDeleted") : RoomListPreview.OneLine(pin.Excerpt);
         PinnedCount.Text = pins.Length > 1 ? Strings.Format("PinnedCount", _pinIndex + 1, pins.Length) : "";
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PinnedBar, Strings.Format("PinnedBarName", pin.AuthorName, PinnedText.Text));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PinnedBar, Strings.Format("PinnedBarName", PinnedAuthor.Text, PinnedText.Text));
     }
 
     private async void OnPinnedBar(object sender, RoutedEventArgs e)
