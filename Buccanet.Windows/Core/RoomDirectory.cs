@@ -7,7 +7,6 @@ public sealed class RoomDirectory
 {
     private List<RoomInfo> _rooms = new();
     private List<ChatList> _lists = new();
-    private Dictionary<string, string> _people = new();
 
     public IReadOnlyList<RoomInfo> All => _rooms;
 
@@ -23,11 +22,6 @@ public sealed class RoomDirectory
     public void Replace(IEnumerable<RoomInfo> rooms)
     {
         _rooms = rooms.ToList();
-        _people = _rooms
-            .SelectMany(room => room.Members)
-            .Where(member => member is { Own: false, PersonId: not null })
-            .GroupBy(member => member.PersonId!)
-            .ToDictionary(group => group.Key, group => group.First().Name);
         Changed?.Invoke();
     }
 
@@ -38,13 +32,8 @@ public sealed class RoomDirectory
     }
 
     /// <summary>
-    /// The name a person reads for a room: its title, or in a direct chat the other person's name, known from the
-    /// contacts or from any room the device shares with that person, also before the person joins the chat.
+    /// The name a person reads for a room: its title, or in a direct chat the other person's name, which the core
+    /// takes from the person's card, also before they join.
     /// </summary>
-    public string? DisplayName(RoomInfo room, IEnumerable<Contact> contacts)
-    {
-        if (!string.IsNullOrWhiteSpace(room.Title)) return room.Title;
-        if (room.Peer is not { } peer) return null;
-        return contacts.FirstOrDefault(contact => contact.PersonId == peer)?.Name ?? _people.GetValueOrDefault(peer);
-    }
+    public static string? DisplayName(RoomInfo room) => string.IsNullOrWhiteSpace(room.Title) ? room.PeerName : room.Title;
 }

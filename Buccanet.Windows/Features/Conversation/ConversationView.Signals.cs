@@ -37,7 +37,7 @@ public sealed partial class ConversationView
     {
         StrangerBar.IsOpen = room.Stranger;
         if (!room.Stranger) return;
-        var name = RoomNames.Of(Session, room);
+        var name = RoomNames.Of(room);
         StrangerBar.Title = Strings.Get("StrangerTitle");
         StrangerBar.Message = Strings.Format("StrangerBody", name);
     }
@@ -53,7 +53,7 @@ public sealed partial class ConversationView
     private async void OnStrangerBlock(object sender, RoutedEventArgs e)
     {
         if (Room is not { Peer: { } person } room) return;
-        var name = RoomNames.Of(Session, room);
+        var name = RoomNames.Of(room);
         var report = new CheckBox { Content = Strings.Get("StrangerAlsoReport") };
         var body = new StackPanel { Spacing = 12, Children = { new TextBlock { Text = Strings.Format("MemberBlockBody", name), TextWrapping = TextWrapping.Wrap }, report } };
         if (!await Dialogs.Ask(XamlRoot, Strings.Format("StrangerBlockTitle", name), body, Strings.Get("MemberBlock"), destructive: true)) return;

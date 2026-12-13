@@ -64,7 +64,7 @@ public sealed partial class ComposerView : UserControl
     {
         if (room.RoomId != _room?.RoomId) return;
         _room = room;
-        var name = RoomNames.Of(Session, room);
+        var name = RoomNames.Of(room);
         Input.PlaceholderText = Strings.Format(RoomPreview.IsGroup(room) ? "ComposerPlaceholderGroup" : "ComposerPlaceholderDirect", name);
         var writes = room.MayWrite;
         InputRow.Visibility = writes ? Visibility.Visible : Visibility.Collapsed;

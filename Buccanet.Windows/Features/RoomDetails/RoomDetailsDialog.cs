@@ -31,7 +31,7 @@ public sealed partial class RoomDetailsDialog
         _open = open;
         _dialog = new ContentDialog
         {
-            Title = RoomNames.Of(context.Session, room),
+            Title = RoomNames.Of(room),
             Content = new ScrollViewer { Content = _body, MaxHeight = 620 },
             CloseButtonText = Strings.Get("Close"),
             XamlRoot = root,
@@ -75,7 +75,7 @@ public sealed partial class RoomDetailsDialog
 
     private StackPanel Identity()
     {
-        var name = RoomNames.Of(Session, _room);
+        var name = RoomNames.Of(_room);
         var picture = new PersonPicture { DisplayName = name, Width = 96, Height = 96 };
         _ = LoadPhoto(picture);
         var panel = new StackPanel { Spacing = 8, Children = { picture } };

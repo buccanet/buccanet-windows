@@ -113,15 +113,10 @@ public class PeopleTests
 public class RoomNameTests
 {
     [Fact]
-    public void ADirectChatIsNamedAfterThePersonMetElsewhereBeforeTheyJoin()
+    public void ADirectChatTakesThePeerNameAndAGroupItsTitle()
     {
-        var grace = new MemberInfo("g", "Grace Hopper", DeviceKind.Human, false, "p2", null, false, false, false, true);
-        var group = Samples.Room() with { RoomId = "group", Members = [grace] };
-        var direct = Samples.Room() with { RoomId = "direct", Title = null, Peer = "p2", Members = [] };
-        var directory = new Buccanet.Windows.Core.RoomDirectory();
-        directory.Replace([group, direct]);
-        Assert.Equal("Grace Hopper", directory.DisplayName(direct, []));
-        Assert.Equal("Launch", directory.DisplayName(group, []));
-        Assert.Null(directory.DisplayName(direct with { Peer = "unknown" }, []));
+        Assert.Equal("Grace Hopper", Buccanet.Windows.Core.RoomDirectory.DisplayName(Samples.Room() with { Title = null, Peer = "p2", PeerName = "Grace Hopper" }));
+        Assert.Equal("Launch", Buccanet.Windows.Core.RoomDirectory.DisplayName(Samples.Room()));
+        Assert.Null(Buccanet.Windows.Core.RoomDirectory.DisplayName(Samples.Room() with { Title = " " }));
     }
 }

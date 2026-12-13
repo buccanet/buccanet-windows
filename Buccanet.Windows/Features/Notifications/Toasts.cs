@@ -72,7 +72,7 @@ public static class Toasts
     private static void ShowMessage(ChatMessage message)
     {
         var room = _context!.Session.Rooms.Find(message.RoomId);
-        var title = room is null ? message.AuthorName : RoomNames.Of(_context!.Session, room);
+        var title = room is null ? message.AuthorName : RoomNames.Of(room);
         var locked = room?.Locked == true;
         var line = locked ? Strings.Get("NotificationLocked") : $"{message.AuthorName}: {Body(message)}";
         var lines = Lines.TryGetValue(message.RoomId, out var kept) ? kept : Lines[message.RoomId] = new();
@@ -111,7 +111,7 @@ public static class Toasts
         var builder = new AppNotificationBuilder()
             .AddArgument(RoomArgument, reaction.RoomId)
             .SetGroup(RoomRules.NotificationGroup(reaction.RoomId))
-            .AddText(room is null || locked ? Strings.Get("AppTitle") : RoomNames.Of(_context!.Session, room))
+            .AddText(room is null || locked ? Strings.Get("AppTitle") : RoomNames.Of(room))
             .AddText(text);
         AppNotificationManager.Default.Show(builder.BuildNotification());
     }

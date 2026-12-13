@@ -130,7 +130,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     private void ShowHeader(RoomInfo room)
     {
-        var title = RoomNames.Of(Session, room);
+        var title = RoomNames.Of(room);
         RoomTitle.Text = title;
         HeaderAvatar.DisplayName = title;
         DisappearingIcon.Visibility = room.DisappearingSecs > 0 ? Visibility.Visible : Visibility.Collapsed;

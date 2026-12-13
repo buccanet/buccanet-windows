@@ -42,7 +42,7 @@ public static class StarredDialog
     private static Button Row(ChatMessage message, Session session)
     {
         var room = session.Rooms.Find(message.RoomId);
-        var where = room is null ? "" : " · " + (RoomNames.Of(session, room));
+        var where = room is null ? "" : " · " + (RoomNames.Of(room));
         var when = TimeLabels.Local(message.At) is { } at ? at.ToString("g", Strings.Culture) : "";
         var text = room?.Locked == true ? Strings.Get("PreviewLocked") : RoomPreview.OneLine(message.Text);
         var body = new StackPanel

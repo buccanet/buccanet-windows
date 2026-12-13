@@ -15,7 +15,7 @@ public static class ForwardDialog
     public static async Task<string[]> ChooseAsync(Session session, XamlRoot root, int count)
     {
         var rooms = session.Rooms.All.Where(room => !room.Devices && room.MayWrite).ToList();
-        var names = rooms.ToDictionary(room => room.RoomId, room => RoomNames.Of(session, room));
+        var names = rooms.ToDictionary(room => room.RoomId, room => RoomNames.Of(room));
         var search = new TextBox { PlaceholderText = Strings.Get("ForwardSearch") };
         var list = new ListView { SelectionMode = ListViewSelectionMode.Multiple, MaxHeight = 360 };
         var chosen = new HashSet<string>();

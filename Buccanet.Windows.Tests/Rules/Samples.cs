@@ -21,7 +21,7 @@ internal static class Samples
 
     public static RoomInfo Room(ChatMessage? last = null, string? peer = null, string? draft = null, bool locked = false, uint unread = 0) =>
         new(
-            "room", "Launch", new RoomPolicy(true, 50, 0), [], false, 1, null, 0, 0, unread, peer, false, NotificationLevel.Every, false, false,
+            "room", "Launch", new RoomPolicy(true, 50, 0), [], false, 1, null, 0, 0, unread, peer, false, NotificationLevel.Every, false, false, null,
             0, last, draft, [], null, false, false, locked, [], null, null, false, 0, false, true, 0, null);
 
     public static AttachmentView Attachment(AttachmentKind kind) =>
