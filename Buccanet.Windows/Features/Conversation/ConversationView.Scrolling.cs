@@ -29,6 +29,18 @@ public sealed partial class ConversationView
 
     private async void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
+        TakeStock();
+        if (e.IsIntermediate || _timeline is null) return;
+        if (Scroller.VerticalOffset < NearEdge) await _timeline.LoadOlderAsync();
+        else if (Scroller.ScrollableHeight - Scroller.VerticalOffset < NearEdge) await _timeline.LoadNewerAsync();
+    }
+
+    /// <summary>
+    /// Reads where the view stands: following the end, which clears the count and marks the room read, or a viewport
+    /// above it, which shows the jump button.
+    /// </summary>
+    private void TakeStock()
+    {
         _atBottom = BottomFollow.Following(_atBottom, _lastOffset, Scroller.VerticalOffset, Scroller.ScrollableHeight);
         _lastOffset = Scroller.VerticalOffset;
         if (_atBottom && _timeline?.GapAfter != true)
@@ -41,9 +53,6 @@ public sealed partial class ConversationView
         {
             ShowJump(true);
         }
-        if (e.IsIntermediate || _timeline is null) return;
-        if (Scroller.VerticalOffset < NearEdge) await _timeline.LoadOlderAsync();
-        else if (Scroller.ScrollableHeight - Scroller.VerticalOffset < NearEdge) await _timeline.LoadNewerAsync();
     }
 
     private async Task MarkReadAsync()
@@ -76,11 +85,15 @@ public sealed partial class ConversationView
         }
     }
 
-    /// <summary>After a room opens: at the message a jump aims at, at the first unread one, else at the newest.</summary>
+    /// <summary>
+    /// After a room opens: at the message a jump aims at, at the first unread one, else at the newest. A room short
+    /// enough to show whole does not scroll, so the view is read once it is laid out.
+    /// </summary>
     private void Settle()
     {
         _atBottom = false;
         _lastOffset = Scroller.VerticalOffset;
+        AfterLayout(TakeStock);
         if (_target is { } target)
         {
             _target = null;

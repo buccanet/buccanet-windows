@@ -49,10 +49,24 @@ public sealed partial class WalkThroughTests
         french.Shot("41-french");
     }
 
+    /// <summary>
+    /// Grace types until the status shows, signalling again as a typing app does: typing is a courtesy signal, and
+    /// one of them can be lost on the way.
+    /// </summary>
+    private static async Task TypingAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            await grace.Client.SetTyping(roomId, false);
+            await grace.Client.SetTyping(roomId, true);
+            if (app.TryWait("room-status", e => AppRun.NameOf(e).Contains("typing"), TimeSpan.FromSeconds(3)) is not null) break;
+        }
+        app.WaitNamed("room-status", "Grace", "typing");
+    }
+
     private static async Task ConversationAsync(AppRun app, SecondDevice grace, string roomId)
     {
-        await grace.Client.SetTyping(roomId, true);
-        app.WaitNamed("room-status", "Grace", "typing");
+        await TypingAsync(app, grace, roomId);
         app.Shot("10-typing");
         await grace.Client.QueueText(roomId, "Hello Ada, Grace here https://buccanet.com");
         app.WaitNamed("message", "Grace Hopper", "Hello Ada");
