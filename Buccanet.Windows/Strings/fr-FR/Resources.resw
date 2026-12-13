@@ -1497,4 +1497,7 @@
   <data name="JoinAlreadyInDetail" xml:space="preserve">
     <value>Ouvrez-le pour y lire et écrire.</value>
   </data>
+  <data name="JoinLinkUnknown" xml:space="preserve">
+    <value>Ce lien ne mène à aucun salon. Vérifiez qu’il a été copié en entier.</value>
+  </data>
 </root>

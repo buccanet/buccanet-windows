@@ -127,7 +127,8 @@ public sealed class JoinDialog
     /// <summary>Why the link leads nowhere, in a sentence the person can act on.</summary>
     private static InfoBar Refusal(Exception error)
     {
-        var bar = new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Error, Message = Strings.Failure(error) };
+        var message = Failures.Code(error) == Failures.NotFound ? Strings.Get("JoinLinkUnknown") : Strings.Failure(error);
+        var bar = new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Error, Message = message };
         AutomationProperties.SetAutomationId(bar, "join-refusal");
         return bar;
     }

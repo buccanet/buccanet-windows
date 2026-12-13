@@ -18,6 +18,7 @@ public static class Failures
     public const string AttachmentTooLarge = "attachment_too_large";
     public const string LastAdmin = "last_admin";
     public const string InviteExpired = "invite_expired";
+    public const string NotFound = "not_found";
 
     /// <summary>The stable code of a core failure, or null for a failure that carries none.</summary>
     public static string? Code(Exception error) => (error as BuccanetException.Failed)?.code;

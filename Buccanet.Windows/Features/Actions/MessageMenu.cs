@@ -65,12 +65,21 @@ public static class MessageMenu
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, $"react-{index + 1}");
             if (emoji == mine) button.Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"];
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Format(emoji == mine ? "ReactionTakeBack" : "ReactionWith", emoji));
-            button.Click += (_, _) => commands.React(message, emoji);
+            button.Click += (_, _) =>
+            {
+                // A primary command keeps the flyout open; a reaction is a final choice, so the menu goes.
+                flyout.Hide();
+                commands.React(message, emoji);
+            };
             flyout.PrimaryCommands.Add(button);
         }
         var more = new AppBarButton { Icon = new FontIcon { Glyph = Glyphs.Add }, Label = Strings.Get("ReactionMore"), LabelPosition = CommandBarLabelPosition.Collapsed };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(more, "react-more");
-        more.Click += (_, _) => commands.MoreReactions(message, anchor);
+        more.Click += (_, _) =>
+        {
+            flyout.Hide();
+            commands.MoreReactions(message, anchor);
+        };
         flyout.PrimaryCommands.Add(more);
     }
 

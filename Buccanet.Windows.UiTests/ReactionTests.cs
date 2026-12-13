@@ -55,6 +55,7 @@ public sealed class ReactionTests
     {
         Menu(app, HelloBubble(app));
         app.Click("react-1");
+        app.Gone("react-1");
         app.WaitNamed("reaction", "👍", "1");
         var pills = HelloBubble(app).FindAllDescendants(cf => cf.ByAutomationId("reaction")).Select(AppRun.NameOf).ToList();
         Assert.Equal(2, pills.Count);

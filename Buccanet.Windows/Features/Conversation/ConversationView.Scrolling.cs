@@ -14,8 +14,8 @@ namespace Buccanet.Windows.Features.Conversation;
 public sealed partial class ConversationView
 {
     private const double NearEdge = 480;
-    private const double BottomSlack = 24;
     private bool _atBottom = true;
+    private double _lastOffset;
     private int _newCount;
     private DispatcherQueueTimer? _readPace;
 
@@ -29,7 +29,8 @@ public sealed partial class ConversationView
 
     private async void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
-        _atBottom = Scroller.VerticalOffset >= Scroller.ScrollableHeight - BottomSlack;
+        _atBottom = BottomFollow.Following(_atBottom, _lastOffset, Scroller.VerticalOffset, Scroller.ScrollableHeight);
+        _lastOffset = Scroller.VerticalOffset;
         if (_atBottom && _timeline?.GapAfter != true)
         {
             _newCount = 0;
@@ -78,6 +79,8 @@ public sealed partial class ConversationView
     /// <summary>After a room opens: at the message a jump aims at, at the first unread one, else at the newest.</summary>
     private void Settle()
     {
+        _atBottom = false;
+        _lastOffset = Scroller.VerticalOffset;
         if (_target is { } target)
         {
             _target = null;
@@ -93,8 +96,10 @@ public sealed partial class ConversationView
         ToBottom();
     }
 
+    /// <summary>Goes to the end of the room and follows it from there.</summary>
     private void ToBottom()
     {
+        _atBottom = true;
         Scroller.UpdateLayout();
         Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
         AfterLayout(() => Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true));
