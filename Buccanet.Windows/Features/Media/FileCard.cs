@@ -5,8 +5,6 @@ using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Windows.Storage.Pickers;
-using WinRT.Interop;
 
 namespace Buccanet.Windows.Features.Media;
 
@@ -53,13 +51,8 @@ public sealed partial class FileCard : Button
     {
         var bytes = await _context.Session.Client.Media(_file.Id);
         if (bytes is null) return;
-        var name = _file.Name ?? "file";
-        var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(name), SuggestedStartLocation = PickerLocationId.Downloads };
-        var extension = Path.GetExtension(name);
-        picker.FileTypeChoices.Add(extension.Length > 0 ? extension.TrimStart('.').ToUpperInvariant() : Strings.Get("KindFile"), [extension.Length > 0 ? extension : ".bin"]);
-        InitializeWithWindow.Initialize(picker, _context.WindowHandle);
-        var target = await picker.PickSaveFileAsync();
-        if (target is null) return;
-        await File.WriteAllBytesAsync(target.Path, bytes);
+        var name = _file.Name ?? Strings.Get("KindFile");
+        var extension = Path.GetExtension(name) is { Length: > 0 } known ? known : ".bin";
+        await FilePickers.SaveAsync(_context, Path.GetFileNameWithoutExtension(name), extension, extension.TrimStart('.').ToUpperInvariant(), bytes);
     }
 }

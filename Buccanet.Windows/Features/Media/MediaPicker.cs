@@ -1,8 +1,6 @@
 using Buccanet.Windows.Features.Shell;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
-using Windows.Storage.Pickers;
-using WinRT.Interop;
 
 namespace Buccanet.Windows.Features.Media;
 
@@ -11,20 +9,11 @@ public static class MediaPicker
 {
     private static readonly string[] Pictures = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".heic", ".webp", ".mp4", ".mov", ".m4v", ".wmv", ".avi"];
 
-    public static async Task<IReadOnlyList<StorageFile>> GalleryAsync(ShellContext context) =>
-        await Pick(context, PickerLocationId.PicturesLibrary, Pictures);
+    public static Task<IReadOnlyList<StorageFile>> GalleryAsync(ShellContext context) =>
+        FilePickers.OpenAsync(context, Microsoft.Windows.Storage.Pickers.PickerLocationId.PicturesLibrary, Pictures, several: true);
 
-    public static async Task<IReadOnlyList<StorageFile>> DocumentsAsync(ShellContext context) =>
-        await Pick(context, PickerLocationId.DocumentsLibrary, ["*"]);
-
-    private static async Task<IReadOnlyList<StorageFile>> Pick(ShellContext context, PickerLocationId start, string[] types)
-    {
-        var picker = new FileOpenPicker { SuggestedStartLocation = start, ViewMode = PickerViewMode.Thumbnail };
-        foreach (var type in types) picker.FileTypeFilter.Add(type);
-        InitializeWithWindow.Initialize(picker, context.WindowHandle);
-        var files = await picker.PickMultipleFilesAsync();
-        return files?.ToList() ?? [];
-    }
+    public static Task<IReadOnlyList<StorageFile>> DocumentsAsync(ShellContext context) =>
+        FilePickers.OpenAsync(context, Microsoft.Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary, ["*"], several: true);
 
     /// <summary>A photo or a video from the camera, through the system camera window.</summary>
     public static async Task<StorageFile?> CameraAsync(ShellContext context)

@@ -16,7 +16,7 @@ public sealed partial class ConversationView
     private async void OnRoomInfo(object sender, RoutedEventArgs e)
     {
         if (Room is not { } room) return;
-        await RoomDetailsDialog.ShowAsync(Context, XamlRoot, room, (roomId, messageId) => Open(roomId, messageId));
+        await RoomDetailsDialog.ShowAsync(Context, XamlRoot, room, OpenElsewhere);
         Wallpapers.Wallpapers.Apply(Wallpaper, room.RoomId);
         RefreshRows();
     }
@@ -29,7 +29,7 @@ public sealed partial class ConversationView
     public async void OpenMember(string deviceId)
     {
         if (Room is not { } room || room.Members.FirstOrDefault(m => m.DeviceId == deviceId) is not { } member) return;
-        await MemberSheet.ShowAsync(Context, XamlRoot, room, member, roomId => Open(roomId));
+        await MemberSheet.ShowAsync(Context, XamlRoot, room, member, roomId => OpenElsewhere(roomId));
     }
 
     public UIElement? Parts(ChatMessage message)
@@ -40,7 +40,7 @@ public sealed partial class ConversationView
             MediaParts.Add(panel, message, new MediaContext(Context, id => OpenMedia(message, id), () => VoicesAfter(message)));
         }
         if (message.LinkPreview is { } preview) panel.Children.Add(new LinkPreviewCard(preview));
-        if (message.Contact is { } shared) panel.Children.Add(new ContactCard(message, shared, Context, roomId => Open(roomId)));
+        if (message.Contact is { } shared) panel.Children.Add(new ContactCard(message, shared, Context, roomId => OpenElsewhere(roomId)));
         if (message.Poll is { } poll) panel.Children.Add(new PollCard(message, poll, Context, Updated));
         if (message.Event is { } gathering) panel.Children.Add(new EventCard(message, gathering, Context, Room, Updated));
         return panel.Children.Count > 0 ? panel : null;

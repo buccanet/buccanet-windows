@@ -63,7 +63,7 @@ public sealed class WaveTwoTests
         app.ContextMenu(Message(app, "Final wording"));
         app.Click("action-pin");
         app.Click("PrimaryButton");
-        app.WaitNamed("pinned-text", "Final wording");
+        app.WaitNamed("pinned", "Final wording");
         app.Shot("05-starred-pinned");
     }
 

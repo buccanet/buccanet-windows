@@ -12,7 +12,6 @@ using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Media.Core;
 using Windows.Storage;
-using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
 using WinRT.Interop;
 
@@ -193,10 +192,8 @@ public sealed class MediaViewer
         var bytes = await _context.Session.Client.Media(attachment.Id);
         if (bytes is null) return;
         var extension = attachment.Kind == AttachmentKind.Video ? ".mp4" : ".jpg";
-        var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(attachment.Name ?? "buccanet"), SuggestedStartLocation = PickerLocationId.PicturesLibrary };
-        picker.FileTypeChoices.Add(extension.TrimStart('.').ToUpperInvariant(), [extension]);
-        InitializeWithWindow.Initialize(picker, _context.WindowHandle);
-        if (await picker.PickSaveFileAsync() is { } target) await File.WriteAllBytesAsync(target.Path, bytes);
+        var name = Path.GetFileNameWithoutExtension(attachment.Name ?? Strings.Get("AppTitle"));
+        await FilePickers.SaveAsync(_context, name, extension, extension.TrimStart('.').ToUpperInvariant(), bytes);
     }
 
     /// <summary>Shares the media through the Windows share window, from a copy in the temporary folder.</summary>

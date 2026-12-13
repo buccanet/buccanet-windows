@@ -29,7 +29,8 @@ public sealed partial class MainWindow : Window
         RoomList.RoomChosen += (roomId, messageId) => Conversation.Open(roomId, messageId);
         RoomList.ArchiveShown += archive => Navigation.SelectedItem = archive ? ArchivedItem : ChatsItem;
         Conversation.RoomClosed += () => RoomList.ClearSelection();
-        Conversation.RoomShown += OnRoomShown;
+        Conversation.RoomShown += Arrange;
+        Conversation.OpenRequested += OpenEverywhere;
         Conversation.BackRequested += () => Conversation.Close();
         Activated += OnActivated;
         _ = OpenAsync();
@@ -74,15 +75,14 @@ public sealed partial class MainWindow : Window
     private void OpenFromNotification(string roomId)
     {
         Activate();
-        RoomList.Select(roomId);
-        Conversation.Open(roomId);
+        OpenEverywhere(roomId, null);
     }
 
-    /// <summary>A room opened from anywhere, as a member's sheet or a notification, is the one the list selects.</summary>
-    private void OnRoomShown()
+    /// <summary>A room opened from elsewhere than the list, as a member's sheet, is also the one the list selects.</summary>
+    private void OpenEverywhere(string roomId, string? messageId)
     {
-        if (Conversation.Room is { } room) RoomList.Select(room.RoomId);
-        Arrange();
+        RoomList.Select(roomId);
+        Conversation.Open(roomId, messageId);
     }
 
     private void OnActivated(object sender, WindowActivatedEventArgs args)

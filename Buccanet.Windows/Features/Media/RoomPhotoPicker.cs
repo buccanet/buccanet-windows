@@ -1,8 +1,6 @@
 using Buccanet.Windows.Features.Shell;
 using Buccanet.Windows.Rules;
 using Windows.Graphics.Imaging;
-using Windows.Storage.Pickers;
-using WinRT.Interop;
 
 namespace Buccanet.Windows.Features.Media;
 
@@ -11,10 +9,8 @@ public static class RoomPhotoPicker
 {
     public static async Task<byte[]?> PickAsync(ShellContext context)
     {
-        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary, ViewMode = PickerViewMode.Thumbnail };
-        foreach (var type in new[] { ".jpg", ".jpeg", ".png", ".webp", ".bmp" }) picker.FileTypeFilter.Add(type);
-        InitializeWithWindow.Initialize(picker, context.WindowHandle);
-        if (await picker.PickSingleFileAsync() is not { } file) return null;
+        var picked = await FilePickers.OpenAsync(context, Microsoft.Windows.Storage.Pickers.PickerLocationId.PicturesLibrary, [".jpg", ".jpeg", ".png", ".webp", ".bmp"], several: false);
+        if (picked.FirstOrDefault() is not { } file) return null;
         using var source = await file.OpenReadAsync();
         var decoder = await BitmapDecoder.CreateAsync(source);
         var square = ImageEdits.None with { Crop = UnitRect.CentredSquare(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight) };

@@ -25,6 +25,11 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     public event Action? RoomClosed;
 
+    /// <summary>A room to open from inside the conversation, as a member's chat or a starred message; the window selects it in the list and opens it.</summary>
+    public event Action<string, string?>? OpenRequested;
+
+    private void OpenElsewhere(string roomId, string? messageId = null) => OpenRequested?.Invoke(roomId, messageId);
+
     /// <summary>The back button of a narrow window was pressed.</summary>
     public event Action? BackRequested;
 
