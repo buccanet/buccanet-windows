@@ -30,7 +30,7 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}">
                             <TextBlock x:Name="RoomTitle" AutomationProperties.AutomationId="room-title" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18" TextTrimming="CharacterEllipsis" />
-                            <FontIcon x:Name="DisappearingIcon" Glyph="&#xE916;" FontSize="14" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                            <FontIcon x:Name="DisappearingIcon" AutomationProperties.AutomationId="disappearing" Glyph="&#xE916;" FontSize="14" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                         </StackPanel>
                         <TextBlock x:Name="RoomSubtitle" AutomationProperties.AutomationId="room-status" Style="{StaticResource MetaTextStyle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
@@ -59,18 +59,18 @@
             <Button x:Uid="CancelSelectionButton" Style="{StaticResource IconButtonStyle}" Click="OnCancelSelection">
                 <FontIcon Glyph="&#xE711;" FontSize="16" />
             </Button>
-            <TextBlock x:Name="SelectionCount" Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock x:Name="SelectionCount" AutomationProperties.AutomationId="selection-count" Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space1}">
-                <Button x:Name="SelectionCopy" x:Uid="CopyButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionCopy">
+                <Button x:Name="SelectionCopy" AutomationProperties.AutomationId="selection-copy" x:Uid="CopyButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionCopy">
                     <FontIcon Glyph="&#xE8C8;" FontSize="16" />
                 </Button>
-                <Button x:Name="SelectionForward" x:Uid="ForwardButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionForward">
+                <Button x:Name="SelectionForward" AutomationProperties.AutomationId="selection-forward" x:Uid="ForwardButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionForward">
                     <FontIcon Glyph="&#xE72A;" FontSize="16" />
                 </Button>
-                <Button x:Name="SelectionStar" x:Uid="StarButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionStar">
+                <Button x:Name="SelectionStar" AutomationProperties.AutomationId="selection-star" x:Uid="StarButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionStar">
                     <FontIcon Glyph="&#xE734;" FontSize="16" />
                 </Button>
-                <Button x:Name="SelectionDelete" x:Uid="DeleteButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionDelete">
+                <Button x:Name="SelectionDelete" AutomationProperties.AutomationId="selection-delete" x:Uid="DeleteButton" Style="{StaticResource IconButtonStyle}" Click="OnSelectionDelete">
                     <FontIcon Glyph="&#xE74D;" FontSize="16" />
                 </Button>
             </StackPanel>
@@ -95,7 +95,7 @@
                 <FontIcon Glyph="&#xE718;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1">
                     <TextBlock x:Name="PinnedAuthor" Style="{StaticResource AuthorTextStyle}" />
-                    <TextBlock x:Name="PinnedText" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock x:Name="PinnedText" AutomationProperties.AutomationId="pinned-text" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
                 <TextBlock x:Name="PinnedCount" Grid.Column="2" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" />
             </Grid>
@@ -112,11 +112,11 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox x:Name="RoomSearchBox" AutomationProperties.AutomationId="room-search" x:Uid="RoomSearchBox" TextChanged="OnRoomSearchChanged" KeyDown="OnRoomSearchKey" />
-            <TextBlock x:Name="RoomSearchCount" Grid.Column="1" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
-            <Button x:Name="RoomSearchPrevious" x:Uid="SearchPreviousButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchPrevious">
+            <TextBlock x:Name="RoomSearchCount" AutomationProperties.AutomationId="room-search-count" Grid.Column="1" Style="{StaticResource MetaTextStyle}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+            <Button x:Name="RoomSearchPrevious" AutomationProperties.AutomationId="room-search-previous" x:Uid="SearchPreviousButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchPrevious">
                 <FontIcon Glyph="&#xE70E;" FontSize="14" />
             </Button>
-            <Button x:Name="RoomSearchNext" x:Uid="SearchNextButton" Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchNext">
+            <Button x:Name="RoomSearchNext" AutomationProperties.AutomationId="room-search-next" x:Uid="SearchNextButton" Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchNext">
                 <FontIcon Glyph="&#xE70D;" FontSize="14" />
             </Button>
             <CalendarDatePicker x:Name="DateJump" x:Uid="DateJump" Grid.Column="4" DateChanged="OnDateJump" />
@@ -160,7 +160,7 @@
 
         <InfoBar x:Name="UndoBar" AutomationProperties.AutomationId="undo" Grid.Row="5" IsOpen="False" Severity="Informational" IsClosable="True" Margin="16,0,16,8">
             <InfoBar.ActionButton>
-                <Button x:Uid="UndoButton" Click="OnUndo" />
+                <Button x:Uid="UndoButton" AutomationProperties.AutomationId="undo-button" Click="OnUndo" />
             </InfoBar.ActionButton>
         </InfoBar>
         <composer:ComposerView x:Name="Composer" Grid.Row="6" Visibility="Collapsed" />

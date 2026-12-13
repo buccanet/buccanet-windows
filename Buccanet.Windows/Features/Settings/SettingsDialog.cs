@@ -33,6 +33,7 @@ public static class SettingsDialog
     private static Button Open(string key, ContentDialog settings, Func<Task> next)
     {
         var button = new Button { Content = Strings.Get(key), HorizontalAlignment = HorizontalAlignment.Stretch };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "settings-" + key);
         button.Click += async (_, _) =>
         {
             settings.Hide();

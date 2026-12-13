@@ -21,6 +21,7 @@ public static class ReportDialog
         foreach (var reason in Reasons) reasons.Items.Add(Strings.Get("Report" + reason));
         var details = new TextBox { Header = Strings.Get("ReportDetails"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 2000, Height = 96 };
         var block = new CheckBox { Content = Strings.Format("ReportAlsoBlock", member.Name), IsEnabled = member.PersonId is not null };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(block, "report-block");
         var note = new TextBlock { Text = Strings.Get("ReportNote"), Style = (Style)Application.Current.Resources["SecondaryTextStyle"], TextWrapping = TextWrapping.Wrap };
         var body = new StackPanel { Spacing = 12, Width = 380, Children = { note, reasons, details, block } };
         if (!await Dialogs.Ask(root, Strings.Format("ReportTitle", member.Name), body, Strings.Get("ReportSend"), destructive: true)) return;

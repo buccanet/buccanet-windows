@@ -33,6 +33,7 @@ public static class Dialogs
     public static async Task<string?> Prompt(XamlRoot root, string title, string header, string primary, string initial = "")
     {
         var field = new TextBox { Header = header, Text = initial, MaxLength = 200 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(field, "prompt-text");
         field.SelectAll();
         var dialog = new ContentDialog
         {

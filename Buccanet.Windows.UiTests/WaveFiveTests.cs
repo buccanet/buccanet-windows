@@ -1,0 +1,113 @@
+using FlaUI.Core.WindowsAPI;
+using Xunit;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>Wave 5 on screen: admins only seen by a member, disappearing messages, an event answered, @all, the safety
+/// number verified, report and block, and leaving the room.</summary>
+public sealed class WaveFiveTests
+{
+    [Fact]
+    public async Task Rooms()
+    {
+        using var scene = await Scene.StartAsync("w5-");
+        var app = scene.App;
+        await AdminsOnlyAsync(app, scene.Grace);
+        Steps.OpenRoom(app);
+        Disappearing(app);
+        EveryoneMention(app);
+        await EventAsync(app, scene.Grace, scene.RoomId);
+        Safety(app);
+        ReportAndBlock(app);
+        Leave(app);
+    }
+
+    /// <summary>In Grace's announcements room, where only admins write, the composer gives way to the sentence.</summary>
+    private static async Task AdminsOnlyAsync(AppRun app, SecondDevice grace)
+    {
+        var room = await grace.Client.CreateRoom("Announcements", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
+        await grace.Client.SetRoomSettings(room.RoomId, new Buccanet.Sdk.SettingsEdit(true, null, null));
+        var link = await grace.Client.CreateInvite(room.RoomId);
+        app.Click("join");
+        app.Type("prompt-text", link);
+        app.Click("PrimaryButton");
+        await grace.ApproveAllAsync(room.RoomId);
+        app.Select("room", e => AppRun.NameOf(e).Contains("Announcements"));
+        app.Find("admins-only");
+        app.Shot("01-admins-only");
+    }
+
+    private static void Disappearing(AppRun app)
+    {
+        app.Click("room-info");
+        app.Choose("disappearing-choice", "24 hours");
+        app.Click("CloseButton");
+        app.WaitNamed("timeline-note", "disappear", "24 hours");
+        app.Find("disappearing");
+        Steps.Send(app, "This one goes in a day");
+        app.Find("message", e => AppRun.NameOf(e).Contains("goes in a day") && e.FindFirstDescendant(cf => cf.ByAutomationId("timer-mark")) is not null);
+        app.Shot("02-disappearing");
+    }
+
+    private static void EveryoneMention(AppRun app)
+    {
+        app.Type("composer", "Heads up ");
+        app.Keys("composer", "@al");
+        app.WaitNamed("mentions");
+        app.Shot("03-mention-everyone");
+        app.Press(VirtualKeyShort.ENTER);
+        app.Press(VirtualKeyShort.ENTER, "composer");
+        app.WaitNamed("message", "Heads up", "@all");
+    }
+
+    /// <summary>An event proposed here, answered Going by Grace and Maybe by the person.</summary>
+    private static async Task EventAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        app.Click("attach");
+        app.Click("AttachEvent");
+        app.Type("event-title", "Launch party");
+        app.Click("PrimaryButton");
+        app.WaitNamed("event-name", "Launch party");
+        await grace.AnswerEventAsync(roomId, Buccanet.Sdk.RsvpAnswer.Going);
+        app.WaitNamed("EventGoing", "1");
+        app.Click("EventMaybe");
+        app.WaitNamed("EventMaybe", "1");
+        app.Shot("04-event");
+    }
+
+    private static void Safety(AppRun app)
+    {
+        app.Click("room-info");
+        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
+        app.Find("safety-number");
+        app.Shot("05-safety-number");
+        app.Click("safety-verified");
+        app.Click("CloseButton");
+        app.Click("room-info");
+        app.WaitNamed("member", "Grace", "verified");
+        app.Shot("06-verified");
+        app.Click("CloseButton");
+    }
+
+    private static void ReportAndBlock(AppRun app)
+    {
+        app.Click("room-info");
+        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
+        app.Click("MemberReport");
+        app.Click("report-block");
+        app.Shot("07-report");
+        app.Click("PrimaryButton");
+        app.Find("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("blocked")));
+        app.Shot("08-reported-blocked");
+    }
+
+    private static void Leave(AppRun app)
+    {
+        app.Click("room-info");
+        app.Click("RoomLeave");
+        app.Shot("09-leave-confirm");
+        app.Click("PrimaryButton");
+        app.Gone("room", e => AppRun.NameOf(e).Contains(Steps.Room));
+        app.Shot("10-left");
+    }
+}

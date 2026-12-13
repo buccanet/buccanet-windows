@@ -25,19 +25,20 @@ public sealed partial class RoomListView
         if (shown == _chipsShown) return;
         _chipsShown = shown;
         FilterChips.Children.Clear();
-        AddChip(Strings.Get("FilterAll"), RoomFilter.All, null);
-        AddChip(Strings.Get("FilterUnread"), RoomFilter.Unread, null);
-        AddChip(Strings.Get("FilterGroups"), RoomFilter.Groups, null);
-        foreach (var list in lists) AddChip(list.Name, RoomFilter.ForList(list.Id), list);
+        AddChip(Strings.Get("FilterAll"), RoomFilter.All, null, "filter-all");
+        AddChip(Strings.Get("FilterUnread"), RoomFilter.Unread, null, "filter-unread");
+        AddChip(Strings.Get("FilterGroups"), RoomFilter.Groups, null, "filter-groups");
+        foreach (var list in lists) AddChip(list.Name, RoomFilter.ForList(list.Id), list, "filter-list");
         var add = new Button { Content = new FontIcon { Glyph = Glyphs.Add, FontSize = 12 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
         ToolTipService.SetToolTip(add, Strings.Get("NewList"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(add, Strings.Get("NewList"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(add, "new-list");
         add.Click += async (_, _) => await CreateListAsync(null);
         FilterChips.Children.Add(add);
         FilterScroller.Visibility = _archive ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void AddChip(string label, RoomFilter filter, ChatList? list)
+    private void AddChip(string label, RoomFilter filter, ChatList? list, string automationId)
     {
         var chip = Chips.Choice(label, _filter == filter, () =>
         {
@@ -45,6 +46,7 @@ public sealed partial class RoomListView
             _chipsShown = "";
             Sync();
         });
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, automationId);
         if (list is not null) chip.ContextFlyout = ListMenu(list);
         FilterChips.Children.Add(chip);
     }
@@ -88,6 +90,7 @@ public sealed partial class RoomListView
         ArchivedEntry.Visibility = _archive || archived > 0 ? Visibility.Visible : Visibility.Collapsed;
         ArchivedGlyph.Glyph = _archive ? Glyphs.Previous : Glyphs.Archive;
         ArchivedLabel.Text = _archive ? Strings.Get("BackToRooms") : Strings.Format("ArchivedCount", archived);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ArchivedEntry, ArchivedLabel.Text);
     }
 
     private void OnArchivedEntry(object sender, RoutedEventArgs e)
@@ -134,9 +137,11 @@ public sealed partial class RoomListView
     private MenuFlyoutSubItem NotificationsMenu(RoomInfo room)
     {
         var sub = new MenuFlyoutSubItem { Text = Strings.Get("Notifications"), Icon = new FontIcon { Glyph = Glyphs.Bell } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(sub, "Notifications");
         foreach (var level in NotificationLevels.All)
         {
             var choice = new RadioMenuFlyoutItem { Text = NotificationLevels.Label(level), GroupName = "notifications", IsChecked = room.Notifications == level };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(choice, "notify-" + level);
             choice.Click += (_, _) => _context!.Try(() => Session.Client.SetRoomNotifications(room.RoomId, level));
             sub.Items.Add(choice);
         }
@@ -146,10 +151,12 @@ public sealed partial class RoomListView
     private MenuFlyoutSubItem ListsMenu(RoomInfo room)
     {
         var sub = new MenuFlyoutSubItem { Text = Strings.Get("AddToList"), Icon = new FontIcon { Glyph = Glyphs.List } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(sub, "AddToList");
         foreach (var list in Session.Rooms.Lists)
         {
             var member = room.Lists.Contains(list.Id);
             var toggle = new ToggleMenuFlyoutItem { Text = list.Name, IsChecked = member };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(toggle, "list-toggle");
             var lists = member ? room.Lists.Where(other => other != list.Id).ToArray() : [.. room.Lists, list.Id];
             toggle.Click += (_, _) => _context!.Try(() => Session.Client.SetRoomLists(room.RoomId, lists));
             sub.Items.Add(toggle);

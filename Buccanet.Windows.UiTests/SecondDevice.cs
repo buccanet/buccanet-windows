@@ -40,6 +40,35 @@ public sealed class SecondDevice
         return contacts.First(contact => contact.Name == name).PersonId;
     }
 
+    /// <summary>Lets in every device waiting to join a room this device administers, once one asks.</summary>
+    public async Task ApproveAllAsync(string roomId)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var waiting = await Client.PendingRequests(roomId);
+            foreach (var request in waiting) await Client.Approve(roomId, request.RequestId);
+            if (waiting.Length > 0) return;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException("Nobody asked to join.");
+    }
+
+    /// <summary>Answers the newest event of a room.</summary>
+    public async Task AnswerEventAsync(string roomId, RsvpAnswer answer)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var page = await Client.MessagesPage(roomId, null, 50);
+            if (page.Messages.LastOrDefault(m => m.Event is not null) is { } gathering)
+            {
+                await Client.Rsvp(roomId, gathering.Id, answer);
+                return;
+            }
+            await Task.Delay(500);
+        }
+        throw new TimeoutException("No event reached Grace.");
+    }
+
     /// <summary>Waits until a message with this text reaches the room, as one the person sent from a notification.</summary>
     public async Task<bool> SeesAsync(string roomId, string text)
     {

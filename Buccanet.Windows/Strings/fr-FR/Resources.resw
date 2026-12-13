@@ -1383,4 +1383,10 @@
   <data name="NavStarred.Content" xml:space="preserve">
     <value>Favoris</value>
   </data>
+  <data name="MemberRowVerified" xml:space="preserve">
+    <value>{0}, vérifié</value>
+  </data>
+  <data name="PeopleRemove" xml:space="preserve">
+    <value>Retirer {0}</value>
+  </data>
 </root>

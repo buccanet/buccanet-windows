@@ -1,0 +1,110 @@
+using FlaUI.Core.WindowsAPI;
+using Xunit;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>Wave 3 on screen: the room menu, unread marks, lists and filters, notification levels and defaults, the
+/// archive and its destination, and search inside a room.</summary>
+public sealed class WaveThreeTests
+{
+    private static bool IsRoom(FlaUI.Core.AutomationElements.AutomationElement e) => AppRun.NameOf(e).Contains(Steps.Room);
+
+    [Fact]
+    public async Task OrganisingAndFinding()
+    {
+        using var scene = await Scene.StartAsync("w3-");
+        var app = scene.App;
+        Steps.CreateGroup(app, "Other room");
+        PinAndMarks(app);
+        ListsAndFilters(app);
+        Steps.OpenRoom(app);
+        Notifications(app);
+        Archive(app);
+        SearchInRoom(app);
+    }
+
+    private static void RoomMenu(AppRun app, string item)
+    {
+        app.ContextMenuOnItem("room", IsRoom);
+        app.Click(item);
+    }
+
+    private static void PinAndMarks(AppRun app)
+    {
+        RoomMenu(app, "PinRoom");
+        app.Find("room-pinned");
+        RoomMenu(app, "MarkUnread");
+        app.Find("room-unread");
+        app.Shot("01-pinned-unread");
+        RoomMenu(app, "MarkRead");
+        app.Gone("room-unread");
+    }
+
+    /// <summary>A list made from the chips, the room added to it from its menu, and the chips filtering.</summary>
+    private static void ListsAndFilters(AppRun app)
+    {
+        app.Click("new-list");
+        app.Type("prompt-text", "Work");
+        app.Click("PrimaryButton");
+        app.WaitNamed("filter-list", "Work");
+        app.ContextMenuOnItem("room", IsRoom);
+        app.Expand("AddToList");
+        app.Click("list-toggle", e => AppRun.NameOf(e).Contains("Work"));
+        app.Click("filter-list");
+        app.Find("room", IsRoom);
+        app.Shot("02-list-filter");
+        app.Click("filter-unread");
+        app.Gone("room", IsRoom);
+        app.Shot("03-unread-filter");
+        app.Click("filter-all");
+        app.Find("room", IsRoom);
+    }
+
+    /// <summary>A room set off shows muted, and goes back to the default from its details; the defaults open in settings.</summary>
+    private static void Notifications(AppRun app)
+    {
+        app.ContextMenuOnItem("room", IsRoom);
+        app.Expand("Notifications");
+        app.Click("notify-Off");
+        app.Find("room-muted");
+        app.Shot("04-muted");
+        app.Click("room-info");
+        app.Click("NotifyUseDefault");
+        app.Click("CloseButton");
+        app.Gone("room-muted");
+        app.Click("more");
+        app.Click("menu-settings");
+        app.Click("settings-Notifications");
+        app.Find("PrimaryButton");
+        app.Shot("05-notification-defaults");
+        app.Click("PrimaryButton");
+    }
+
+    private static void Archive(AppRun app)
+    {
+        RoomMenu(app, "ArchiveRoom");
+        app.Gone("room", IsRoom);
+        app.WaitNamed("archived", "1");
+        app.Shot("06-archived-entry");
+        app.Click("nav-archived");
+        app.Find("room", IsRoom);
+        app.Shot("07-archive");
+        RoomMenu(app, "UnarchiveRoom");
+        app.Click("nav-rooms");
+        app.Find("room", IsRoom);
+    }
+
+    private static void SearchInRoom(AppRun app)
+    {
+        Steps.OpenRoom(app);
+        Steps.Send(app, "Hello again");
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.Type("room-search", "Hello");
+        app.Find("room-search-count", e => AppRun.NameOf(e) == "1 of 2");
+        app.Click("room-search-previous");
+        app.Find("room-search-count", e => AppRun.NameOf(e) == "2 of 2");
+        app.Find("DateJump");
+        app.Shot("08-room-search");
+        app.Press(VirtualKeyShort.ESCAPE);
+    }
+}

@@ -45,7 +45,7 @@
 
         <Border x:Name="MentionPanel" Grid.Row="1" Visibility="Collapsed" MaxHeight="220" CornerRadius="{StaticResource CardRadius}"
                 Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-            <ListView x:Name="MentionList" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnMentionClick" />
+            <ListView x:Name="MentionList" AutomationProperties.AutomationId="mentions" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnMentionClick" />
         </Border>
 
         <Grid x:Name="InputRow" Grid.Row="2" ColumnSpacing="{StaticResource Space2}">

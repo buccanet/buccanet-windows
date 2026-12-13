@@ -40,8 +40,10 @@ public static class MemberSheet
         body.Children.Add(Text(Strings.Get("SafetyNumber"), "BodyStrongTextBlockStyle"));
         body.Children.Add(Text(Strings.Format("SafetyExplain", member.Name), "SecondaryTextStyle"));
         var digits = new TextBlock { Text = RoomRules.SafetyGroups(number), FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 18, IsTextSelectionEnabled = true, LineHeight = 28 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(digits, "safety-number");
         body.Children.Add(digits);
         var verified = new ToggleSwitch { Header = Strings.Get("SafetyVerified"), IsOn = member.Verified };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(verified, "safety-verified");
         verified.Toggled += (_, _) => context.Try(() => context.Session.Client.SetVerified(member.DeviceId, verified.IsOn));
         body.Children.Add(verified);
     }

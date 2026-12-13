@@ -3,11 +3,11 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>Files the walk attaches: a small picture written as a BMP, and a text document.</summary>
 public static class TestFiles
 {
-    public static string Picture(string folder)
+    public static string Picture(string folder, string name = "sunset.bmp", int shift = 0)
     {
         const int width = 320;
         const int height = 200;
-        var path = Path.Combine(folder, "sunset.bmp");
+        var path = Path.Combine(folder, name);
         using var file = new BinaryWriter(File.Create(path));
         var row = width * 3;
         file.Write((byte)'B');
@@ -30,13 +30,17 @@ public static class TestFiles
         {
             for (var x = 0; x < width; x++)
             {
-                file.Write((byte)(80 + y / 2));
+                file.Write((byte)((80 + y / 2 + shift) % 256));
                 file.Write((byte)(60 + x / 4));
                 file.Write((byte)(200 - y / 3));
             }
         }
         return path;
     }
+
+    /// <summary>Several pictures of different colours, for an album.</summary>
+    public static string[] Pictures(string folder, int count) =>
+        Enumerable.Range(1, count).Select(i => Picture(folder, $"album-{i}.bmp", i * 60)).ToArray();
 
     public static string Document(string folder)
     {

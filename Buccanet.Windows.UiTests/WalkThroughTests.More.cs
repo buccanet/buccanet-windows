@@ -90,7 +90,7 @@ public sealed partial class WalkThroughTests
     /// <summary>Locking asks Windows Hello; a runner without Hello gets the app's sentence about setting it up.</summary>
     private static void Lock(AppRun app)
     {
-        app.ContextMenuOnItem("room", e => AppRun.NameOf(e).Contains(Room));
+        app.ContextMenuOnItem("room", e => AppRun.NameOf(e).Contains(Steps.Room));
         app.Click("LockRoom");
         if (NoticeSaying(app, "Windows Hello") is not null)
         {
@@ -111,7 +111,10 @@ public sealed partial class WalkThroughTests
         if (toast is null)
         {
             app.Shot("35-no-toast");
-            AppRun.Note("notification: no toast showed on the runner's desktop");
+            var history = ToastHistory.Texts();
+            AppRun.Note(history.Count == 0
+                ? "notification: no toast showed on the runner's desktop, and the notification history held none"
+                : "notification: no toast on screen; the history held: " + string.Join(" | ", history));
             return;
         }
         app.Shot("35-toast");

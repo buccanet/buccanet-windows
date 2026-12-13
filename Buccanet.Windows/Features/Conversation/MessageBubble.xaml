@@ -21,7 +21,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <CheckBox x:Name="SelectBox" MinWidth="32" VerticalAlignment="Center" Visibility="Collapsed" Click="OnSelectToggled" />
+        <CheckBox x:Name="SelectBox" AutomationProperties.AutomationId="select-box" MinWidth="32" VerticalAlignment="Center" Visibility="Collapsed" Checked="OnSelectToggled" Unchecked="OnSelectToggled" />
         <FontIcon x:Name="SwipeReplyIcon" Grid.Column="1" Glyph="&#xE97A;" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" />
         <Grid x:Name="Bubble" Grid.Column="1" MinWidth="64" HorizontalAlignment="Left">
             <Grid.RenderTransform>
@@ -59,10 +59,10 @@
                 <Grid x:Name="TextArea">
                     <RichTextBlock x:Name="Body" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
                     <StackPanel x:Name="Meta" Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                        <FontIcon x:Name="TimerMark" Glyph="&#xE916;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                        <FontIcon x:Name="PinMark" Glyph="&#xE718;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                        <FontIcon x:Name="StarMark" Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                        <TextBlock x:Name="EditedText" x:Uid="EditedLabel" Style="{StaticResource MetaTextStyle}" Visibility="Collapsed" />
+                        <FontIcon x:Name="TimerMark" AutomationProperties.AutomationId="timer-mark" Glyph="&#xE916;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <FontIcon x:Name="PinMark" AutomationProperties.AutomationId="pin-mark" Glyph="&#xE718;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <FontIcon x:Name="StarMark" AutomationProperties.AutomationId="starred" Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                        <TextBlock x:Name="EditedText" AutomationProperties.AutomationId="edited" x:Uid="EditedLabel" Style="{StaticResource MetaTextStyle}" Visibility="Collapsed" />
                         <TextBlock x:Name="TimeText" Style="{StaticResource MetaTextStyle}" />
                         <Grid x:Name="Ticks" Width="20" Visibility="Collapsed">
                             <FontIcon x:Name="PendingTick" Glyph="&#xE823;" FontSize="11" Foreground="{ThemeResource MetaBrush}" />

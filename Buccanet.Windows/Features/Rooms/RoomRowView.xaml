@@ -26,11 +26,11 @@
         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="{StaticResource Space1}">
             <TextBlock x:Name="TimeText" Style="{StaticResource MetaTextStyle}" HorizontalAlignment="Right" />
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right">
-                <TextBlock x:Name="MentionMark" Text="@" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" />
-                <FontIcon x:Name="LockIcon" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                <FontIcon x:Name="MutedIcon" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                <InfoBadge x:Name="UnreadBadge" Visibility="Collapsed" />
+                <TextBlock x:Name="MentionMark" AutomationProperties.AutomationId="room-mention" Text="@" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="LockIcon" AutomationProperties.AutomationId="room-locked" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="MutedIcon" AutomationProperties.AutomationId="room-muted" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <FontIcon x:Name="PinIcon" AutomationProperties.AutomationId="room-pinned" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <InfoBadge x:Name="UnreadBadge" AutomationProperties.AutomationId="room-unread" Visibility="Collapsed" />
             </StackPanel>
         </StackPanel>
     </Grid>

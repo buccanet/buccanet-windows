@@ -28,6 +28,7 @@ public sealed partial class EventCard : StackPanel
         MinWidth = 280;
         var info = gathering.Info;
         var title = new TextBlock { Text = info.Title, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], TextWrapping = TextWrapping.Wrap };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(title, "event-name");
         if (info.Cancelled) title.TextDecorations = global::Windows.UI.Text.TextDecorations.Strikethrough;
         Children.Add(title);
         Children.Add(Line(When(info)));
@@ -68,12 +69,20 @@ public sealed partial class EventCard : StackPanel
     private ToggleButton Answer(RsvpAnswer answer, string key, int count)
     {
         var button = new ToggleButton { Content = Strings.Format(key, count), IsChecked = _event.Mine == answer, Style = (Style)Application.Current.Resources["ChipStyle"] };
-        button.Click += (_, _) =>
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
+        button.Checked += (_, _) => Answer(answer);
+        button.Unchecked += (_, _) =>
         {
-            var chosen = _event.Mine == answer ? RsvpAnswer.None : answer;
-            _context.Try(async () => _changed(await _context.Session.Client.Rsvp(_message.RoomId, _message.Id, chosen)));
+            if (_event.Mine == answer) Answer(RsvpAnswer.None);
         };
         return button;
+    }
+
+    /// <summary>Answers the event; checking the current answer again, or clearing it, takes it back.</summary>
+    private void Answer(RsvpAnswer chosen)
+    {
+        if (chosen == _event.Mine) return;
+        _context.Try(async () => _changed(await _context.Session.Client.Rsvp(_message.RoomId, _message.Id, chosen)));
     }
 
     private StackPanel AuthorActions(RoomInfo room)

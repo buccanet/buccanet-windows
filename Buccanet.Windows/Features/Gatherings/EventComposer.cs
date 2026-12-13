@@ -18,6 +18,7 @@ public static class EventComposer
         var start = info is null ? DateTime.Now.Date.AddDays(1).AddHours(18) : Local(info.StartsAt);
         var end = info?.EndsAt is { } endText ? Local(endText) : (DateTime?)null;
         var title = new TextBox { Header = Strings.Get("EventName"), Text = info?.Title ?? "", MaxLength = 200 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(title, "event-title");
         var startDate = new CalendarDatePicker { Header = Strings.Get("EventStarts"), Date = start.Date };
         var startTime = new TimePicker { Time = start.TimeOfDay, MinuteIncrement = 5 };
         var hasEnd = new ToggleSwitch { Header = Strings.Get("EventHasEnd"), IsOn = end is not null };

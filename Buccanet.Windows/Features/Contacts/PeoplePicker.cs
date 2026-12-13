@@ -15,6 +15,7 @@ public sealed class PeoplePicker
     private readonly TextBox _search = new() { PlaceholderText = Strings.Get("PeopleSearch") };
     private readonly ListView _list;
     private readonly HashSet<string> _chosen = new();
+    private readonly StackPanel _chips = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
     private List<Person> _people = [];
 
     public PeoplePicker(bool several)
@@ -24,7 +25,8 @@ public sealed class PeoplePicker
         _search.TextChanged += (_, _) => Fill();
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_list, "people");
         _list.SelectionChanged += OnSelection;
-        View = new StackPanel { Spacing = 8, Width = 380, Children = { _search, _list } };
+        var chips = new ScrollViewer { Content = _chips, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollMode = ScrollMode.Disabled };
+        View = new StackPanel { Spacing = 8, Width = 380, Children = { chips, _search, _list } };
     }
 
     public UIElement View { get; }
@@ -60,6 +62,34 @@ public sealed class PeoplePicker
         if (_list.SelectionMode == ListViewSelectionMode.Single) _chosen.Clear();
         foreach (var added in e.AddedItems.OfType<ListViewItem>()) _chosen.Add((string)added.Tag);
         foreach (var removed in e.RemovedItems.OfType<ListViewItem>()) _chosen.Remove((string)removed.Tag);
+        ShowChips();
         ChoiceChanged?.Invoke();
+    }
+
+    /// <summary>The people chosen so far, each a chip that takes them out again.</summary>
+    private void ShowChips()
+    {
+        _chips.Children.Clear();
+        if (_list.SelectionMode != ListViewSelectionMode.Multiple) return;
+        foreach (var person in _people.Where(person => _chosen.Contains(person.PersonId)))
+        {
+            var chip = new Button { Style = (Style)Application.Current.Resources["ChipButtonStyle"] };
+            chip.Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children = { new TextBlock { Text = person.Name }, new FontIcon { Glyph = Design.Glyphs.Close, FontSize = 10 } },
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(chip, "person-chip");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(chip, Strings.Format("PeopleRemove", person.Name));
+            chip.Click += (_, _) =>
+            {
+                _chosen.Remove(person.PersonId);
+                Fill();
+                ShowChips();
+                ChoiceChanged?.Invoke();
+            };
+            _chips.Children.Add(chip);
+        }
     }
 }

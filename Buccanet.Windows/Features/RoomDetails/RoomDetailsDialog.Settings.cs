@@ -19,6 +19,7 @@ public sealed partial class RoomDetailsDialog
     {
         var panel = Section("RoomForMe");
         var levels = new RadioButtons { Header = Strings.Get("Notifications"), MaxColumns = 2 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(levels, "room-notifications");
         foreach (var level in NotificationLevels.All) levels.Items.Add(NotificationLevels.Label(level));
         levels.SelectedIndex = Array.IndexOf(NotificationLevels.All, _room.Notifications);
         levels.SelectionChanged += (_, _) =>
@@ -69,8 +70,10 @@ public sealed partial class RoomDetailsDialog
     {
         var panel = Section("RoomAdminSettings");
         var writers = new RadioButtons { Header = Strings.Get("RoomWhoWrites"), Items = { Strings.Get("RoomEveryoneWrites"), Strings.Get("RoomAdminsWrite") }, SelectedIndex = _room.AdminsOnly ? 1 : 0 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(writers, "who-writes");
         writers.SelectionChanged += (_, _) => Apply(new SettingsEdit(writers.SelectedIndex == 1, null, null));
         var disappearing = new RadioButtons { Header = Strings.Get("RoomDisappearing"), MaxColumns = 2 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(disappearing, "disappearing-choice");
         foreach (var secs in RoomRules.DisappearingChoices) disappearing.Items.Add(SystemTexts.Disappearing(secs));
         disappearing.SelectedIndex = Math.Max(0, Array.IndexOf(RoomRules.DisappearingChoices, _room.DisappearingSecs));
         disappearing.SelectionChanged += (_, _) => Apply(new SettingsEdit(null, RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)], null));

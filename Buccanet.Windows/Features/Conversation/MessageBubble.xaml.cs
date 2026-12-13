@@ -50,7 +50,7 @@ public sealed partial class MessageBubble : UserControl
         UnsupportedNote.Visibility = Shown(message.Unsupported);
         _reactions.Show(message);
         ShowSelection();
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, Spoken(message));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, Spoken(message, host.Room));
     }
 
     private void Place(bool own, RunPosition position)
@@ -189,11 +189,11 @@ public sealed partial class MessageBubble : UserControl
         SelectBox.IsChecked = selecting && _message is not null && _host!.IsSelected(_message.Id);
     }
 
-    /// <summary>What a screen reader says: who wrote it, the text, the time and how far it got.</summary>
-    private static string Spoken(ChatMessage message)
+    /// <summary>What a screen reader says: who wrote it, the text as shown without its style markers, the time, how far it got and the reactions.</summary>
+    private static string Spoken(ChatMessage message, RoomInfo? room)
     {
         var who = message.Own ? Strings.Get("You") : message.AuthorName;
-        var text = message.Deleted ? Strings.Get("MessageDeleted") : message.Text;
+        var text = message.Deleted ? Strings.Get("MessageDeleted") : string.Concat(MessageInlines.Spans(message, room).Select(span => span.Text));
         var when = TimeLabels.Local(message.At) is { } at ? TimeLabels.Clock(at, Strings.Culture) : "";
         var state = message.Own && message.Delivery is { } delivery ? Strings.Get("Delivery" + delivery) : "";
         var reactions = message.Reactions.Length == 0 ? "" : Strings.Format("SpokenReactions", string.Join(", ", message.Reactions.Select(r => $"{r.Emoji} {r.Count}")));

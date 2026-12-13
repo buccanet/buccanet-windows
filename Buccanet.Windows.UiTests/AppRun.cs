@@ -28,6 +28,9 @@ public sealed class AppRun : IDisposable
 
     public Window Window { get; }
 
+    /// <summary>What a scenario's screenshots start with, so scenarios keep apart in one folder.</summary>
+    public string Prefix { get; set; } = "";
+
     public static AppRun Start(string data, string? theme = null, string? language = null)
     {
         var exe = Environment.GetEnvironmentVariable("BUCCANET_APP") ?? throw new InvalidOperationException("BUCCANET_APP names the app to test.");
@@ -83,13 +86,13 @@ public sealed class AppRun : IDisposable
     {
         Front();
         var element = Find(id, where);
-        if (element.Patterns.Toggle.IsSupported)
-        {
-            element.Patterns.Toggle.Pattern.Toggle();
-        }
-        else if (element.Patterns.Invoke.IsSupported)
+        if (element.Patterns.Invoke.IsSupported)
         {
             element.Patterns.Invoke.Pattern.Invoke();
+        }
+        else if (element.Patterns.Toggle.IsSupported)
+        {
+            element.Patterns.Toggle.Pattern.Toggle();
         }
         else
         {
@@ -162,6 +165,14 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
+    /// <summary>Picks several files of one folder: the dialog goes to the folder, then takes their names in quotes.</summary>
+    public void PickFiles(IReadOnlyList<string> paths)
+    {
+        PickFile(Path.GetDirectoryName(paths[0])!);
+        Thread.Sleep(800);
+        PickFile(string.Join(' ', paths.Select(path => $"\"{Path.GetFileName(path)}\"")));
+    }
+
     private AutomationElement? FileNameField() =>
         _app.GetAllTopLevelWindows(_automation)
             .Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId("1148").And(cf.ByControlType(FlaUI.Core.Definitions.ControlType.Edit))))
@@ -177,6 +188,52 @@ public sealed class AppRun : IDisposable
 
     /// <summary>An element's name, or empty for an element that has none to give.</summary>
     public static string NameOf(AutomationElement element) => element.Properties.Name.ValueOrDefault ?? "";
+
+    /// <summary>Waits until no element of this id matches any more, as a message deleted or a room archived.</summary>
+    public void Gone(string id, Func<AutomationElement, bool>? where = null)
+    {
+        var gone = Retry.WhileTrue(() => Search(id, where) is not null, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (gone) return;
+        Shot("still-" + id);
+        throw new TimeoutException($"{id} stayed.");
+    }
+
+    /// <summary>Opens a submenu, as Notifications or Add to list in a room's menu.</summary>
+    public void Expand(string id)
+    {
+        Front();
+        Find(id).Patterns.ExpandCollapse.Pattern.Expand();
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Adds an item to a list's selection, as a room in the forward sheet or a person in the picker.</summary>
+    public void Choose(string listId, string itemName)
+    {
+        Front();
+        var item = Retry.WhileNull(() => Find(listId).FindFirstDescendant(cf => cf.ByName(itemName)), Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result
+            ?? throw new TimeoutException($"No {itemName} in {listId}.");
+        while (!item.Patterns.SelectionItem.IsSupported && item.Parent is { } parent) item = parent;
+        item.Patterns.SelectionItem.Pattern.AddToSelection();
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Types keys into the focused field, for what reacts to typing, as the mention picker.</summary>
+    public void Keys(string inField, string text)
+    {
+        Front();
+        Find(inField).Focus();
+        Keyboard.Press(VirtualKeyShort.END);
+        Keyboard.Type(text);
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Presses keys together in the app, as Ctrl+N or Alt+Down.</summary>
+    public void Chord(params VirtualKeyShort[] keys)
+    {
+        Front();
+        Keyboard.TypeSimultaneously(keys);
+        Wait.UntilInputIsProcessed();
+    }
 
     /// <summary>The texts the window shows now, to tell in outcomes.txt what a step met.</summary>
     public string Texts() => string.Join(" | ", Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
@@ -207,7 +264,7 @@ public sealed class AppRun : IDisposable
         Directory.CreateDirectory(folder);
         Front();
         Thread.Sleep(400);
-        Capture.Screen().ToFile(Path.Combine(folder, name + ".png"));
+        Capture.Screen().ToFile(Path.Combine(folder, Prefix + name + ".png"));
     }
 
     public void Dispose()

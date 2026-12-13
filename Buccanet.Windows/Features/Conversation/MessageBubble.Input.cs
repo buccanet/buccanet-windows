@@ -41,9 +41,11 @@ public sealed partial class MessageBubble
         _host?.QuickReact(_message);
     }
 
+    /// <summary>The box follows the selection; checking or clearing it by any input changes the selection once.</summary>
     private void OnSelectToggled(object sender, RoutedEventArgs e)
     {
-        if (_message is not null) _host?.ToggleSelected(_message);
+        if (_message is null || _host is null) return;
+        if ((SelectBox.IsChecked == true) != _host.IsSelected(_message.Id)) _host.ToggleSelected(_message);
     }
 
     private void OnRetry(object sender, RoutedEventArgs e)

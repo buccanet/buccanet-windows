@@ -126,7 +126,8 @@ public sealed partial class RoomDetailsDialog
             if (member.Admin) marks.Children.Add(new TextBlock { Text = Strings.Get("MemberAdmin"), Style = (Style)Application.Current.Resources["MetaTextStyle"] });
             var row = new Button { Content = marks, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(row, "member");
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, Strings.Format(member.Admin ? "MemberRowAdmin" : "MemberRow", member.Name));
+            var spoken = Strings.Format(member.Admin ? "MemberRowAdmin" : "MemberRow", member.Name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, member.Verified ? Strings.Format("MemberRowVerified", spoken) : spoken);
             row.Click += async (_, _) =>
             {
                 _dialog.Hide();
@@ -158,6 +159,7 @@ public sealed partial class RoomDetailsDialog
     private Button LeaveButton()
     {
         var leave = new Button { Content = Strings.Get("RoomLeave"), Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(leave, "RoomLeave");
         leave.Click += async (_, _) =>
         {
             var root = _dialog.XamlRoot;

@@ -17,6 +17,7 @@ public static class WallpaperDialog
         var mine = Bubble(Strings.Get("WallpaperPreviewOwn"), HorizontalAlignment.Right, null);
         preview.Children.Add(new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { theirs, mine } });
         var walls = Choices(Wallpapers.Backgrounds, look.Wallpaper, "WallpaperNone");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(walls, "wallpapers");
         var bubbles = Choices(Wallpapers.Bubbles, look.Bubble, "BubbleDefault");
         void Show()
         {

@@ -11,7 +11,6 @@ namespace Buccanet.Windows.UiTests;
 /// </summary>
 public sealed partial class WalkThroughTests
 {
-    private const string Room = "Launch plan";
     private readonly string _data = Path.Combine(Path.GetTempPath(), "buccanet-ui-" + Guid.NewGuid());
 
     [Fact]
@@ -21,10 +20,10 @@ public sealed partial class WalkThroughTests
         SecondDevice grace;
         using (var app = AppRun.Start(_data, "Light", "en-US"))
         {
-            Onboard(app);
-            CreateGroup(app);
-            SendFirstMessage(app);
-            (grace, roomId) = await BringInGraceAsync(app);
+            Steps.Onboard(app);
+            Steps.CreateGroup(app);
+            Steps.SendFirstMessage(app);
+            (grace, roomId) = await Steps.BringInGraceAsync(app);
             await ConversationAsync(app, grace, roomId);
             MessageInfo(app);
             await FromGraceAsync(app, grace, roomId);
@@ -41,84 +40,15 @@ public sealed partial class WalkThroughTests
         }
         using (var dark = AppRun.Start(_data, "Dark", "en-US"))
         {
-            OpenRoom(dark);
+            Steps.OpenRoom(dark);
             dark.Shot("40-dark");
         }
         using var french = AppRun.Start(_data, "Light", "fr-FR");
         Assert.Equal("Salons", AppRun.NameOf(french.Find("nav-rooms")));
-        OpenRoom(french);
+        Steps.OpenRoom(french);
         french.Shot("41-french");
     }
 
-    private static void Onboard(AppRun app)
-    {
-        app.Shot("01-onboarding");
-        app.Type("name", "Ada Lovelace");
-        app.Click("start");
-        app.Find("new-room");
-        app.Shot("02-rooms-empty");
-    }
-
-    /// <summary>The new group in its three steps: people, then name and photo, then settings.</summary>
-    private static void CreateGroup(AppRun app)
-    {
-        app.Click("new-room");
-        app.Find("people");
-        app.Shot("03-group-people");
-        app.Click("PrimaryButton");
-        app.Type("group-title", Room);
-        app.Shot("04-group-about");
-        app.Click("PrimaryButton");
-        app.Shot("05-group-settings");
-        app.Click("PrimaryButton");
-        Assert.Equal(Room, AppRun.NameOf(app.Find("room-title")));
-        app.WaitNamed("room", Room);
-        app.Shot("06-room-open");
-    }
-
-    /// <summary>The text shows at once and climbs to sent; the composer is empty again.</summary>
-    private static void SendFirstMessage(AppRun app)
-    {
-        app.Type("composer", "Hello from Windows");
-        app.Press(VirtualKeyShort.ENTER, "composer");
-        app.WaitNamed("message", "Hello from Windows", "sent");
-        Assert.Equal("", app.Value("composer"));
-        app.Shot("07-sent");
-    }
-
-    /// <summary>Grace asks to join from the invite link and the person lets her in from the room details.</summary>
-    private static async Task<(SecondDevice, string)> BringInGraceAsync(AppRun app)
-    {
-        app.Click("invite");
-        var link = app.Value("invite-text");
-        app.Shot("08-invite");
-        app.Click("CloseButton");
-        var grace = await SecondDevice.CreateAsync("Grace Hopper");
-        await grace.AskToJoinAsync(link);
-        LetIn(app);
-        var roomId = await grace.JoinedAsync();
-        return (grace, roomId);
-    }
-
-    private static void LetIn(AppRun app)
-    {
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            app.Click("room-info");
-            if (app.TryFind("RequestLetIn") is not null)
-            {
-                app.Shot("09-join-request");
-                app.Click("RequestLetIn");
-                app.Click("CloseButton");
-                return;
-            }
-            app.Click("CloseButton");
-            Thread.Sleep(1000);
-        }
-        throw new TimeoutException("Grace's join request never showed.");
-    }
-
-    /// <summary>Grace types, answers and reads: the status line, her bubble and the read ticks follow.</summary>
     private static async Task ConversationAsync(AppRun app, SecondDevice grace, string roomId)
     {
         await grace.Client.SetTyping(roomId, true);
@@ -216,9 +146,4 @@ public sealed partial class WalkThroughTests
         app.Maximize();
     }
 
-    private static void OpenRoom(AppRun app)
-    {
-        app.Select("room", e => AppRun.NameOf(e).Contains(Room));
-        app.WaitNamed("message", "Hello from Windows");
-    }
 }

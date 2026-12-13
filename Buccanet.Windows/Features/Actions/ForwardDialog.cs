@@ -18,6 +18,7 @@ public static class ForwardDialog
         var names = rooms.ToDictionary(room => room.RoomId, room => RoomNames.Of(room));
         var search = new TextBox { PlaceholderText = Strings.Get("ForwardSearch") };
         var list = new ListView { SelectionMode = ListViewSelectionMode.Multiple, MaxHeight = 360 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(list, "forward-rooms");
         var chosen = new HashSet<string>();
         void Fill()
         {
