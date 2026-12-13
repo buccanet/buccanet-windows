@@ -1,5 +1,6 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -36,12 +37,12 @@ public sealed partial class ConversationView
     {
         StrangerBar.IsOpen = room.Stranger;
         if (!room.Stranger) return;
-        var name = NameOf(room);
+        var name = RoomNames.Of(Session, room);
         StrangerBar.Title = Strings.Get("StrangerTitle");
         StrangerBar.Message = Strings.Format("StrangerBody", name);
     }
 
-    private static string NameOf(RoomInfo room) => Core.RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+
 
     private void OnStrangerAdd(object sender, RoutedEventArgs e)
     {
@@ -52,7 +53,7 @@ public sealed partial class ConversationView
     private async void OnStrangerBlock(object sender, RoutedEventArgs e)
     {
         if (Room is not { Peer: { } person } room) return;
-        var name = NameOf(room);
+        var name = RoomNames.Of(Session, room);
         var report = new CheckBox { Content = Strings.Get("StrangerAlsoReport") };
         var body = new StackPanel { Spacing = 12, Children = { new TextBlock { Text = Strings.Format("MemberBlockBody", name), TextWrapping = TextWrapping.Wrap }, report } };
         if (!await Dialogs.Ask(XamlRoot, Strings.Format("StrangerBlockTitle", name), body, Strings.Get("MemberBlock"), destructive: true)) return;

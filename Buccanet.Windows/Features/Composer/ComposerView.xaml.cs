@@ -1,6 +1,7 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -63,7 +64,7 @@ public sealed partial class ComposerView : UserControl
     {
         if (room.RoomId != _room?.RoomId) return;
         _room = room;
-        var name = RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+        var name = RoomNames.Of(Session, room);
         Input.PlaceholderText = Strings.Format(RoomPreview.IsGroup(room) ? "ComposerPlaceholderGroup" : "ComposerPlaceholderDirect", name);
         var writes = room.MayWrite;
         InputRow.Visibility = writes ? Visibility.Visible : Visibility.Collapsed;

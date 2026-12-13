@@ -3,6 +3,7 @@ using Buccanet.Windows.Core;
 using Buccanet.Windows.Design;
 using Buccanet.Windows.Features.Media;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -30,7 +31,7 @@ public sealed partial class RoomDetailsDialog
         _open = open;
         _dialog = new ContentDialog
         {
-            Title = RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom"),
+            Title = RoomNames.Of(context.Session, room),
             Content = new ScrollViewer { Content = _body, MaxHeight = 620 },
             CloseButtonText = Strings.Get("Close"),
             XamlRoot = root,
@@ -74,7 +75,7 @@ public sealed partial class RoomDetailsDialog
 
     private StackPanel Identity()
     {
-        var name = RoomDirectory.DisplayName(_room) ?? Strings.Get("UntitledRoom");
+        var name = RoomNames.Of(Session, _room);
         var picture = new PersonPicture { DisplayName = name, Width = 96, Height = 96 };
         _ = LoadPhoto(picture);
         var panel = new StackPanel { Spacing = 8, Children = { picture } };

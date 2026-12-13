@@ -194,6 +194,7 @@ public sealed class WalkThroughTests
         app.Click("MemberMessage");
         app.Find("stranger");
         app.Find("stranger-add");
+        app.WaitNamed("room-title", "Grace Hopper");
         app.Shot("21-stranger");
     }
 
@@ -211,7 +212,7 @@ public sealed class WalkThroughTests
 
     private static void OpenRoom(AppRun app)
     {
-        app.Click("room", e => (e.Name ?? "").Contains(Room));
+        app.Select("room", e => (e.Name ?? "").Contains(Room));
         app.WaitNamed("message", "Hello from Windows");
     }
 }

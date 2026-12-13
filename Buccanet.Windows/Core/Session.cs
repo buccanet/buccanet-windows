@@ -54,6 +54,9 @@ public sealed class Session
 
     public bool HasDevice => _store.Load() is not null;
 
+    /// <summary>The name of a room as the person reads it, or null for an untitled group.</summary>
+    public string? RoomName(RoomInfo room) => Rooms.DisplayName(room, Contacts);
+
     /// <summary>The app's local state folder, for the settings this device keeps to itself.</summary>
     public string LocalDirectory => _store.Directory;
 

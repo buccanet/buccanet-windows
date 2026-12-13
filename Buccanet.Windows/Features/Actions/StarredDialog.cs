@@ -1,6 +1,7 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -41,7 +42,7 @@ public static class StarredDialog
     private static Button Row(ChatMessage message, Session session)
     {
         var room = session.Rooms.Find(message.RoomId);
-        var where = room is null ? "" : " · " + (RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom"));
+        var where = room is null ? "" : " · " + (RoomNames.Of(session, room));
         var when = TimeLabels.Local(message.At) is { } at ? at.ToString("g", Strings.Culture) : "";
         var text = room?.Locked == true ? Strings.Get("PreviewLocked") : RoomPreview.OneLine(message.Text);
         var body = new StackPanel

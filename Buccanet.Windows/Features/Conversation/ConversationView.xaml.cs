@@ -3,6 +3,7 @@ using Buccanet.Windows.Core;
 using Buccanet.Windows.Design;
 using Buccanet.Windows.Features.Lock;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -129,7 +130,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     private void ShowHeader(RoomInfo room)
     {
-        var title = RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+        var title = RoomNames.Of(Session, room);
         RoomTitle.Text = title;
         HeaderAvatar.DisplayName = title;
         DisappearingIcon.Visibility = room.DisappearingSecs > 0 ? Visibility.Visible : Visibility.Collapsed;

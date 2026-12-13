@@ -22,7 +22,7 @@ public sealed partial class RoomRowView : UserControl
     {
         var changedRoom = _roomId != room.RoomId;
         _roomId = room.RoomId;
-        var title = RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+        var title = RoomNames.Of(session, room);
         TitleText.Text = title;
         Avatar.DisplayName = title;
         TimeText.Text = room.LastActivityMs == 0 ? "" : TimeLabels.RoomTime(TimeLabels.FromUnixMs(room.LastActivityMs), now, Strings.Culture, Strings.Get("Yesterday"));

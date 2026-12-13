@@ -1,6 +1,7 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Xaml;
@@ -14,15 +15,16 @@ public static class ForwardDialog
     public static async Task<string[]> ChooseAsync(Session session, XamlRoot root, int count)
     {
         var rooms = session.Rooms.All.Where(room => !room.Devices && room.MayWrite).ToList();
+        var names = rooms.ToDictionary(room => room.RoomId, room => RoomNames.Of(session, room));
         var search = new TextBox { PlaceholderText = Strings.Get("ForwardSearch") };
         var list = new ListView { SelectionMode = ListViewSelectionMode.Multiple, MaxHeight = 360 };
         var chosen = new HashSet<string>();
         void Fill()
         {
-            var shown = rooms.Where(room => Matches(room, search.Text)).ToList();
+            var shown = rooms.Where(room => Matches(names[room.RoomId], search.Text)).ToList();
             list.SelectionChanged -= OnSelection;
             list.Items.Clear();
-            foreach (var room in shown) list.Items.Add(new ListViewItem { Content = Name(room), Tag = room.RoomId });
+            foreach (var room in shown) list.Items.Add(new ListViewItem { Content = names[room.RoomId], Tag = room.RoomId });
             foreach (var item in list.Items.Cast<ListViewItem>().Where(item => chosen.Contains((string)item.Tag))) list.SelectedItems.Add(item);
             list.SelectionChanged += OnSelection;
         }
@@ -38,8 +40,6 @@ public static class ForwardDialog
         return await Dialogs.Ask(root, title, body, Strings.Get("ForwardSend")) ? chosen.ToArray() : [];
     }
 
-    private static string Name(RoomInfo room) => RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
-
-    private static bool Matches(RoomInfo room, string query) =>
-        query.Trim().Length == 0 || Name(room).Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase);
+    private static bool Matches(string name, string query) =>
+        query.Trim().Length == 0 || name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase);
 }

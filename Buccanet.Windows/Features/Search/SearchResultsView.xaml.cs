@@ -1,5 +1,6 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Core;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using TextRange = Buccanet.Sdk.TextRange;
@@ -56,7 +57,7 @@ public sealed partial class SearchResultsView : UserControl
             Sections.Children.Add(new TextBlock { Text = Strings.Get("SearchNothing"), Style = Shared("SecondaryTextStyle"), Margin = new Thickness(8, 16, 8, 0) });
             return;
         }
-        Section("SearchRooms", results.Rooms, room => Row(RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom"), null, () => RoomChosen?.Invoke(room.RoomId, null)));
+        Section("SearchRooms", results.Rooms, room => Row(RoomNames.Of(session, room), null, () => RoomChosen?.Invoke(room.RoomId, null)));
         Section("SearchContacts", results.Contacts, contact => Row(contact.Name, null, () => ContactChosen?.Invoke(contact.PersonId)));
         Section("SearchMessages", results.Messages.Take(MessagesShown).ToArray(), hit => MessageRow(hit, session));
     }
@@ -71,7 +72,7 @@ public sealed partial class SearchResultsView : UserControl
     private UIElement MessageRow(SearchHit hit, Session session)
     {
         var room = session.Rooms.Find(hit.Message.RoomId);
-        var roomName = room is null ? "" : RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+        var roomName = room is null ? "" : RoomNames.Of(session, room);
         var when = TimeLabels.Local(hit.Message.At) is { } at ? TimeLabels.RoomTime(at, DateTime.Now, Strings.Culture, Strings.Get("Yesterday")) : "";
         var title = $"{hit.Message.AuthorName} · {roomName}";
         void Open() => RoomChosen?.Invoke(hit.Message.RoomId, hit.Message.Id);

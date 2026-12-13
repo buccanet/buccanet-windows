@@ -129,6 +129,16 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
+    /// <summary>Selects the list item that holds an element, as a room row in the room list.</summary>
+    public void Select(string id, Func<AutomationElement, bool>? where = null)
+    {
+        Front();
+        var item = Find(id, where);
+        while (item is not null && !item.Patterns.SelectionItem.IsSupported) item = item.Parent;
+        (item ?? throw new InvalidOperationException($"{id} sits in no list.")).Patterns.SelectionItem.Pattern.Select();
+        Wait.UntilInputIsProcessed();
+    }
+
     public string Value(string id) => Find(id).Patterns.Value.Pattern.Value.Value;
 
     public void Resize(int width, int height)

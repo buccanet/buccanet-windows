@@ -1,6 +1,7 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Shell;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
 using Microsoft.UI.Dispatching;
@@ -71,7 +72,7 @@ public static class Toasts
     private static void ShowMessage(ChatMessage message)
     {
         var room = _context!.Session.Rooms.Find(message.RoomId);
-        var title = room is null ? message.AuthorName : RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom");
+        var title = room is null ? message.AuthorName : RoomNames.Of(_context!.Session, room);
         var locked = room?.Locked == true;
         var line = locked ? Strings.Get("NotificationLocked") : $"{message.AuthorName}: {Body(message)}";
         var lines = Lines.TryGetValue(message.RoomId, out var kept) ? kept : Lines[message.RoomId] = new();
@@ -110,7 +111,7 @@ public static class Toasts
         var builder = new AppNotificationBuilder()
             .AddArgument(RoomArgument, reaction.RoomId)
             .SetGroup(RoomRules.NotificationGroup(reaction.RoomId))
-            .AddText(room is null || locked ? Strings.Get("AppTitle") : RoomDirectory.DisplayName(room) ?? Strings.Get("UntitledRoom"))
+            .AddText(room is null || locked ? Strings.Get("AppTitle") : RoomNames.Of(_context!.Session, room))
             .AddText(text);
         AppNotificationManager.Default.Show(builder.BuildNotification());
     }
