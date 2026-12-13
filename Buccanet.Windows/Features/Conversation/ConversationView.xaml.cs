@@ -140,7 +140,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         HeaderAvatar.DisplayName = title;
         DisappearingIcon.Visibility = room.DisappearingSecs > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(DisappearingIcon, Strings.Format("DisappearingTooltip", SystemTexts.Disappearing(room.DisappearingSecs)));
-        InviteButton.Visibility = room.Admin && RoomPreview.IsGroup(room) ? Visibility.Visible : Visibility.Collapsed;
+        InviteButton.Visibility = room.Admin && RoomListPreview.IsGroup(room) ? Visibility.Visible : Visibility.Collapsed;
         ShowSubtitle(room);
         ShowStranger(room);
         ShowMentions(room);

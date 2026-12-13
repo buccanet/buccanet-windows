@@ -54,7 +54,7 @@ public sealed partial class RoomDetailsDialog
         _body.Children.Clear();
         _body.Children.Add(Identity());
         _body.Children.Add(Personal());
-        if (_room.Admin && RoomPreview.IsGroup(_room)) _body.Children.Add(AdminSettings());
+        if (_room.Admin && RoomListPreview.IsGroup(_room)) _body.Children.Add(AdminSettings());
         _body.Children.Add(SharedSection());
         _body.Children.Add(Members());
         if (_room.Admin) _body.Children.Add(Requests());
@@ -79,7 +79,7 @@ public sealed partial class RoomDetailsDialog
         var picture = new PersonPicture { DisplayName = name, Width = 96, Height = 96 };
         _ = LoadPhoto(picture);
         var panel = new StackPanel { Spacing = 8, Children = { picture } };
-        var editable = _room.Admin && RoomPreview.IsGroup(_room);
+        var editable = _room.Admin && RoomListPreview.IsGroup(_room);
         if (editable)
         {
             panel.Children.Add(new StackPanel

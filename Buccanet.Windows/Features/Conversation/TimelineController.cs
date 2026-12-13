@@ -185,7 +185,7 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     public void RoomChanged(RoomInfo room)
     {
         if (room.RoomId != Room?.RoomId) return;
-        var groupChanged = RoomPreview.IsGroup(room) != RoomPreview.IsGroup(Room);
+        var groupChanged = RoomListPreview.IsGroup(room) != RoomListPreview.IsGroup(Room);
         Room = room;
         if (groupChanged) Rebuild(new TimelineChange(TimelineChangeKind.Updated));
     }
@@ -273,7 +273,7 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         var change = _queued;
         _queued = null;
         if (change is null || Room is not { } room) return;
-        var rows = TimelineRows.Build(_loaded.Ordered, UnreadAfter, RoomPreview.IsGroup(room));
+        var rows = TimelineRows.Build(_loaded.Ordered, UnreadAfter, RoomListPreview.IsGroup(room));
         KeyedSync.Apply(Rows, rows, row => row.Key);
         Changed?.Invoke(change);
     }

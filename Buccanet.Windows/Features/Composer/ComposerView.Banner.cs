@@ -42,7 +42,7 @@ public sealed partial class ComposerView
         var editing = draft.Editing is not null;
         BannerGlyph.Glyph = editing ? Glyphs.Edit : Glyphs.Reply;
         BannerTitle.Text = editing ? Strings.Get("EditingBanner") : Strings.Format("ReplyingTo", quoted.Own ? Strings.Get("You") : quoted.AuthorName);
-        BannerText.Text = RoomPreview.OneLine(quoted.Text);
+        BannerText.Text = RoomListPreview.OneLine(quoted.Text);
         ShowSendButton();
     }
 

@@ -60,7 +60,7 @@ public static class MemberSheet
             openRoom(direct.RoomId);
         }));
         body.Children.Add(Action(Glyphs.Muted, member.Silenced ? "MemberUnsilence" : "MemberSilence", () => client.SetMemberSilenced(room.RoomId, member.DeviceId, !member.Silenced)));
-        if (room.Admin && RoomPreview.IsGroup(room))
+        if (room.Admin && RoomListPreview.IsGroup(room))
         {
             body.Children.Add(Action(Glyphs.People, member.Admin ? "MemberDismissAdmin" : "MemberMakeAdmin", () => client.SetAdmin(room.RoomId, member.DeviceId, !member.Admin)));
             body.Children.Add(Action(Glyphs.Leave, "MemberRemove", async () =>

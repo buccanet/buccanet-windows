@@ -18,7 +18,7 @@ public sealed partial class ConversationView
         _pinIndex = Math.Clamp(_pinIndex, 0, pins.Length - 1);
         var pin = pins[_pinIndex];
         PinnedAuthor.Text = pin.AuthorName;
-        PinnedText.Text = pin.Deleted ? Strings.Get("MessageDeleted") : RoomPreview.OneLine(pin.Excerpt);
+        PinnedText.Text = pin.Deleted ? Strings.Get("MessageDeleted") : RoomListPreview.OneLine(pin.Excerpt);
         PinnedCount.Text = pins.Length > 1 ? Strings.Format("PinnedCount", _pinIndex + 1, pins.Length) : "";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PinnedBar, Strings.Format("PinnedBarName", pin.AuthorName, PinnedText.Text));
     }

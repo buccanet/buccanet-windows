@@ -54,7 +54,7 @@ public sealed partial class RoomDetailsDialog
     /// <summary>Whether the room follows the default of its category, with a way back to it once it has its own level.</summary>
     private UIElement NotificationSource()
     {
-        var category = Strings.Get(RoomPreview.IsGroup(_room) ? "NotifyGroups" : "NotifyDirect");
+        var category = Strings.Get(RoomListPreview.IsGroup(_room) ? "NotifyGroups" : "NotifyDirect");
         if (!_room.NotificationsChosen) return new TextBlock { Text = Strings.Format("NotifyFollowsDefault", category), Style = (Style)Application.Current.Resources["MetaTextStyle"], TextWrapping = TextWrapping.Wrap };
         return Button("NotifyUseDefault", async () =>
         {

@@ -17,7 +17,7 @@ public sealed partial class ComposerView
 
     private void UpdateMentions()
     {
-        if (_room is not { } room || !RoomPreview.IsGroup(room))
+        if (_room is not { } room || !RoomListPreview.IsGroup(room))
         {
             HideMentions();
             return;

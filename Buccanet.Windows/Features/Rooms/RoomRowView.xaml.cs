@@ -26,7 +26,7 @@ public sealed partial class RoomRowView : UserControl
         TitleText.Text = title;
         Avatar.DisplayName = title;
         TimeText.Text = room.LastActivityMs == 0 ? "" : TimeLabels.RoomTime(TimeLabels.FromUnixMs(room.LastActivityMs), now, Strings.Culture, Strings.Get("Yesterday"));
-        ShowPreview(RoomPreview.For(room, session.VoiceDrafts.Length(room.RoomId)), room);
+        ShowPreview(RoomListPreview.For(room, session.VoiceDrafts.Length(room.RoomId)), room);
         ShowMarks(room);
         Describe(title, room);
         if (changedRoom) Avatar.ProfilePicture = null;

@@ -1431,4 +1431,40 @@
   <data name="VoiceInterrupted" xml:space="preserve">
     <value>L’enregistrement s’est arrêté car le micro n’est plus disponible. Ce qui a été enregistré est conservé, prêt à écouter ou à envoyer.</value>
   </data>
+  <data name="JoinNow" xml:space="preserve">
+    <value>Rejoindre</value>
+  </data>
+  <data name="JoinUnnamedGroup" xml:space="preserve">
+    <value>Un groupe sans nom</value>
+  </data>
+  <data name="JoinMembersOne" xml:space="preserve">
+    <value>{0} membre</value>
+  </data>
+  <data name="JoinMembersMany" xml:space="preserve">
+    <value>{0} membres</value>
+  </data>
+  <data name="JoinApproval" xml:space="preserve">
+    <value>Un administrateur vous fait entrer</value>
+  </data>
+  <data name="JoinApprovalDetail" xml:space="preserve">
+    <value>Votre demande attend qu’un administrateur du groupe l’accepte.</value>
+  </data>
+  <data name="JoinOpen" xml:space="preserve">
+    <value>Vous entrez tout de suite</value>
+  </data>
+  <data name="JoinOpenDetail" xml:space="preserve">
+    <value>Ce groupe accueille toute personne qui a le lien.</value>
+  </data>
+  <data name="JoinExpires" xml:space="preserve">
+    <value>Le lien fonctionne jusqu’au {0}</value>
+  </data>
+  <data name="JoinNote" xml:space="preserve">
+    <value>Rejoindre vous ajoute à ce groupe. Ses membres voient votre nom et ce que vous y envoyez.</value>
+  </data>
+  <data name="NoticeJoining" xml:space="preserve">
+    <value>Entrée en cours. Le salon apparaît dans un instant.</value>
+  </data>
+  <data name="FailureInviteExpired" xml:space="preserve">
+    <value>Ce lien a expiré ou un administrateur l’a révoqué. Demandez-en un nouveau à un membre du groupe.</value>
+  </data>
 </root>

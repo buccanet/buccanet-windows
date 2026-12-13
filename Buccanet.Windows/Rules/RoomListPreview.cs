@@ -28,7 +28,7 @@ public enum PreviewKind
 public sealed record Preview(PreviewKind Kind, bool Own, string Author, string Body);
 
 /// <summary>Chooses a room row's preview: a lock hides it, a draft shows before the last message, and media say what they are.</summary>
-public static class RoomPreview
+public static class RoomListPreview
 {
     /// <param name="voiceDraftMs">The length of a voice message the person recorded here and has not sent.</param>
     public static Preview For(RoomInfo room, ulong? voiceDraftMs = null)

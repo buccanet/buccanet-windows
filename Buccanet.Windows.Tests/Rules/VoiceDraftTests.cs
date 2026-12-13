@@ -10,11 +10,11 @@ public class VoiceDraftTests
     [Fact]
     public void AVoiceDraftShowsInTheRoomListWithItsLength()
     {
-        var preview = RoomPreview.For(Room(Message("1", 1, "")), 11_000);
+        var preview = RoomListPreview.For(Room(Message("1", 1, "")), 11_000);
         Assert.Equal(PreviewKind.VoiceDraft, preview.Kind);
         Assert.Equal("0:11", preview.Body);
-        Assert.Equal(PreviewKind.VoiceDraft, RoomPreview.For(Room(Message("1", 1, ""), draft: "half written"), 4_000).Kind);
-        Assert.Equal(PreviewKind.Locked, RoomPreview.For(Room(Message("1", 1, ""), locked: true), 4_000).Kind);
+        Assert.Equal(PreviewKind.VoiceDraft, RoomListPreview.For(Room(Message("1", 1, ""), draft: "half written"), 4_000).Kind);
+        Assert.Equal(PreviewKind.Locked, RoomListPreview.For(Room(Message("1", 1, ""), locked: true), 4_000).Kind);
     }
 
     [Fact]

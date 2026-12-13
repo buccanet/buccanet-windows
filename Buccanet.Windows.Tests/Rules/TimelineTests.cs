@@ -61,21 +61,21 @@ public class TimelineTests
     [Fact]
     public void PreviewsSayWhoWroteAndWhatItIs()
     {
-        var mine = RoomPreview.For(Room(Message("1", 1, "", own: true, text: "line one\nline two")));
+        var mine = RoomListPreview.For(Room(Message("1", 1, "", own: true, text: "line one\nline two")));
         Assert.True(mine.Own);
         Assert.Equal("line one line two", mine.Body);
-        var theirs = RoomPreview.For(Room(Message("1", 1, "", attachments: [Attachment(AttachmentKind.Image)])));
+        var theirs = RoomListPreview.For(Room(Message("1", 1, "", attachments: [Attachment(AttachmentKind.Image)])));
         Assert.Equal(PreviewKind.Photo, theirs.Kind);
         Assert.Equal("Ada", theirs.Author);
-        var direct = RoomPreview.For(Room(Message("1", 1, ""), peer: "person-a"));
+        var direct = RoomListPreview.For(Room(Message("1", 1, ""), peer: "person-a"));
         Assert.Equal("", direct.Author);
     }
 
     [Fact]
     public void ADraftAndALockReplaceThePreview()
     {
-        Assert.Equal(PreviewKind.Draft, RoomPreview.For(Room(Message("1", 1, ""), draft: "half written")).Kind);
-        Assert.Equal(PreviewKind.Locked, RoomPreview.For(Room(Message("1", 1, ""), draft: "x", locked: true)).Kind);
+        Assert.Equal(PreviewKind.Draft, RoomListPreview.For(Room(Message("1", 1, ""), draft: "half written")).Kind);
+        Assert.Equal(PreviewKind.Locked, RoomListPreview.For(Room(Message("1", 1, ""), draft: "x", locked: true)).Kind);
     }
 
     [Fact]

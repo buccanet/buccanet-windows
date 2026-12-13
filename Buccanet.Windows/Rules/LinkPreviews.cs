@@ -52,7 +52,7 @@ public static partial class LinkPreviews
     private static string? Clean(string? text, int length)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
-        var plain = RoomPreview.OneLine(WebUtility.HtmlDecode(text));
+        var plain = RoomListPreview.OneLine(WebUtility.HtmlDecode(text));
         return plain.Length <= length ? plain : plain[..length].TrimEnd() + "…";
     }
 

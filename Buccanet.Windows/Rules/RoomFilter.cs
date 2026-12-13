@@ -22,7 +22,7 @@ public sealed record RoomFilter(FilterKind Kind, string? ListId = null)
     public bool Matches(RoomInfo room) => Kind switch
     {
         FilterKind.Unread => IsUnread(room),
-        FilterKind.Groups => RoomPreview.IsGroup(room),
+        FilterKind.Groups => RoomListPreview.IsGroup(room),
         FilterKind.List => ListId is not null && room.Lists.Contains(ListId),
         _ => true,
     };

@@ -110,8 +110,8 @@ public static class Toasts
 
     private static string Body(ChatMessage message)
     {
-        var preview = RoomPreview.Kind(message);
-        if (message.Text.Trim().Length > 0) return RoomPreview.OneLine(message.Text);
+        var preview = RoomListPreview.Kind(message);
+        if (message.Text.Trim().Length > 0) return RoomListPreview.OneLine(message.Text);
         return Rooms.PreviewTexts.Line(new Preview(preview, false, "", ""), message);
     }
 
@@ -120,7 +120,7 @@ public static class Toasts
     {
         var room = _context?.Session.Rooms.Find(reaction.RoomId);
         var locked = room?.Locked == true;
-        var text = locked ? Strings.Get("NotificationLocked") : Strings.Format("NotificationReaction", reaction.Name, reaction.Emoji, RoomPreview.OneLine(reaction.Excerpt));
+        var text = locked ? Strings.Get("NotificationLocked") : Strings.Format("NotificationReaction", reaction.Name, reaction.Emoji, RoomListPreview.OneLine(reaction.Excerpt));
         var builder = new AppNotificationBuilder()
             .AddArgument(RoomArgument, reaction.RoomId)
             .SetGroup(RoomRules.NotificationGroup(reaction.RoomId))

@@ -136,10 +136,11 @@ public sealed class Session
         return room;
     }
 
-    public async Task JoinAsync(string link)
+    /// <summary>Asks to join from a link the person looked at; an open group lets them in without an admin.</summary>
+    public async Task JoinAsync(string link, bool approval)
     {
         await Client.Join(link);
-        _onUi(() => Notice?.Invoke(Core.Notice.Of("NoticeJoinRequested")));
+        _onUi(() => Notice?.Invoke(Core.Notice.Of(approval ? "NoticeJoinRequested" : "NoticeJoining")));
     }
 
     public async Task DecideAsync(PendingJoin request, bool approve)

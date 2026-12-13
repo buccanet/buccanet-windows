@@ -44,7 +44,7 @@ public static class StarredDialog
         var room = session.Rooms.Find(message.RoomId);
         var where = room is null ? "" : " · " + (RoomNames.Of(room));
         var when = TimeLabels.Local(message.At) is { } at ? at.ToString("g", Strings.Culture) : "";
-        var text = room?.Locked == true ? Strings.Get("PreviewLocked") : RoomPreview.OneLine(message.Text);
+        var text = room?.Locked == true ? Strings.Get("PreviewLocked") : RoomListPreview.OneLine(message.Text);
         var body = new StackPanel
         {
             Spacing = 2,

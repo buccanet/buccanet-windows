@@ -24,14 +24,21 @@ public sealed class WaveFiveTests
         Leave(app);
     }
 
-    /// <summary>In Grace's announcements room, where only admins write, the composer gives way to the sentence.</summary>
+    /// <summary>
+    /// The person pastes Grace's link to her announcements room and recognizes it before asking: its name, one member and
+    /// an admin who decides. Once in, where only admins write, the composer gives way to the sentence.
+    /// </summary>
     private static async Task<string> AdminsOnlyAsync(AppRun app, SecondDevice grace)
     {
         var room = await grace.Client.CreateRoom("Announcements", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
         await grace.Client.SetRoomSettings(room.RoomId, new Buccanet.Sdk.SettingsEdit(true, null, null));
         var link = await grace.Client.CreateInvite(room.RoomId);
         app.Click("join");
-        app.Type("prompt-text", link);
+        app.Type("join-link", link);
+        app.WaitNamed("join-name", "Announcements");
+        app.WaitNamed("join-members", "1 member");
+        app.Find("join-door");
+        app.Shot("00-join-preview");
         app.Click("PrimaryButton");
         await grace.ApproveAllAsync(room.RoomId);
         app.Select("room", e => AppRun.NameOf(e).Contains("Announcements"));

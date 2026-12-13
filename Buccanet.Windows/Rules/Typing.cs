@@ -37,7 +37,7 @@ public static class Typing
             .Where(doing)
             .Select(a => room.Members.FirstOrDefault(m => m.DeviceId == a.DeviceId))
             .Where(member => member is { Own: false })
-            .Select(member => RoomPreview.FirstName(member!.Name))
+            .Select(member => RoomListPreview.FirstName(member!.Name))
             .Distinct()
             .ToList();
 }

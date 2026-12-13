@@ -24,12 +24,11 @@ public sealed partial class RoomListView
 
     private async void OnJoin(object sender, RoutedEventArgs e)
     {
-        var link = await Dialogs.Prompt(XamlRoot, Strings.Get("JoinRoom"), Strings.Get("InviteLink"), Strings.Get("AskToJoin"));
-        if (link is null) return;
+        if (await JoinDialog.ShowAsync(Session, XamlRoot) is not { } chosen) return;
         JoinButton.IsEnabled = false;
         try
         {
-            await Session.JoinAsync(link);
+            await Session.JoinAsync(chosen.Link, chosen.Seen.Approval);
         }
         catch (Exception error)
         {

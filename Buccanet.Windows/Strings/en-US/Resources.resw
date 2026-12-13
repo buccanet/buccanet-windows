@@ -1431,4 +1431,40 @@
   <data name="VoiceInterrupted" xml:space="preserve">
     <value>Recording stopped because the microphone is no longer available. What was recorded is kept, ready to listen to or send.</value>
   </data>
+  <data name="JoinNow" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="JoinUnnamedGroup" xml:space="preserve">
+    <value>A group without a name</value>
+  </data>
+  <data name="JoinMembersOne" xml:space="preserve">
+    <value>{0} member</value>
+  </data>
+  <data name="JoinMembersMany" xml:space="preserve">
+    <value>{0} members</value>
+  </data>
+  <data name="JoinApproval" xml:space="preserve">
+    <value>An admin lets you in</value>
+  </data>
+  <data name="JoinApprovalDetail" xml:space="preserve">
+    <value>Your request waits until an admin of the group accepts it.</value>
+  </data>
+  <data name="JoinOpen" xml:space="preserve">
+    <value>You join right away</value>
+  </data>
+  <data name="JoinOpenDetail" xml:space="preserve">
+    <value>This group lets in anyone who has the link.</value>
+  </data>
+  <data name="JoinExpires" xml:space="preserve">
+    <value>The link works until {0}</value>
+  </data>
+  <data name="JoinNote" xml:space="preserve">
+    <value>Joining adds you to this group. Its members see your name and what you send there.</value>
+  </data>
+  <data name="NoticeJoining" xml:space="preserve">
+    <value>Joining. The room appears in a moment.</value>
+  </data>
+  <data name="FailureInviteExpired" xml:space="preserve">
+    <value>This link expired or an admin revoked it. Ask someone in the group for a new one.</value>
+  </data>
 </root>

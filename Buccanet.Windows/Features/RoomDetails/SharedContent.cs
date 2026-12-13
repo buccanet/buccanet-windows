@@ -82,7 +82,7 @@ public sealed class SharedContent(ShellContext context, string roomId, Action<st
         {
             Children =
             {
-                new TextBlock { Text = RoomPreview.OneLine(what), TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = RoomListPreview.OneLine(what), TextTrimming = TextTrimming.CharacterEllipsis },
                 new TextBlock { Text = $"{(message.Own ? Strings.Get("You") : message.AuthorName)} · {when}", Style = (Style)Application.Current.Resources["MetaTextStyle"] },
             },
         };
