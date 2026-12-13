@@ -20,7 +20,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="DraftLabel" x:Uid="DraftLabel" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource FailureBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="PreviewIcon" Grid.Column="1" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                <TextBlock x:Name="PreviewText" Grid.Column="2" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxLines="1" />
+                <TextBlock x:Name="PreviewText" AutomationProperties.AutomationId="room-preview" Grid.Column="2" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxLines="1" />
             </Grid>
         </StackPanel>
         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="{StaticResource Space1}">
@@ -30,7 +30,7 @@
                 <FontIcon x:Name="LockIcon" AutomationProperties.AutomationId="room-locked" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="MutedIcon" AutomationProperties.AutomationId="room-muted" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="PinIcon" AutomationProperties.AutomationId="room-pinned" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
-                <InfoBadge x:Name="UnreadBadge" AutomationProperties.AutomationId="room-unread" Visibility="Collapsed" />
+                <InfoBadge x:Name="UnreadBadge" AutomationProperties.AutomationId="room-unread" VerticalAlignment="Center" Visibility="Collapsed" />
             </StackPanel>
         </StackPanel>
     </Grid>

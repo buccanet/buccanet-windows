@@ -40,14 +40,19 @@ public sealed class WaveFiveTests
         return room.RoomId;
     }
 
-    /// <summary>With messages set to disappear after 30 seconds, Grace's message shows it, then leaves the room by itself.</summary>
+    /// <summary>
+    /// With messages set to disappear after 30 seconds, Grace's message shows it, then leaves the room by itself, and
+    /// the room list stops quoting it.
+    /// </summary>
     private static async Task ShortDisappearingAsync(AppRun app, SecondDevice grace, string roomId)
     {
         await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, 30, null));
         await grace.Client.QueueText(roomId, "Gone in thirty seconds");
         app.WaitNamed("message", "Gone in thirty seconds", "disappears");
+        app.Find("room-preview", e => AppRun.NameOf(e).Contains("Gone in thirty seconds"));
         app.Shot("01b-disappears-soon");
         app.Gone("message", e => AppRun.NameOf(e).Contains("Gone in thirty seconds"), TimeSpan.FromSeconds(90));
+        app.Gone("room-preview", e => AppRun.NameOf(e).Contains("Gone in thirty seconds"));
         app.Shot("01c-disappeared");
     }
 

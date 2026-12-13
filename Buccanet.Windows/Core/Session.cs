@@ -179,7 +179,8 @@ public sealed class Session
     {
         switch (clientEvent)
         {
-            case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
+            case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.MessagesRemoved
+                or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
                 QueueRoomsRefresh();
                 break;
             case ClientEvent.ContactsUpdated updated:

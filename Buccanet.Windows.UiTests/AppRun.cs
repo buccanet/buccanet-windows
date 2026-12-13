@@ -159,7 +159,20 @@ public sealed class AppRun : IDisposable
     }
 
     /// <summary>Picks a file in the system file dialog the app opened, by typing its full path.</summary>
+    /// <summary>
+    /// Picks one file and waits for the dialog to close, since the app's window refuses automation while a closing
+    /// modal dialog still owns it.
+    /// </summary>
     public void PickFile(string path)
+    {
+        EnterFileName(path);
+        var closed = Retry.WhileTrue(() => FileNameField() is not null, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (closed) return;
+        Shot("file-dialog-stayed");
+        throw new TimeoutException("The file dialog stayed open.");
+    }
+
+    private void EnterFileName(string path)
     {
         var name = Retry.WhileNull(FileNameField, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
         if (name is null)
@@ -173,11 +186,15 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
-    /// <summary>Picks several files of one folder: the dialog goes to the folder, then takes their names in quotes.</summary>
+    /// <summary>
+    /// Picks several files of one folder: the dialog goes to the folder, which empties its name field, then takes their
+    /// names in quotes.
+    /// </summary>
     public void PickFiles(IReadOnlyList<string> paths)
     {
-        PickFile(Path.GetDirectoryName(paths[0])!);
-        Thread.Sleep(800);
+        var folder = Path.GetDirectoryName(paths[0])!;
+        EnterFileName(folder);
+        Retry.WhileTrue(() => FileNameField()?.Patterns.Value.Pattern.Value.Value == folder, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true);
         PickFile(string.Join(' ', paths.Select(path => $"\"{Path.GetFileName(path)}\"")));
     }
 
