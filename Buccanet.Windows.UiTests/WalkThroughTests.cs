@@ -45,7 +45,7 @@ public sealed partial class WalkThroughTests
             dark.Shot("40-dark");
         }
         using var french = AppRun.Start(_data, "Light", "fr-FR");
-        Assert.Equal("Salons", french.Find("nav-rooms").Name);
+        Assert.Equal("Salons", AppRun.NameOf(french.Find("nav-rooms")));
         OpenRoom(french);
         french.Shot("41-french");
     }
@@ -71,7 +71,7 @@ public sealed partial class WalkThroughTests
         app.Click("PrimaryButton");
         app.Shot("05-group-settings");
         app.Click("PrimaryButton");
-        Assert.Equal(Room, app.Find("room-title").Name);
+        Assert.Equal(Room, AppRun.NameOf(app.Find("room-title")));
         app.WaitNamed("room", Room);
         app.Shot("06-room-open");
     }
@@ -162,7 +162,7 @@ public sealed partial class WalkThroughTests
         app.Shot("15-poll-composer");
         app.Click("PrimaryButton");
         app.WaitNamed("poll-option", "Pizza");
-        app.Find("poll-status", e => (e.Name ?? "").Contains("closes"));
+        app.Find("poll-status", e => AppRun.NameOf(e).Contains("closes"));
         app.Shot("16-poll");
     }
 
@@ -174,7 +174,7 @@ public sealed partial class WalkThroughTests
         app.Shot("17-search");
         app.Click("kind-Links");
         app.WaitNamed("search-result", "Grace");
-        Assert.Null(app.TryFind("search-result", e => (e.Name ?? "").Contains("from Windows")));
+        Assert.Null(app.TryFind("search-result", e => AppRun.NameOf(e).Contains("from Windows")));
         app.Shot("18-search-links");
         app.Press(VirtualKeyShort.ESCAPE);
     }
@@ -196,7 +196,7 @@ public sealed partial class WalkThroughTests
     private static void Stranger(AppRun app)
     {
         app.Click("room-info");
-        app.Click("member", e => (e.Name ?? "").Contains("Grace"));
+        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
         app.Click("MemberMessage");
         app.Find("stranger");
         app.Find("stranger-add");
@@ -218,7 +218,7 @@ public sealed partial class WalkThroughTests
 
     private static void OpenRoom(AppRun app)
     {
-        app.Select("room", e => (e.Name ?? "").Contains(Room));
+        app.Select("room", e => AppRun.NameOf(e).Contains(Room));
         app.WaitNamed("message", "Hello from Windows");
     }
 }

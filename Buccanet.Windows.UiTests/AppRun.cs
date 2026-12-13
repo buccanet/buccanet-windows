@@ -64,7 +64,7 @@ public sealed class AppRun : IDisposable
 
     /// <summary>Waits until an element of this id has a name containing every word given.</summary>
     public AutomationElement WaitNamed(string id, params string[] words) =>
-        Find(id, e => words.All(word => (e.Name ?? "").Contains(word, StringComparison.CurrentCultureIgnoreCase)));
+        Find(id, e => words.All(word => AppRun.NameOf(e).Contains(word, StringComparison.CurrentCultureIgnoreCase)));
 
     /// <summary>Fills the runner's screen and comes in front of its console, so input and screenshots reach the app.</summary>
     public void Maximize()
@@ -175,9 +175,12 @@ public sealed class AppRun : IDisposable
     public AutomationElement? TryWait(string id, Func<AutomationElement, bool>? where, TimeSpan patience) =>
         Retry.WhileNull(() => Search(id, where), patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
 
+    /// <summary>An element's name, or empty for an element that has none to give.</summary>
+    public static string NameOf(AutomationElement element) => element.Properties.Name.ValueOrDefault ?? "";
+
     /// <summary>The texts the window shows now, to tell in outcomes.txt what a step met.</summary>
     public string Texts() => string.Join(" | ", Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
-        .Select(text => text.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Take(60));
+        .Select(NameOf).Where(name => name.Length > 0).Take(60));
 
     /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
     public static void Note(string line)

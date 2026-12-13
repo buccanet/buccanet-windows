@@ -48,6 +48,9 @@
                 <conversation:ConversationView x:Name="Conversation" Grid.Column="1" />
             </Grid>
         </NavigationView>
-        <InfoBar x:Name="NoticeBar" AutomationProperties.AutomationId="notice" Margin="{StaticResource PanePadding}" MaxWidth="560" VerticalAlignment="Top" HorizontalAlignment="Center" IsOpen="False" Severity="Informational" />
+        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="560" Margin="0,0,0,96" CornerRadius="{StaticResource CardRadius}"
+                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+            <InfoBar x:Name="NoticeBar" AutomationProperties.AutomationId="notice" IsOpen="False" Severity="Informational" />
+        </Border>
     </Grid>
 </Window>

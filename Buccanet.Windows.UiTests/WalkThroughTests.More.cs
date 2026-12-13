@@ -90,7 +90,7 @@ public sealed partial class WalkThroughTests
     /// <summary>Locking asks Windows Hello; a runner without Hello gets the app's sentence about setting it up.</summary>
     private static void Lock(AppRun app)
     {
-        app.ContextMenuOnItem("room", e => (e.Name ?? "").Contains(Room));
+        app.ContextMenuOnItem("room", e => AppRun.NameOf(e).Contains(Room));
         app.Click("LockRoom");
         if (NoticeSaying(app, "Windows Hello") is not null)
         {
@@ -126,5 +126,5 @@ public sealed partial class WalkThroughTests
     }
 
     private static AutomationElement? NoticeSaying(AppRun app, string words) =>
-        app.TryWait("notice", e => e.FindAllDescendants().Any(d => (d.Name ?? "").Contains(words, StringComparison.OrdinalIgnoreCase)), Short);
+        app.TryWait("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains(words, StringComparison.OrdinalIgnoreCase)), Short);
 }
