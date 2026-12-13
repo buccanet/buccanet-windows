@@ -46,6 +46,7 @@ public sealed partial class RoomRowView : UserControl
     {
         PinIcon.Visibility = room.PinnedAtMs is null ? Visibility.Collapsed : Visibility.Visible;
         MutedIcon.Visibility = room.Notifications == NotificationLevel.Off ? Visibility.Visible : Visibility.Collapsed;
+        MentionsOnlyIcon.Visibility = room.Notifications == NotificationLevel.Mentions ? Visibility.Visible : Visibility.Collapsed;
         LockIcon.Visibility = room.Locked ? Visibility.Visible : Visibility.Collapsed;
         MentionMark.Visibility = room.UnreadMentions > 0 ? Visibility.Visible : Visibility.Collapsed;
         var unread = room.Unread > 0 || room.MarkedUnread;

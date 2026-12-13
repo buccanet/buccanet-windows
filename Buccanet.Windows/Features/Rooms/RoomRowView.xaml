@@ -29,6 +29,7 @@
                 <TextBlock x:Name="MentionMark" AutomationProperties.AutomationId="room-mention" Text="@" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="LockIcon" AutomationProperties.AutomationId="room-locked" Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <FontIcon x:Name="MutedIcon" AutomationProperties.AutomationId="room-muted" Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
+                <TextBlock x:Name="MentionsOnlyIcon" AutomationProperties.AutomationId="room-mentions-only" x:Uid="MentionsOnlyIcon" Text="@" FontSize="12" Foreground="{ThemeResource MetaBrush}" VerticalAlignment="Center" Visibility="Collapsed" />
                 <FontIcon x:Name="PinIcon" AutomationProperties.AutomationId="room-pinned" Glyph="&#xE718;" FontSize="12" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                 <InfoBadge x:Name="UnreadBadge" AutomationProperties.AutomationId="room-unread" VerticalAlignment="Center" Visibility="Collapsed" />
             </StackPanel>

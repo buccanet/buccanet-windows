@@ -67,6 +67,8 @@ public sealed class WaveThreeTests
         app.Expand("Notifications");
         app.Click("notify-Mentions");
         app.WaitNamed("room", Steps.Room, "mentions only");
+        app.Find("room-mentions-only");
+        app.Shot("04a-mentions-only");
         app.ContextMenuOnItem("room", IsRoom);
         app.Expand("Notifications");
         app.Click("notify-Off");

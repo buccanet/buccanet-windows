@@ -1542,4 +1542,7 @@
   <data name="SpokenMentionsOnly" xml:space="preserve">
     <value>mentions seulement</value>
   </data>
+  <data name="MentionsOnlyIcon.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mentions seulement</value>
+  </data>
 </root>
