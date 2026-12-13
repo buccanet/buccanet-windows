@@ -4,7 +4,8 @@ namespace Buccanet.Windows.UiTests;
 
 /// <summary>
 /// Wave 5 roles and room settings on screen: a member's sheet from the members list, an admin made and dismissed with
-/// the badge and the system lines following, and the admin renaming, describing and giving the room a photo.
+/// the badge and the system lines following, the person renaming, describing and giving the room a photo, and the
+/// lines a fellow admin's changes post in the room.
 /// </summary>
 public sealed class AdminTests
 {
@@ -15,8 +16,10 @@ public sealed class AdminTests
     {
         using var scene = await Scene.StartAsync("ad-");
         var app = scene.App;
-        Roles(app);
-        Settings(app, scene.Data);
+        MakeAdmin(app);
+        OwnSettings(app, scene.Data);
+        await FellowAdminAsync(app, scene.Grace, scene.RoomId);
+        DismissAdmin(app);
     }
 
     private static void OpenGrace(AppRun app)
@@ -26,8 +29,8 @@ public sealed class AdminTests
         app.Find("safety-number");
     }
 
-    /// <summary>Grace made admin shows the badge and the line; dismissed, both say so.</summary>
-    private static void Roles(AppRun app)
+    /// <summary>Grace made admin from her sheet: the line in the room and the badge in the members list.</summary>
+    private static void MakeAdmin(AppRun app)
     {
         OpenGrace(app);
         app.Find("MemberMakeAdmin");
@@ -39,18 +42,10 @@ public sealed class AdminTests
         app.WaitNamed("member", Grace, "admin");
         app.Shot("02-admin-badge");
         app.Click("CloseButton");
-        OpenGrace(app);
-        app.Click("MemberDismissAdmin");
-        app.Click("CloseButton");
-        app.WaitNamed("timeline-note", Grace, "no longer an admin");
-        app.Click("room-info");
-        app.Find("member", e => AppRun.NameOf(e) == Grace);
-        app.Shot("03-admin-dismissed");
-        app.Click("CloseButton");
     }
 
-    /// <summary>The admin renames the room, describes it and gives it a photo; each change posts its line.</summary>
-    private static void Settings(AppRun app, string folder)
+    /// <summary>The person renames the room, describes it and gives it a photo from room details.</summary>
+    private static void OwnSettings(AppRun app, string folder)
     {
         app.Click("room-info");
         app.Type("room-name-field", "Launch plan two");
@@ -59,11 +54,35 @@ public sealed class AdminTests
         app.WaitNamed("room-title", "Launch plan two");
         app.Click("RoomPhotoChange");
         app.PickFile(TestFiles.Picture(folder, "room-photo.bmp", 60));
-        app.Shot("04-room-settings");
+        app.Shot("03-room-settings");
         app.Click("CloseButton");
-        app.WaitNamed("timeline-note", "The room is now called Launch plan two");
+        app.WaitNamed("room", "Launch plan two");
+    }
+
+    /// <summary>Grace, now an admin, renames, describes and changes the photo: each change posts its line here.</summary>
+    private static async Task FellowAdminAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        await grace.AdminOfAsync(roomId);
+        await grace.Client.RenameRoom(roomId, "Launch plan three");
+        await grace.Client.SetRoomDescription(roomId, "Grace's plan");
+        await grace.Client.SetRoomPhoto(roomId, TestFiles.Pixel);
+        app.WaitNamed("timeline-note", "The room is now called Launch plan three");
         app.WaitNamed("timeline-note", "The description changed");
         app.WaitNamed("timeline-note", "The room photo changed");
-        app.Shot("05-setting-lines");
+        app.WaitNamed("room-title", "Launch plan three");
+        app.Shot("04-setting-lines");
+    }
+
+    /// <summary>Dismissed, Grace loses the badge and the room says so.</summary>
+    private static void DismissAdmin(AppRun app)
+    {
+        OpenGrace(app);
+        app.Click("MemberDismissAdmin");
+        app.Click("CloseButton");
+        app.WaitNamed("timeline-note", Grace, "no longer an admin");
+        app.Click("room-info");
+        app.Find("member", e => AppRun.NameOf(e) == Grace);
+        app.Shot("05-admin-dismissed");
+        app.Click("CloseButton");
     }
 }

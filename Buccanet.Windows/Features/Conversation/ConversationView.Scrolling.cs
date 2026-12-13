@@ -55,6 +55,17 @@ public sealed partial class ConversationView
         }
     }
 
+    /// <summary>
+    /// Leaving a room whose end the person had in view records it read at once: the pace only spares the core a call
+    /// per message while a burst arrives, and the person saw those messages.
+    /// </summary>
+    private void ReadBeforeLeaving()
+    {
+        if (_readPace is not { IsRunning: true } pace) return;
+        pace.Stop();
+        _ = MarkReadAsync();
+    }
+
     private async Task MarkReadAsync()
     {
         if (!WindowActive || !_atBottom || _timeline is null) return;

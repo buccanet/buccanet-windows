@@ -113,6 +113,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     private void LeaveRoom()
     {
+        ReadBeforeLeaving();
         if (_timeline?.Room is { } previous) Composer.Leave(previous.RoomId);
         EndSelection();
         CloseRoomSearch();

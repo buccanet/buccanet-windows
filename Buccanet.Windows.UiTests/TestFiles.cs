@@ -3,6 +3,9 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>Files the walk attaches: a small picture written as a BMP, and a text document.</summary>
 public static class TestFiles
 {
+    /// <summary>A one pixel PNG, the smallest picture a room photo accepts.</summary>
+    public static readonly byte[] Pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+
     public static string Picture(string folder, string name = "sunset.bmp", int shift = 0)
     {
         const int width = 320;

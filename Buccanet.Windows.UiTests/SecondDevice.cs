@@ -88,6 +88,17 @@ public sealed class SecondDevice
         return page.Messages.Last(m => m.Text == text).Id;
     }
 
+    /// <summary>Waits until Grace's device knows she is an admin of the room, as a promotion reaches it.</summary>
+    public async Task AdminOfAsync(string roomId)
+    {
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            if ((await Client.Rooms()).Any(room => room.RoomId == roomId && room.Admin)) return;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException("Grace never became an admin on her device.");
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>
