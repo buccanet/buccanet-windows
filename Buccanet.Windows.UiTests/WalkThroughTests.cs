@@ -9,7 +9,7 @@ namespace Buccanet.Windows.UiTests;
 /// Walks the main flows of waves 1 to 6 in the built app, as a person would, with a second member answering from
 /// the session code. Each step leaves a screenshot; the assertions read the UI tree.
 /// </summary>
-public sealed class WalkThroughTests
+public sealed partial class WalkThroughTests
 {
     private const string Room = "Launch plan";
     private readonly string _data = Path.Combine(Path.GetTempPath(), "buccanet-ui-" + Guid.NewGuid());
@@ -26,11 +26,17 @@ public sealed class WalkThroughTests
             SendFirstMessage(app);
             (grace, roomId) = await BringInGraceAsync(app);
             await ConversationAsync(app, grace, roomId);
+            MessageInfo(app);
+            await FromGraceAsync(app, grace, roomId);
             ReactAndReply(app);
             AskPoll(app);
             Search(app);
             DetailsAndSettings(app);
+            Attachments(app);
+            Voice(app);
+            Lock(app);
             Stranger(app);
+            await NotificationAsync(app, grace, roomId);
             Narrow(app);
         }
         using (var dark = AppRun.Start(_data, "Dark", "en-US"))

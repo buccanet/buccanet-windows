@@ -15,7 +15,9 @@ public sealed partial class ContactCard : StackPanel
         MinWidth = 240;
         var picture = new PersonPicture { DisplayName = shared.Name, Width = 40, Height = 40 };
         var kind = Strings.Get(shared.Kind == DeviceKind.Agent ? "MemberAgent" : "MemberPerson");
-        var who = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(shared.Name, "BodyStrongTextBlockStyle"), Text(kind, "MetaTextStyle") } };
+        var name = Text(shared.Name, "BodyStrongTextBlockStyle");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(name, "contact-name");
+        var who = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, Text(kind, "MetaTextStyle") } };
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { picture, who } });
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var known = context.Session.Contacts.Any(contact => contact.PersonId == shared.PersonId);
@@ -35,6 +37,7 @@ public sealed partial class ContactCard : StackPanel
     private static Button Action(string key, Action run)
     {
         var button = new Button { Content = Strings.Get(key) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
         button.Click += (_, _) => run();
         return button;
     }

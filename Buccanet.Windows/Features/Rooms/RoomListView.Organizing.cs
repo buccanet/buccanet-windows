@@ -52,12 +52,12 @@ public sealed partial class RoomListView
     private MenuFlyout ListMenu(ChatList list)
     {
         var menu = new MenuFlyout();
-        menu.Items.Add(Item(Strings.Get("RenameList"), Glyphs.Edit, async () =>
+        menu.Items.Add(Item("RenameList", Glyphs.Edit, async () =>
         {
             var name = await Dialogs.Prompt(XamlRoot, Strings.Get("RenameList"), Strings.Get("ListName"), Strings.Get("Save"), list.Name);
             if (name is not null) await Session.Client.RenameList(list.Id, name);
         }));
-        menu.Items.Add(Item(Strings.Get("DeleteList"), Glyphs.Delete, async () =>
+        menu.Items.Add(Item("DeleteList", Glyphs.Delete, async () =>
         {
             var body = Strings.Format("DeleteListBody", list.Name);
             if (await Dialogs.Ask(XamlRoot, Strings.Get("DeleteList"), body, Strings.Get("Delete"), destructive: true)) await Session.Client.DeleteList(list.Id);
@@ -115,17 +115,17 @@ public sealed partial class RoomListView
         var client = Session.Client;
         var id = room.RoomId;
         var pinned = room.PinnedAtMs is not null;
-        menu.Items.Add(Item(Strings.Get(pinned ? "UnpinRoom" : "PinRoom"), pinned ? Glyphs.Unpin : Glyphs.Pin, () => client.SetRoomPinned(id, !pinned)));
-        menu.Items.Add(Item(Strings.Get(room.Archived ? "UnarchiveRoom" : "ArchiveRoom"), Glyphs.Archive, () => client.SetArchived(id, !room.Archived)));
+        menu.Items.Add(Item(pinned ? "UnpinRoom" : "PinRoom", pinned ? Glyphs.Unpin : Glyphs.Pin, () => client.SetRoomPinned(id, !pinned)));
+        menu.Items.Add(Item(room.Archived ? "UnarchiveRoom" : "ArchiveRoom", Glyphs.Archive, () => client.SetArchived(id, !room.Archived)));
         var unread = RoomFilter.IsUnread(room);
-        menu.Items.Add(Item(Strings.Get(unread ? "MarkRead" : "MarkUnread"), unread ? Glyphs.MarkRead : Glyphs.MarkUnread, async () =>
+        menu.Items.Add(Item(unread ? "MarkRead" : "MarkUnread", unread ? Glyphs.MarkRead : Glyphs.MarkUnread, async () =>
         {
             await client.SetMarkedUnread(id, !unread);
             if (unread && room.LastSeq > 0) await client.MarkRead(id, room.LastSeq);
         }));
         menu.Items.Add(NotificationsMenu(room));
         menu.Items.Add(ListsMenu(room));
-        menu.Items.Add(Item(Strings.Get(room.Locked ? "UnlockRoom" : "LockRoom"), room.Locked ? Glyphs.Unlock : Glyphs.Lock, async () =>
+        menu.Items.Add(Item(room.Locked ? "UnlockRoom" : "LockRoom", room.Locked ? Glyphs.Unlock : Glyphs.Lock, async () =>
         {
             if (await ChatLock.VerifyAsync(_context!, room.Locked ? "LockReasonUnlock" : "LockReasonLock")) await client.SetRoomLocked(id, !room.Locked);
         }));
@@ -161,9 +161,10 @@ public sealed partial class RoomListView
         return sub;
     }
 
-    private MenuFlyoutItem Item(string text, string glyph, Func<Task> action)
+    private MenuFlyoutItem Item(string key, string glyph, Func<Task> action)
     {
-        var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+        var item = new MenuFlyoutItem { Text = Strings.Get(key), Icon = new FontIcon { Glyph = glyph } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(item, key);
         item.Click += (_, _) => _context!.Try(action);
         return item;
     }

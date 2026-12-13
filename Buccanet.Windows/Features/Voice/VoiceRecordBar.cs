@@ -193,6 +193,7 @@ public sealed partial class VoiceRecordBar : Grid
     private static Button Command(string glyph, string key, Action action)
     {
         var button = new Button { Content = new FontIcon { Glyph = glyph, FontSize = 16 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, key);
         ToolTipService.SetToolTip(button, Strings.Get(key));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Get(key));
         button.Click += (_, _) => action();

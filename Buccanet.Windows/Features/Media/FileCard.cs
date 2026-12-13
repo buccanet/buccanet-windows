@@ -23,6 +23,7 @@ public sealed partial class FileCard : Button
         HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         MinWidth = 240;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "file-card");
         var name = file.Name ?? Strings.Get("KindFile");
         var moving = file.State is TransferState.Uploading or TransferState.Downloading;
         var detail = moving

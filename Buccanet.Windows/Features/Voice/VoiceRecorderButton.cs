@@ -27,6 +27,7 @@ public sealed partial class VoiceRecorderButton : Button
         AddHandler(PointerReleasedEvent, new PointerEventHandler(OnReleased), true);
         AddHandler(PointerCanceledEvent, new PointerEventHandler(OnReleased), true);
         Click += OnClick;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "voice");
     }
 
     public event Action? HoldStarted;

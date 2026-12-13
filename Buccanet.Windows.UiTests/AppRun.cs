@@ -139,6 +139,50 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
+    /// <summary>Opens the context menu of the list item that holds an element, with the Menu key.</summary>
+    public void ContextMenuOnItem(string id, Func<AutomationElement, bool>? where = null)
+    {
+        var item = Find(id, where);
+        while (item is not null && !item.Patterns.SelectionItem.IsSupported) item = item.Parent;
+        ContextMenu(item ?? throw new InvalidOperationException($"{id} sits in no list."));
+    }
+
+    /// <summary>Picks a file in the system file dialog the app opened, by typing its full path.</summary>
+    public void PickFile(string path)
+    {
+        var name = Retry.WhileNull(FileNameField, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (name is null)
+        {
+            Shot("missing-file-dialog");
+            throw new TimeoutException("The file dialog never opened.");
+        }
+        name.Patterns.Value.Pattern.SetValue(path);
+        name.Focus();
+        Keyboard.Press(VirtualKeyShort.ENTER);
+        Wait.UntilInputIsProcessed();
+    }
+
+    private AutomationElement? FileNameField() =>
+        _app.GetAllTopLevelWindows(_automation)
+            .Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId("1148").And(cf.ByControlType(FlaUI.Core.Definitions.ControlType.Edit))))
+            .FirstOrDefault(field => field is not null);
+
+    /// <summary>An element anywhere on the desktop whose name is exactly this, as the text of a notification.</summary>
+    public AutomationElement? OnDesktop(string name, TimeSpan patience) =>
+        Retry.WhileNull(() => _automation.GetDesktop().FindFirstDescendant(cf => cf.ByName(name)), patience, TimeSpan.FromMilliseconds(500), throwOnTimeout: false, ignoreException: true).Result;
+
+    /// <summary>Waits for an element without failing, for what depends on the runner, as a microphone.</summary>
+    public AutomationElement? TryWait(string id, Func<AutomationElement, bool>? where, TimeSpan patience) =>
+        Retry.WhileNull(() => Search(id, where), patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+
+    /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
+    public static void Note(string line)
+    {
+        var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
+        Directory.CreateDirectory(folder);
+        File.AppendAllText(Path.Combine(folder, "outcomes.txt"), line + Environment.NewLine);
+    }
+
     public string Value(string id) => Find(id).Patterns.Value.Pattern.Value.Value;
 
     public void Resize(int width, int height)

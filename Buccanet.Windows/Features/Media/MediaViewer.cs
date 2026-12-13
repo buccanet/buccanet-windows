@@ -55,6 +55,7 @@ public sealed class MediaViewer
     private void Show(XamlRoot root)
     {
         _zoom.Content = _image;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_image, "viewer-image");
         _root.Children.Add(_zoom);
         _root.Children.Add(_player);
         _root.Children.Add(Toolbar());
@@ -90,7 +91,9 @@ public sealed class MediaViewer
         bar.Children.Add(_counter);
         bar.Children.Add(Command(Glyphs.Save, "ViewerSave", async () => await SaveAsync()));
         bar.Children.Add(Command(Glyphs.Share, "ViewerShare", Share));
-        bar.Children.Add(Command(Glyphs.Close, "ViewerClose", Close));
+        var close = Command(Glyphs.Close, "ViewerClose", Close);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(close, "viewer-close");
+        bar.Children.Add(close);
         return new Grid { Padding = new Thickness(16, 12, 16, 12), VerticalAlignment = VerticalAlignment.Top, Children = { bar } };
     }
 

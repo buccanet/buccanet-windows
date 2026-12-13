@@ -33,6 +33,25 @@ public sealed class SecondDevice
 
     public async Task AskToJoinAsync(string link) => await Client.Join(link);
 
+    /// <summary>Adds another device's person as a contact through its contact link; returns the person id.</summary>
+    public async Task<string> AddContactAsync(SecondDevice other, string name)
+    {
+        var contacts = await Client.AddContactLink(await other.Client.ContactLink());
+        return contacts.First(contact => contact.Name == name).PersonId;
+    }
+
+    /// <summary>Waits until a message with this text reaches the room, as one the person sent from a notification.</summary>
+    public async Task<bool> SeesAsync(string roomId, string text)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var page = await Client.MessagesPage(roomId, null, 50);
+            if (page.Messages.Any(m => m.Text == text)) return true;
+            await Task.Delay(500);
+        }
+        return false;
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>

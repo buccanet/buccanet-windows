@@ -56,11 +56,14 @@ public sealed class MessageInfoDialog
         var line = new Grid { Margin = new Thickness(8, 2, 0, 2), ColumnSpacing = 12 };
         line.ColumnDefinitions.Add(new ColumnDefinition());
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        line.Children.Add(new TextBlock { Text = receipt.Name });
+        var name = new TextBlock { Text = receipt.Name };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(name, "receipt");
+        line.Children.Add(name);
         var at = receipt.Read ? receipt.ReadAtMs : receipt.Received ? receipt.ReceivedAtMs : null;
         if (at is { } ms)
         {
             var when = new TextBlock { Text = Rules.TimeLabels.FromUnixMs(ms).ToString("g", Strings.Culture), Style = (Style)Application.Current.Resources["MetaTextStyle"] };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(when, "receipt-time");
             Grid.SetColumn(when, 1);
             line.Children.Add(when);
         }

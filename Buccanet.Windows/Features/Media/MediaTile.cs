@@ -31,6 +31,7 @@ public sealed partial class MediaTile : Button
         CornerRadius = new CornerRadius(6);
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "media-tile");
         var root = new Grid { Background = (Brush)Application.Current.Resources["QuoteBrush"] };
         root.Children.Add(_image);
         root.Children.Add(_overlay);
