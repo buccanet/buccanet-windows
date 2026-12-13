@@ -133,6 +133,9 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         Rebuild(new TimelineChange(TimelineChangeKind.Newer));
     }
 
+    /// <summary>Whether a message is among the loaded ones.</summary>
+    public bool Holds(string messageId) => _loaded.Find(messageId) is not null;
+
     /// <summary>Makes sure a message is loaded, reloading the window around it when it is not; false when it is gone.</summary>
     public async Task<bool> EnsureLoadedAsync(string messageId)
     {

@@ -148,16 +148,22 @@ public sealed partial class ConversationView
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(JumpButton, name);
     }
 
-    /// <summary>Jumps to a message, loading the window around it when needed, and highlights it briefly.</summary>
+    /// <summary>
+    /// Jumps to a message and highlights it briefly. A message outside the loaded window loads the page that holds it;
+    /// the new rows settle on it as their target, so the view lands there once they are laid out.
+    /// </summary>
     private async Task RevealAsync(string messageId)
     {
         if (_timeline is null) return;
-        if (!await _timeline.EnsureLoadedAsync(messageId))
+        if (_timeline.Holds(messageId))
         {
-            Context.ShowNotice(Strings.Get("MessageUnavailable"));
+            AfterLayout(() => Reveal(messageId, flash: true));
             return;
         }
-        AfterLayout(() => Reveal(messageId, flash: true));
+        _target = messageId;
+        if (await _timeline.EnsureLoadedAsync(messageId)) return;
+        _target = null;
+        Context.ShowNotice(Strings.Get("MessageUnavailable"));
     }
 
     private void Reveal(string messageId, bool flash)
