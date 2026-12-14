@@ -14,8 +14,11 @@ public sealed record DraftState(string Text, int SelectionStart, int SelectionLe
 {
     public static readonly DraftState Empty = new("", 0, 0, null, null);
 
-    /// <summary>The id of the message the draft answers, when that message can still be answered.</summary>
-    public string? ReplyId => ReplyTo is { Available: true, Deleted: false } quote ? quote.Id : null;
+    /// <summary>
+    /// The id of the message the draft answers, when it can still be answered: held here, or in the room a private
+    /// reply brought it from.
+    /// </summary>
+    public string? ReplyId => ReplyTo is { } quote && Quotes.Leads(quote) ? quote.Id : null;
 }
 
 /// <summary>Drafts kept per room, handed to the core at a measured pace, and the typing signal while the person writes.</summary>

@@ -93,6 +93,21 @@ public sealed partial class RoomListView
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ArchivedEntry, ArchivedLabel.Text);
     }
 
+    /// <summary>Invitations waiting for an answer show above the list with their count, until each is answered.</summary>
+    private void ShowInvitationsEntry()
+    {
+        var count = Session.Invitations.Count;
+        InvitationsEntry.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        InvitationsLabel.Text = Strings.Get("Invitations");
+        InvitationsBadge.Value = count;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(InvitationsEntry, Strings.Format(count == 1 ? "InvitationsOne" : "InvitationsMany", count));
+    }
+
+    private async void OnInvitationsEntry(object sender, RoutedEventArgs e)
+    {
+        if (_context is not null) await InvitationsDialog.ShowAsync(_context, XamlRoot);
+    }
+
     private void OnArchivedEntry(object sender, RoutedEventArgs e)
     {
         ShowArchive(!_archive);

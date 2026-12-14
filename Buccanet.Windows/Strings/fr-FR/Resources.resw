@@ -1563,4 +1563,31 @@
   <data name="ActionReplyPrivately" xml:space="preserve">
     <value>Répondre en privé</value>
   </data>
+  <data name="Invitations" xml:space="preserve">
+    <value>Invitations</value>
+  </data>
+  <data name="InvitationsOne" xml:space="preserve">
+    <value>1 invitation attend une réponse</value>
+  </data>
+  <data name="InvitationsMany" xml:space="preserve">
+    <value>{0} invitations attendent une réponse</value>
+  </data>
+  <data name="InvitationsNone" xml:space="preserve">
+    <value>Aucune invitation n’attend de réponse.</value>
+  </data>
+  <data name="InvitationRoom" xml:space="preserve">
+    <value>{0} vous invite dans {1}</value>
+  </data>
+  <data name="InvitationDirect" xml:space="preserve">
+    <value>{0} veut discuter avec vous</value>
+  </data>
+  <data name="InvitationUnnamedRoom" xml:space="preserve">
+    <value>un groupe sans nom</value>
+  </data>
+  <data name="InvitationAccept" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
+  <data name="InvitationDecline" xml:space="preserve">
+    <value>Refuser</value>
+  </data>
 </root>

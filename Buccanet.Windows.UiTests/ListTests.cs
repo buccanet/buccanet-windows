@@ -19,6 +19,7 @@ public sealed class ListTests
         var app = scene.App;
         AddGraceAsContact(app);
         for (var i = 1; i <= Count; i++) await JoinAsync(app, scene.Grace, $"Room {i:00}");
+        await InvitedAsContactAsync(app, scene);
         app.Find("room", e => AppRun.NameOf(e).Contains($"Room {Count:00}"));
         app.Find("rooms").Patterns.Scroll.Pattern.SetScrollPercent(-1, 100);
         var chosen = app.Find("room", e => AppRun.NameOf(e).Contains("Room 02"));
@@ -32,6 +33,19 @@ public sealed class ListTests
         Assert.True(Retry.WhileFalse(() => Math.Abs(again.BoundingRectangle.Top - top) <= 2, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
         Assert.True(Selected(again));
         app.Shot("02-kept");
+    }
+
+    /// <summary>
+    /// Grace, now a contact, invites the person to one more room: the core joins it at once and Grace's device lets
+    /// the person in by itself, with no answer from either.
+    /// </summary>
+    private static async Task InvitedAsContactAsync(AppRun app, Scene scene)
+    {
+        var ada = await scene.Grace.PersonIdAsync(scene.RoomId, "Ada Lovelace");
+        var room = await scene.Grace.Client.CreateRoom("Contact room", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
+        await scene.Grace.Client.InviteContacts(room.RoomId, [ada]);
+        app.Find("room", e => AppRun.NameOf(e).Contains("Contact room"));
+        Assert.Null(app.TryFind("invitations"));
     }
 
     /// <summary>Grace makes a room and its link; the person joins from the link and Grace lets them in.</summary>

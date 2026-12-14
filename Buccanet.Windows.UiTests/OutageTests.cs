@@ -17,13 +17,15 @@ public sealed class OutageTests
     {
         using var scene = await Scene.StartAsync("ou-");
         var app = scene.App;
-        await WaitingTextAsync(app);
+        await OfflineAsync(app, scene.Data);
         await RemovedWhileOfflineAsync(app);
-        await StoppedUploadAsync(app, scene.Data);
     }
 
-    /// <summary>Offline, the list says so and a text waits with its clock; back online, it goes and is delivered.</summary>
-    private static async Task WaitingTextAsync(AppRun app)
+    /// <summary>
+    /// Offline, the list says so, a text waits with its clock, and a picture's upload shows with Stop sending; stopped,
+    /// it offers Retry. Back online, the text goes and is delivered, and Retry sends the picture.
+    /// </summary>
+    private static async Task OfflineAsync(AppRun app, string folder)
     {
         Relay.Stop();
         try
@@ -34,6 +36,15 @@ public sealed class OutageTests
             app.Press(VirtualKeyShort.ENTER, "composer");
             app.WaitNamed("message", "Sent while offline", "waiting to send");
             app.Shot("02-waiting");
+            app.Click("attach");
+            app.Click("AttachGallery");
+            app.PickFile(TestFiles.Picture(folder, "offline.bmp", 70));
+            app.Click("PrimaryButton");
+            app.Find("upload-cancel");
+            app.Shot("03-uploading");
+            app.Click("upload-cancel");
+            app.Find("transfer-retry");
+            app.Shot("04-upload-stopped");
         }
         finally
         {
@@ -41,35 +52,11 @@ public sealed class OutageTests
         }
         app.WaitNamed("message", "Sent while offline", "delivered");
         app.Gone("connection");
-        app.Shot("03-back");
-    }
-
-    /// <summary>
-    /// Offline, a picture's upload shows with Stop sending; stopped, it offers Retry, and back online Retry sends it.
-    /// </summary>
-    private static async Task StoppedUploadAsync(AppRun app, string folder)
-    {
-        Relay.Stop();
-        try
-        {
-            app.Click("attach");
-            app.Click("AttachGallery");
-            app.PickFile(TestFiles.Picture(folder, "offline.bmp", 70));
-            app.Click("PrimaryButton");
-            app.Find("upload-cancel");
-            app.Shot("09-uploading");
-            app.Click("upload-cancel");
-            app.Find("transfer-retry");
-            app.Shot("10-upload-stopped");
-        }
-        finally
-        {
-            await Relay.StartAsync();
-        }
+        app.Shot("05-back");
         app.Click("transfer-retry");
         app.Gone("transfer-retry", patience: TimeSpan.FromSeconds(60));
         app.Gone("upload-cancel", patience: TimeSpan.FromSeconds(60));
-        app.Shot("11-upload-done");
+        app.Shot("06-upload-done");
     }
 
     /// <summary>

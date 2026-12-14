@@ -19,7 +19,7 @@ public sealed record Notice(string Key, string[] Args)
 /// One Buccanet device for the app: owns the Rust client, opens on the saved state without waiting for the relay,
 /// follows the relay in the background and hands every event to the UI thread.
 /// </summary>
-public sealed class Session
+public sealed partial class Session
 {
     private readonly SecureStore _store;
     private readonly string _relay;
@@ -95,6 +95,7 @@ public sealed class Session
             Rooms.KeepArchived = keep;
             Rooms.ReplaceLists(lists);
         });
+        await LoadInvitationsAsync();
         _ = Task.Run(() => client.Run());
     }
 
@@ -193,6 +194,9 @@ public sealed class Session
             case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.MessagesRemoved
                 or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated:
                 QueueRoomsRefresh();
+                break;
+            case ClientEvent.Invited invited:
+                Invited(invited.Invitation);
                 break;
             case ClientEvent.ContactsUpdated updated:
                 _onUi(() => Contacts = updated.Contacts);

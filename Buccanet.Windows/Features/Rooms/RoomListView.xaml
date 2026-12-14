@@ -39,12 +39,21 @@
         <ScrollViewer x:Name="FilterScroller" Grid.Row="2" HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" Padding="16,0,16,8">
             <StackPanel x:Name="FilterChips" Orientation="Horizontal" Spacing="{StaticResource Space2}" />
         </ScrollViewer>
-        <Button x:Name="ArchivedEntry" AutomationProperties.AutomationId="archived" Grid.Row="3" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnArchivedEntry" Visibility="Collapsed">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
-                <FontIcon x:Name="ArchivedGlyph" Glyph="&#xE7B8;" FontSize="16" />
-                <TextBlock x:Name="ArchivedLabel" Style="{StaticResource BodyStrongTextBlockStyle}" />
-            </StackPanel>
-        </Button>
+        <StackPanel Grid.Row="3">
+            <Button x:Name="InvitationsEntry" AutomationProperties.AutomationId="invitations" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnInvitationsEntry" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
+                    <FontIcon Glyph="&#xE715;" FontSize="16" />
+                    <TextBlock x:Name="InvitationsLabel" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <InfoBadge x:Name="InvitationsBadge" VerticalAlignment="Center" Padding="{StaticResource BadgeValuePadding}" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="ArchivedEntry" AutomationProperties.AutomationId="archived" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnArchivedEntry" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
+                    <FontIcon x:Name="ArchivedGlyph" Glyph="&#xE7B8;" FontSize="16" />
+                    <TextBlock x:Name="ArchivedLabel" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
         <ListView x:Name="Rooms" Grid.Row="4" SelectionMode="Single" SelectionChanged="OnSelectionChanged" ContainerContentChanging="OnContainerContentChanging" AutomationProperties.AutomationId="rooms">
             <ListView.ItemTemplate>
                 <DataTemplate>
