@@ -66,6 +66,8 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         Scroller.SizeChanged += (_, e) =>
         {
             if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) RefreshRows();
+            // A notice or a banner taking room keeps the newest message in view while the person follows it.
+            if (e.NewSize.Height < e.PreviousSize.Height && _atBottom) AfterLayout(ToBottom);
         };
         ActualThemeChanged += (_, _) =>
         {

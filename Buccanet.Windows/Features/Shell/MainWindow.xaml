@@ -10,6 +10,11 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
     <Grid x:Name="Root">
+        <!-- Notices take their own row under the window's content, so they never cover the newest message. -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Escape" Invoked="OnEscape" />
             <KeyboardAccelerator Key="N" Modifiers="Control" Invoked="OnNewGroup" />
@@ -46,9 +51,8 @@
                 <conversation:ConversationView x:Name="Conversation" Grid.Column="1" />
             </Grid>
         </NavigationView>
-        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="560" Margin="0,0,0,96" CornerRadius="{StaticResource CardRadius}"
-                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
-            <StackPanel>
+        <Border Grid.Row="1" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+            <StackPanel HorizontalAlignment="Center" MaxWidth="720">
                 <InfoBar x:Name="UnsentBar" AutomationProperties.AutomationId="unsent" IsOpen="False" Severity="Warning" />
                 <InfoBar x:Name="NoticeBar" AutomationProperties.AutomationId="notice" IsOpen="False" Severity="Informational" />
             </StackPanel>
