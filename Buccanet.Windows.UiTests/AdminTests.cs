@@ -6,7 +6,7 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>
 /// Wave 5 roles and room settings on screen: a member's sheet from the members list, an admin made and dismissed with
 /// the badge and the system lines following, the person renaming, describing and giving the room a photo, and the
-/// lines a fellow admin's changes post in the room.
+/// lines a fellow admin's changes post in the room, history for new members, and removing a member.
 /// </summary>
 public sealed class AdminTests
 {
@@ -22,6 +22,7 @@ public sealed class AdminTests
         await FellowAdminAsync(app, scene.Grace, scene.RoomId);
         DismissAdmin(app);
         ShareHistory(app);
+        RemoveGrace(app);
     }
 
     private static void OpenGrace(AppRun app)
@@ -90,6 +91,25 @@ public sealed class AdminTests
         app.WaitNamed("timeline-note", "New members receive earlier messages");
         app.WaitNamed("timeline-note", "New members no longer receive earlier messages");
         app.Shot("06-history-lines");
+    }
+
+    /// <summary>
+    /// The admin removes Grace from her sheet, after a confirmation that says what happens: the room says she left and
+    /// the members list no longer has her.
+    /// </summary>
+    private static void RemoveGrace(AppRun app)
+    {
+        OpenGrace(app);
+        app.Click("MemberRemove");
+        app.WaitText("Grace Hopper");
+        app.Shot("07-remove-confirm");
+        app.Click("PrimaryButton");
+        app.WaitNamed("timeline-note", "Grace Hopper left");
+        app.Click("room-info");
+        app.Find("member", e => AppRun.NameOf(e).Contains("Ada"));
+        Assert.Null(app.TryFind("member", e => AppRun.NameOf(e).Contains(Grace)));
+        app.Shot("08-grace-removed");
+        app.Click("CloseButton");
     }
 
     /// <summary>How many system lines in view read exactly this.</summary>
