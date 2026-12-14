@@ -25,12 +25,15 @@ public sealed class ShortcutsTests
         Sheet(app);
     }
 
-    /// <summary>Letters and a slash typed in the composer stay text; Alt and Down with text there leave the room as it is.</summary>
+    /// <summary>
+    /// Letters and a slash typed in the composer stay text; Alt and Up with text there leave the room as it is, though
+    /// the room above is there to go to.
+    /// </summary>
     private static void TypingFiresNone(AppRun app)
     {
         app.Keys("composer", "kf/");
         Assert.Equal("kf/", app.Value("composer"));
-        app.Chord(VirtualKeyShort.ALT, VirtualKeyShort.DOWN);
+        app.Chord(VirtualKeyShort.ALT, VirtualKeyShort.UP);
         Thread.Sleep(500);
         app.WaitNamed("room-title", Steps.Room);
         Assert.Null(app.TryFind("room-search"));
@@ -39,15 +42,18 @@ public sealed class ShortcutsTests
         app.Type("composer", "");
     }
 
-    /// <summary>From an empty field, Alt and Down open the next room and Alt and Up come back.</summary>
+    /// <summary>
+    /// From an empty field, Alt and Up open the room above, Other room at the top of the list, and Alt and Down come
+    /// back to Launch plan below it.
+    /// </summary>
     private static void RoomSteps(AppRun app)
     {
         app.Find("composer").Focus();
-        app.Chord(VirtualKeyShort.ALT, VirtualKeyShort.DOWN);
-        Assert.True(Retry.WhileFalse(() => !AppRun.NameOf(app.Find("room-title")).Contains(Steps.Room), TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
-        app.Shot("02-next-room");
-        app.Find("composer").Focus();
         app.Chord(VirtualKeyShort.ALT, VirtualKeyShort.UP);
+        app.WaitNamed("room-title", "Other room");
+        app.Shot("02-previous-room");
+        app.Find("composer").Focus();
+        app.Chord(VirtualKeyShort.ALT, VirtualKeyShort.DOWN);
         app.WaitNamed("room-title", Steps.Room);
     }
 

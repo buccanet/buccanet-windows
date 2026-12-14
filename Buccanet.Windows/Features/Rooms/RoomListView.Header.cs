@@ -74,8 +74,10 @@ public sealed partial class RoomListView
         _archive = archive;
         _chipsShown = "";
         Sync();
-        // Back from the archive, the list is where the person left it.
-        if (!archive) DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => ListScroller()?.ChangeView(null, _mainOffset, null, true));
+        if (archive) return;
+        // Back from the archive, the list is where the person left it, once its rows are laid out again.
+        Rooms.UpdateLayout();
+        ListScroller()?.ChangeView(null, _mainOffset, null, true);
     }
 
     /// <summary>The scroll viewer inside the room list's template.</summary>

@@ -31,7 +31,7 @@ public sealed class DirectChatTests
         app.Find("safety-number");
         app.Find("MemberReport");
         app.Find("MemberBlock");
-        app.WaitText("Lock this chat");
+        app.WaitNamed("room-lock", "Lock this chat");
         app.Find("ChatDelete");
         Assert.Null(app.TryFind("member"));
         Assert.Null(app.TryFind("MemberMakeAdmin"));

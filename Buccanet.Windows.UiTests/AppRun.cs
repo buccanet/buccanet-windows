@@ -304,8 +304,16 @@ public sealed class AppRun : IDisposable
     {
         Front();
         var box = Find(id).BoundingRectangle;
-        System.Drawing.Point At((double X, double Y) share) => new((int)(box.Left + box.Width * share.X), (int)(box.Top + box.Height * share.Y));
-        Mouse.Drag(At(from), At(to));
+        System.Drawing.Point At(double x, double y) => new((int)(box.Left + box.Width * x), (int)(box.Top + box.Height * y));
+        // As a hand draws: pressed, moved in steps the app sees one by one, then released.
+        Mouse.MoveTo(At(from.X, from.Y));
+        Mouse.Down(MouseButton.Left);
+        for (var step = 1; step <= 10; step++)
+        {
+            Mouse.MoveTo(At(from.X + (to.X - from.X) * step / 10, from.Y + (to.Y - from.Y) * step / 10));
+            Thread.Sleep(30);
+        }
+        Mouse.Up(MouseButton.Left);
         Wait.UntilInputIsProcessed();
     }
 

@@ -15,48 +15,40 @@ namespace Buccanet.Windows.Features.Actions;
 public static class EmojiPicker
 {
     private static readonly FontFamily EmojiFont = new("Segoe UI Emoji");
-    private static Flyout? _open;
+    private static Flyout? _picker;
 
     /// <summary>
-    /// Shows the picker beside the anchor, once the click that asked for it is over: a flyout shown while another one
-    /// opens or closes, as the menu or the picker just used, fails. A picker still open closes first.
+    /// Shows the picker beside the anchor. One picker serves the whole window and opens over the window's root at the
+    /// anchor's place: WinUI refuses to show a new flyout at an element that already held one, as a bubble its menu or
+    /// the emoji button the picker before. A picker still open closes first.
     /// </summary>
     public static void Show(FrameworkElement anchor, Action<string> chosen)
     {
-        if (_open is { } open)
+        var picker = _picker ??= new Flyout { Placement = FlyoutPlacementMode.Auto };
+        if (picker.IsOpen)
         {
             void Again(object? sender, object args)
             {
-                open.Closed -= Again;
+                picker.Closed -= Again;
                 Show(anchor, chosen);
             }
-            open.Closed += Again;
-            open.Hide();
+            picker.Closed += Again;
+            picker.Hide();
             return;
         }
-        anchor.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        try
         {
-            try
-            {
-                Open(anchor, chosen);
-            }
-            catch (Exception error)
-            {
-                // The picker did not open; the person can ask again, and the log keeps why.
-                Core.ErrorLog.Write(error);
-                _open = null;
-            }
-        });
+            Open(picker, anchor, chosen);
+        }
+        catch (Exception error)
+        {
+            // The picker did not open; the person can ask again, and the log keeps why.
+            Core.ErrorLog.Write(error);
+        }
     }
 
-    private static void Open(FrameworkElement anchor, Action<string> chosen)
+    private static void Open(Flyout picker, FrameworkElement anchor, Action<string> chosen)
     {
-        var flyout = new Flyout { Placement = FlyoutPlacementMode.Auto };
-        _open = flyout;
-        flyout.Closed += (_, _) =>
-        {
-            if (_open == flyout) _open = null;
-        };
         var search = new TextBox { PlaceholderText = Strings.Get("EmojiSearch") };
         var grid = new GridView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 280 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(search, Strings.Get("EmojiSearch"));
@@ -65,13 +57,15 @@ public static class EmojiPicker
         grid.ItemClick += (_, args) =>
         {
             if (args.ClickedItem is not TextBlock { Tag: string emoji }) return;
-            flyout.Hide();
+            picker.Hide();
             AppSettings.UsedEmoji(emoji);
             chosen(emoji);
         };
         Fill(grid, "");
-        flyout.Content = new StackPanel { Width = 320, Spacing = 8, Children = { search, grid } };
-        flyout.ShowAt(anchor);
+        picker.Content = new StackPanel { Width = 320, Spacing = 8, Children = { search, grid } };
+        var root = (FrameworkElement)anchor.XamlRoot.Content;
+        var at = anchor.TransformToVisual(root).TransformPoint(new global::Windows.Foundation.Point(anchor.ActualWidth / 2, 0));
+        picker.ShowAt(root, new FlyoutShowOptions { Position = at, Placement = FlyoutPlacementMode.Auto });
         search.Focus(FocusState.Programmatic);
     }
 

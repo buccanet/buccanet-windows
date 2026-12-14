@@ -74,6 +74,7 @@ public sealed class MediaEditingTests
         var before = app.Pixels("media-editor");
         app.Click("MediaDraw");
         app.Drag("media-editor", (0.2, 0.5), (0.8, 0.5));
+        app.Shot("03a-after-drag");
         Assert.True(Retry.WhileFalse(() => app.Pixels("media-editor") != before, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(250)).Result);
         app.Shot("03-drawn");
         app.Click("MediaUndo");
