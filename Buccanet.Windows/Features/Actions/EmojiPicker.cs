@@ -15,10 +15,31 @@ namespace Buccanet.Windows.Features.Actions;
 public static class EmojiPicker
 {
     private static readonly FontFamily EmojiFont = new("Segoe UI Emoji");
+    private static Flyout? _open;
 
+    /// <summary>
+    /// Shows the picker beside the anchor. A picker still open or closing, as right after a choice, closes first: a
+    /// flyout shown while another closes fails.
+    /// </summary>
     public static void Show(FrameworkElement anchor, Action<string> chosen)
     {
+        if (_open is { } open)
+        {
+            void Again(object? sender, object args)
+            {
+                open.Closed -= Again;
+                Show(anchor, chosen);
+            }
+            open.Closed += Again;
+            open.Hide();
+            return;
+        }
         var flyout = new Flyout { Placement = FlyoutPlacementMode.Auto };
+        _open = flyout;
+        flyout.Closed += (_, _) =>
+        {
+            if (_open == flyout) _open = null;
+        };
         var search = new TextBox { PlaceholderText = Strings.Get("EmojiSearch") };
         var grid = new GridView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 280 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(search, Strings.Get("EmojiSearch"));

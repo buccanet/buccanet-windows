@@ -143,6 +143,8 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
 
     public void Updated(ChatMessage message) => _timeline?.Replace(message);
 
+    public void OpenRoom(string roomId) => OpenElsewhere(roomId);
+
     /// <summary>The relay refused a change: an edit's text goes back to the composer, and the person reads why.</summary>
     private void Refused(ClientEvent.ChangeRefused refused)
     {

@@ -179,6 +179,19 @@ public sealed class SecondDevice
         throw new TimeoutException($"\"{text}\" never reached this device.");
     }
 
+    /// <summary>The direct chat with a person, once its invitation reached this device and was accepted.</summary>
+    public async Task<string> DirectWithAsync(string name)
+    {
+        for (var attempt = 0; attempt < 120; attempt++)
+        {
+            foreach (var invitation in await Client.Invitations()) await Client.AcceptInvitation(invitation.LetterId);
+            var direct = (await Client.Rooms()).FirstOrDefault(room => room.Peer is not null && room.Members.Any(member => member.Name == name));
+            if (direct is not null) return direct.RoomId;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"No direct chat with {name} reached this device.");
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>

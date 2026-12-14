@@ -41,6 +41,8 @@ public sealed partial class ComposerView : UserControl
         _room = room;
         _restoring = true;
         var draft = DraftOf(room);
+        // What the core kept, as a reply after a restart or a private reply, is the draft from here on.
+        _drafts[room.RoomId] = draft;
         Input.Text = draft.Text;
         var start = Math.Min(draft.SelectionStart, draft.Text.Length);
         Input.Select(start, Math.Min(draft.SelectionLength, draft.Text.Length - start));
@@ -67,9 +69,11 @@ public sealed partial class ComposerView : UserControl
         _room = room;
         var name = RoomNames.Of(room);
         Input.PlaceholderText = Strings.Format(RoomListPreview.IsGroup(room) ? "ComposerPlaceholderGroup" : "ComposerPlaceholderDirect", name);
-        var writes = room.MayWrite;
+        var writes = room.MayWrite && !room.PeerLeft;
         InputRow.Visibility = writes ? Visibility.Visible : Visibility.Collapsed;
-        ReadOnlyNote.Visibility = writes ? Visibility.Collapsed : Visibility.Visible;
+        ReadOnlyNote.Visibility = room.MayWrite ? Visibility.Collapsed : Visibility.Visible;
+        PeerLeftNote.Visibility = room.PeerLeft ? Visibility.Visible : Visibility.Collapsed;
+        PeerLeftText.Text = room.PeerLeft ? Strings.Format("PeerLeftNote", name) : "";
         if (!writes) Banner.Visibility = Visibility.Collapsed;
     }
 
@@ -103,6 +107,18 @@ public sealed partial class ComposerView : UserControl
     private void OnCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args) => _composing = false;
 
     private void OnSend(object sender, RoutedEventArgs e) => Send();
+
+    /// <summary>The other person left this chat: a fresh one with them takes over, and opens.</summary>
+    private void OnNewChat(object sender, RoutedEventArgs e)
+    {
+        if (_room?.Peer is not { } person) return;
+        _context!.Try(async () =>
+        {
+            var fresh = await Session.Client.OpenDirect(person);
+            await Session.RefreshRoomsAsync();
+            _host?.OpenRoom(fresh.RoomId);
+        });
+    }
 
     /// <summary>Sends as written: the field clears at once and the message shows with its clock before the relay answers.</summary>
     private void Send()

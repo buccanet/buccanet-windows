@@ -79,8 +79,14 @@ public static class MessageMenu
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(more, "react-more");
         more.Click += (_, _) =>
         {
+            // The catalogue opens once the menu has closed: a flyout shown while another closes fails.
+            void Open(object? sender, object args)
+            {
+                flyout.Closed -= Open;
+                commands.MoreReactions(message, anchor);
+            }
+            flyout.Closed += Open;
             flyout.Hide();
-            commands.MoreReactions(message, anchor);
         };
         flyout.PrimaryCommands.Add(more);
     }

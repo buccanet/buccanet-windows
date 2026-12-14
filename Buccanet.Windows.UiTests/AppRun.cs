@@ -117,8 +117,9 @@ public sealed class AppRun : IDisposable
     {
         Front();
         var element = Find(id);
-        element.Focus();
-        if (element.Patterns.Value.IsSupported) element.Patterns.Value.Pattern.SetValue(text);
+        var field = element.Patterns.Value.IsSupported ? element : element.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Edit)) ?? element;
+        field.Focus();
+        if (field.Patterns.Value.IsSupported) field.Patterns.Value.Pattern.SetValue(text);
         else Keyboard.Type(text);
         Wait.UntilInputIsProcessed();
     }
@@ -325,8 +326,14 @@ public sealed class AppRun : IDisposable
             return name == day.Day.ToString(System.Globalization.CultureInfo.CurrentCulture)
                 || name.Contains(day.ToString("MMMM d", System.Globalization.CultureInfo.CurrentCulture));
         }
-        AutomationElement? Look() =>
-            _automation.GetDesktop().FindFirstDescendant(cf => cf.ByClassName("CalendarView"))?.FindAllDescendants().FirstOrDefault(IsDay);
+        // The calendar lays out months around the one in view, so the day is the one inside the calendar's box.
+        AutomationElement? Look()
+        {
+            var calendar = _automation.GetDesktop().FindFirstDescendant(cf => cf.ByClassName("CalendarView"));
+            if (calendar is null) return null;
+            var box = calendar.BoundingRectangle;
+            return calendar.FindAllDescendants().FirstOrDefault(e => IsDay(e) && box.Contains(e.BoundingRectangle.Center()));
+        }
         var cell = Retry.WhileNull(Look, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
         if (cell is null)
         {

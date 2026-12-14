@@ -1611,4 +1611,10 @@
   <data name="ChatDeleteBody" xml:space="preserve">
     <value>La discussion et ses messages disparaissent de cet appareil.</value>
   </data>
+  <data name="PeerLeftNote" xml:space="preserve">
+    <value>{0} a quitté cette discussion. Les messages envoyés ici ne lui parviennent plus.</value>
+  </data>
+  <data name="NewChatButton.Content" xml:space="preserve">
+    <value>Nouvelle discussion</value>
+  </data>
 </root>

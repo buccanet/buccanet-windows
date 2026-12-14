@@ -1611,4 +1611,10 @@
   <data name="ChatDeleteBody" xml:space="preserve">
     <value>The chat and its messages go from this device.</value>
   </data>
+  <data name="PeerLeftNote" xml:space="preserve">
+    <value>{0} left this chat. Messages here no longer reach them.</value>
+  </data>
+  <data name="NewChatButton.Content" xml:space="preserve">
+    <value>New chat</value>
+  </data>
 </root>

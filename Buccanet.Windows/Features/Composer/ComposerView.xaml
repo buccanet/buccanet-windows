@@ -83,6 +83,10 @@
         </Grid>
         <voice:VoiceRecordBar x:Name="RecordBar" Grid.Row="2" Visibility="Collapsed" />
 
+        <StackPanel x:Name="PeerLeftNote" Grid.Row="2" Spacing="{StaticResource Space2}" HorizontalAlignment="Center" Margin="0,8,0,8" Visibility="Collapsed">
+            <TextBlock x:Name="PeerLeftText" AutomationProperties.AutomationId="peer-left" Style="{StaticResource SecondaryTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+            <Button x:Name="NewChatButton" AutomationProperties.AutomationId="peer-left-new-chat" x:Uid="NewChatButton" HorizontalAlignment="Center" Click="OnNewChat" />
+        </StackPanel>
         <TextBlock x:Name="ReadOnlyNote" AutomationProperties.AutomationId="admins-only" x:Uid="AdminsOnlyNote" Grid.Row="2" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center"
                    TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,8" Visibility="Collapsed" />
     </Grid>

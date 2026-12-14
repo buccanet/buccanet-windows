@@ -24,7 +24,7 @@ public sealed partial class ComposerView
         RecordBar.Discarded += () => DeleteVoiceDraft(_room?.RoomId);
         RecordBar.Failed += text => _context!.ShowNotice(text);
         RecordBar.RecordingChanged += active => _ = SignalRecordingAsync(active);
-        RecordBar.Closed += () => InputRow.Visibility = _room?.MayWrite == false ? Visibility.Collapsed : Visibility.Visible;
+        RecordBar.Closed += () => InputRow.Visibility = _room is { MayWrite: true, PeerLeft: false } ? Visibility.Visible : Visibility.Collapsed;
         RecordBar.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
         {
             if (RecordBar.Visibility == Visibility.Visible) InputRow.Visibility = Visibility.Collapsed;

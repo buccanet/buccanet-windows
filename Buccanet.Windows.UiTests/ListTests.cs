@@ -17,7 +17,7 @@ public sealed class ListTests
     {
         using var scene = await Scene.StartAsync("ls-");
         var app = scene.App;
-        AddGraceAsContact(app);
+        await AddGraceAsContactAsync(app, scene.Grace);
         for (var i = 1; i <= Count; i++) await JoinAsync(app, scene.Grace, $"Room {i:00}");
         await InvitedAsContactAsync(app, scene);
         app.Find("room", e => AppRun.NameOf(e).Contains($"Room {Count:00}"));
@@ -68,14 +68,18 @@ public sealed class ListTests
         return item.Patterns.SelectionItem.Pattern.IsSelected.Value;
     }
 
-    /// <summary>The person adds Grace from the banner of a direct chat with her, so her invitations open at once.</summary>
-    private static void AddGraceAsContact(AppRun app)
+    /// <summary>
+    /// The person adds Grace from the banner of a direct chat with her, so her invitations open at once; once Grace
+    /// takes the chat, she shows online there.
+    /// </summary>
+    private static async Task AddGraceAsContactAsync(AppRun app, SecondDevice grace)
     {
         app.Click("room-info");
         app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
         app.Click("MemberMessage");
         app.Click("stranger-add");
         app.Gone("stranger-add");
+        await grace.DirectWithAsync("Ada Lovelace");
         app.WaitNamed("room-status", "online");
         app.Shot("00-online");
     }

@@ -77,6 +77,9 @@ public sealed class OutageTests
             app.WaitNamed("join-name", "Short stay");
             app.Click("PrimaryButton");
             await rosa.ApproveAllAsync(room.RoomId);
+            // Rosa's relay stores the welcome; the person's relay learns of it as the person catches up on reconnecting.
+            Relay.Stop();
+            await Relay.StartAsync();
             app.Select("room", e => AppRun.NameOf(e).Contains("Short stay"));
             app.WaitNamed("room-title", "Short stay");
             var ada = await rosa.DeviceIdAsync(room.RoomId, "Ada Lovelace");

@@ -6,7 +6,7 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>
 /// A direct chat on screen, worded as a chat: Contact info with Grace's profile, safety number, Report and Block,
 /// the lock of this chat and disappearing messages, without members or admin marks; no @ picker; search in this chat;
-/// and Delete chat behind a confirmation.
+/// Grace leaving and a new chat with her; and Delete chat behind a confirmation.
 /// </summary>
 public sealed class DirectChatTests
 {
@@ -21,6 +21,7 @@ public sealed class DirectChatTests
         app.WaitNamed("room-title", "Grace Hopper");
         ContactInfo(app);
         NoMentionsAndChatSearch(app);
+        await GraceLeavesAsync(app, scene.Grace);
         DeleteChat(app);
     }
 
@@ -55,6 +56,25 @@ public sealed class DirectChatTests
         app.WaitNamed("room-search", "Search in this chat");
         app.Shot("03-chat-search");
         app.Press(VirtualKeyShort.ESCAPE);
+    }
+
+    /// <summary>
+    /// Grace deletes the chat on her side: the person reads that she left, the composer gives way to the notice, and
+    /// New chat opens a fresh chat with her.
+    /// </summary>
+    private static async Task GraceLeavesAsync(AppRun app, SecondDevice grace)
+    {
+        var direct = await grace.DirectWithAsync("Ada Lovelace");
+        await grace.Client.LeaveRoom(direct);
+        app.WaitNamed("timeline-note", "Grace Hopper left");
+        app.WaitNamed("peer-left", "Grace Hopper left this chat");
+        Assert.Null(app.TryFind("composer"));
+        app.Shot("04a-peer-left");
+        app.Click("peer-left-new-chat");
+        app.Gone("peer-left");
+        app.WaitNamed("room-title", "Grace Hopper");
+        app.Find("composer");
+        app.Shot("04b-new-chat");
     }
 
     /// <summary>Delete chat says the chat and its messages go from this device, then the chat leaves the list.</summary>
