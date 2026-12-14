@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
         _session = new Session(SecureStore.Default(), action => DispatcherQueue.TryEnqueue(() => action()));
         _context = new ShellContext(_session, WindowNative.GetWindowHandle(this), ShowNotice);
         _session.Notice += notice => ShowNotice(Strings.Of(notice));
+        _session.Unsent += ShowUnsent;
         Onboarding.Created += ShowChat;
         RoomList.RoomChosen += (roomId, messageId) => Conversation.Open(roomId, messageId);
         RoomList.ArchiveShown += archive => Navigation.SelectedItem = archive ? ArchivedItem : ChatsItem;
@@ -141,6 +142,28 @@ public sealed partial class MainWindow : Window
     {
         args.Handled = true;
         RoomList.Step(-1);
+    }
+
+    /// <summary>
+    /// A room the person is no longer in took texts never sent there: the bar says how many and offers to copy them, so
+    /// none is lost without the person knowing.
+    /// </summary>
+    private void ShowUnsent(UnsentTexts unsent)
+    {
+        var room = unsent.Title ?? Strings.Get("UnsentRoomUnnamed");
+        UnsentBar.Message = unsent.Texts.Length == 1 ? Strings.Format("UnsentOne", room) : Strings.Format("UnsentMany", room, unsent.Texts.Length);
+        var copy = new Microsoft.UI.Xaml.Controls.Button { Content = Strings.Get("UnsentCopy") };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(copy, "unsent-copy");
+        copy.Click += (_, _) =>
+        {
+            var package = new global::Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText(string.Join(Environment.NewLine + Environment.NewLine, unsent.Texts));
+            global::Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            UnsentBar.IsOpen = false;
+            ShowNotice(Strings.Get("UnsentCopied"));
+        };
+        UnsentBar.ActionButton = copy;
+        UnsentBar.IsOpen = true;
     }
 
     private void ShowNotice(string text)

@@ -1545,4 +1545,19 @@
   <data name="MentionsOnlyIcon.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Mentions seulement</value>
   </data>
+  <data name="UnsentOne" xml:space="preserve">
+    <value>Vous n’êtes plus dans {0}. 1 message n’a pas été envoyé.</value>
+  </data>
+  <data name="UnsentMany" xml:space="preserve">
+    <value>Vous n’êtes plus dans {0}. {1} messages n’ont pas été envoyés.</value>
+  </data>
+  <data name="UnsentRoomUnnamed" xml:space="preserve">
+    <value>ce salon</value>
+  </data>
+  <data name="UnsentCopy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="UnsentCopied" xml:space="preserve">
+    <value>Les messages non envoyés sont copiés.</value>
+  </data>
 </root>

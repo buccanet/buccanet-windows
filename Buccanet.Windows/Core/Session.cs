@@ -22,6 +22,7 @@ public sealed record Notice(string Key, string[] Args)
 public sealed class Session
 {
     private readonly SecureStore _store;
+    private readonly string _relay;
     private readonly Action<Action> _onUi;
     private BuccanetClient? _client;
     private bool _pendingLoaded;
@@ -44,12 +45,17 @@ public sealed class Session
     public event Action? PendingChanged;
     public event Action<Notice>? Notice;
 
+    /// <summary>The person is out of a room with texts never sent there, the draft included, to offer back.</summary>
+    public event Action<UnsentTexts>? Unsent;
+
     public static string RelayUrl => Environment.GetEnvironmentVariable("BUCCANET_RELAY") ?? "http://127.0.0.1:8758";
 
-    public Session(SecureStore store, Action<Action> onUi)
+    /// <param name="relay">The relay a new device registers with; the app's own, from the environment, when null.</param>
+    public Session(SecureStore store, Action<Action> onUi, string? relay = null)
     {
         _store = store;
         _onUi = onUi;
+        _relay = relay ?? RelayUrl;
         VoiceDrafts = new VoiceDrafts(store.Directory);
     }
 
@@ -71,7 +77,7 @@ public sealed class Session
     }
 
     public async Task CreateDeviceAsync(string name) =>
-        await StartAsync(await BuccanetClient.Register(RelayUrl, name, DeviceKind.Human, new Host(this)));
+        await StartAsync(await BuccanetClient.Register(_relay, name, DeviceKind.Human, new Host(this)));
 
     private async Task StartAsync(BuccanetClient client)
     {
@@ -180,8 +186,12 @@ public sealed class Session
     {
         switch (clientEvent)
         {
+            case ClientEvent.LeftRoom left:
+                QueueRoomsRefresh();
+                if (left.Unsent.Length > 0) _onUi(() => Unsent?.Invoke(new UnsentTexts(left.Title, left.Unsent)));
+                break;
             case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.MessagesRemoved
-                or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated or ClientEvent.LeftRoom:
+                or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated:
                 QueueRoomsRefresh();
                 break;
             case ClientEvent.ContactsUpdated updated:

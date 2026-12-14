@@ -22,10 +22,11 @@ public sealed class SecondDevice
 
     public BuccanetClient Client => _session.Client;
 
-    public static async Task<SecondDevice> CreateAsync(string name)
+    /// <param name="relay">The relay this device talks to; the walks' relay when null.</param>
+    public static async Task<SecondDevice> CreateAsync(string name, string? relay = null)
     {
         var folder = Path.Combine(Path.GetTempPath(), "buccanet-second-" + Guid.NewGuid());
-        var session = new Session(new SecureStore(folder), action => action());
+        var session = new Session(new SecureStore(folder), action => action(), relay ?? Relay);
         var device = new SecondDevice(session);
         await session.CreateDeviceAsync(name);
         return device;
@@ -116,6 +117,18 @@ public sealed class SecondDevice
             await Task.Delay(500);
         }
         return false;
+    }
+
+    /// <summary>The device id of a member of a room, as this device knows it.</summary>
+    public async Task<string> DeviceIdAsync(string roomId, string name)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var room = (await Client.Rooms()).FirstOrDefault(r => r.RoomId == roomId);
+            if (room?.Members.FirstOrDefault(m => m.Name == name) is { } member) return member.DeviceId;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"{name} is not a member on this device.");
     }
 
     /// <summary>The person id of a member of a room, as this device knows its card.</summary>
