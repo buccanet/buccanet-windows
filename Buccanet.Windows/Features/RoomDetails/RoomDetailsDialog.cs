@@ -149,7 +149,7 @@ public sealed partial class RoomDetailsDialog
     private StackPanel Requests()
     {
         var panel = Section("RoomRequests");
-        var waiting = Session.Pending.Where(p => p.RoomId == _room.RoomId).ToList();
+        var waiting = Session.Pending.Of(_room.RoomId).ToList();
         if (waiting.Count == 0) panel.Children.Add(new TextBlock { Text = Strings.Get("RoomRequestsNone"), Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
         foreach (var request in waiting)
         {

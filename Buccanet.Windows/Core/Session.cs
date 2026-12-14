@@ -31,7 +31,7 @@ public sealed partial class Session
     private bool _refreshQueued;
 
     public RoomDirectory Rooms { get; } = new();
-    public List<PendingJoin> Pending { get; } = new();
+    public JoinRequests Pending { get; } = new();
 
     /// <summary>The person's contacts, kept in step with ContactsUpdated.</summary>
     public IReadOnlyList<Contact> Contacts { get; private set; } = [];
@@ -170,8 +170,7 @@ public sealed partial class Session
         _onUi(() =>
         {
             _pendingLoaded = true;
-            Pending.Clear();
-            Pending.AddRange(waiting);
+            Pending.Replace(waiting);
             PendingChanged?.Invoke();
         });
     }
@@ -179,7 +178,7 @@ public sealed partial class Session
     /// <summary>A join request no longer waits: an admin let it in or declined it, here or on another device.</summary>
     private void CloseJoin(string requestId) => _onUi(() =>
     {
-        Pending.RemoveAll(pending => pending.RequestId == requestId);
+        Pending.Close(requestId);
         PendingChanged?.Invoke();
     });
 
@@ -189,6 +188,11 @@ public sealed partial class Session
         {
             case ClientEvent.LeftRoom left:
                 QueueRoomsRefresh();
+                _onUi(() =>
+                {
+                    Pending.ForgetRoom(left.RoomId);
+                    PendingChanged?.Invoke();
+                });
                 if (left.Unsent.Length > 0) _onUi(() => Unsent?.Invoke(new UnsentTexts(left.Title, left.Unsent)));
                 break;
             case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.MessagesRemoved
@@ -205,7 +209,11 @@ public sealed partial class Session
                 _onUi(() => Rooms.ReplaceLists(lists.Lists));
                 break;
             case ClientEvent.JoinRequested requested:
-                _onUi(() => { Pending.Add(requested.Request); PendingChanged?.Invoke(); });
+                _onUi(() =>
+                {
+                    Pending.Add(requested.Request);
+                    PendingChanged?.Invoke();
+                });
                 break;
             case ClientEvent.JoinClosed closed:
                 CloseJoin(closed.RequestId);
