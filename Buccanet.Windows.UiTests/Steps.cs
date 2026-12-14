@@ -85,6 +85,29 @@ public static class Steps
 
     /// <summary>Grace types, answers and reads: the status line, her bubble and the read ticks follow.</summary>
 
+    /// <summary>
+    /// Opens the direct chat with Grace from her member sheet. Message shows once the person's device holds Grace's
+    /// card, which can come a moment after she joined, so the sheet opens again until it does.
+    /// </summary>
+    public static void OpenChatWithGrace(AppRun app)
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            app.Click("room-info");
+            app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
+            app.Find("safety-number");
+            if (app.TryFind("MemberMessage") is not null)
+            {
+                app.Click("MemberMessage");
+                app.WaitNamed("room-title", "Grace Hopper");
+                return;
+            }
+            app.Click("CloseButton");
+            Thread.Sleep(1000);
+        }
+        throw new TimeoutException("Grace's card never reached the person's device.");
+    }
+
     public static void OpenRoom(AppRun app)
     {
         app.Select("room", e => AppRun.NameOf(e).Contains(Room));

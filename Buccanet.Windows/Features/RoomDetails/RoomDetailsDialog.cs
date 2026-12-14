@@ -52,9 +52,9 @@ public sealed partial class RoomDetailsDialog
     private void Render()
     {
         _body.Children.Clear();
-        if (Peer is { } peer)
+        if (!IsGroup)
         {
-            RenderContactInfo(peer);
+            RenderContactInfo();
             return;
         }
         _body.Children.Add(Identity());

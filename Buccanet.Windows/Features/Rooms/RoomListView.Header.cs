@@ -12,6 +12,8 @@ namespace Buccanet.Windows.Features.Rooms;
 /// <summary>The list's header: a new room, joining from a link, and the menu with starred messages and settings.</summary>
 public sealed partial class RoomListView
 {
+    private double _mainOffset;
+
     private async void OnNewRoom(object sender, RoutedEventArgs e) => await NewGroupAsync();
 
     /// <summary>The main action: a new group, starting with the people picker.</summary>
@@ -68,9 +70,26 @@ public sealed partial class RoomListView
     public void ShowArchive(bool archive)
     {
         if (_archive == archive) return;
+        if (archive) _mainOffset = ListScroller()?.VerticalOffset ?? 0;
         _archive = archive;
         _chipsShown = "";
         Sync();
+        // Back from the archive, the list is where the person left it.
+        if (!archive) DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => ListScroller()?.ChangeView(null, _mainOffset, null, true));
+    }
+
+    /// <summary>The scroll viewer inside the room list's template.</summary>
+    private ScrollViewer? ListScroller() => Descendant<ScrollViewer>(Rooms);
+
+    private static T? Descendant<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is T found) return found;
+            if (Descendant<T>(child) is { } deeper) return deeper;
+        }
+        return null;
     }
 
     /// <summary>Opens the room before (-1) or after (+1) the open one in the list, for Alt+Up and Alt+Down.</summary>

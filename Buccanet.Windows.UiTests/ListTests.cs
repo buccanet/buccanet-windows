@@ -74,9 +74,7 @@ public sealed class ListTests
     /// </summary>
     private static async Task AddGraceAsContactAsync(AppRun app, SecondDevice grace)
     {
-        app.Click("room-info");
-        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
-        app.Click("MemberMessage");
+        Steps.OpenChatWithGrace(app);
         app.Click("stranger-add");
         app.Gone("stranger-add");
         await grace.DirectWithAsync("Ada Lovelace");

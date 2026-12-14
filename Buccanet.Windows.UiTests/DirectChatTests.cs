@@ -15,10 +15,8 @@ public sealed class DirectChatTests
     {
         using var scene = await Scene.StartAsync("dc-");
         var app = scene.App;
-        app.Click("room-info");
-        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
-        app.Click("MemberMessage");
-        app.WaitNamed("room-title", "Grace Hopper");
+        Steps.OpenChatWithGrace(app);
+        await scene.Grace.DirectWithAsync("Ada Lovelace");
         ContactInfo(app);
         NoMentionsAndChatSearch(app);
         await GraceLeavesAsync(app, scene.Grace);

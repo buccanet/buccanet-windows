@@ -70,9 +70,7 @@ public sealed class PrivacyTests
     /// <summary>The person adds Grace from the banner of a direct chat with her.</summary>
     private static void AddGraceAsContact(AppRun app)
     {
-        app.Click("room-info");
-        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
-        app.Click("MemberMessage");
+        Steps.OpenChatWithGrace(app);
         app.Click("stranger-add");
         app.Gone("stranger-add");
     }

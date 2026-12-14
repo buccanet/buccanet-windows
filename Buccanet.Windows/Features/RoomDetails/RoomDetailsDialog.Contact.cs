@@ -1,6 +1,7 @@
 using Buccanet.Sdk;
 using Buccanet.Windows.Design;
 using Buccanet.Windows.Features.Conversation;
+using Buccanet.Windows.Features.Rooms;
 using Buccanet.Windows.Features.Shell;
 using Buccanet.Windows.Localization;
 using Buccanet.Windows.Rules;
@@ -19,43 +20,53 @@ public sealed partial class RoomDetailsDialog
 {
     private bool IsGroup => RoomListPreview.IsGroup(_room);
 
-    private MemberInfo? Peer => IsGroup ? null : _room.Members.FirstOrDefault(member => !member.Own);
+    /// <summary>The other person of a direct chat, once their device is in it; before, the chat knows only who they are.</summary>
+    private MemberInfo? Peer => _room.Members.FirstOrDefault(member => !member.Own);
 
-    private void RenderContactInfo(MemberInfo peer)
+    private void RenderContactInfo()
     {
-        _body.Children.Add(Contact(peer));
+        _body.Children.Add(Contact(Peer));
         _body.Children.Add(Personal());
         _body.Children.Add(ChatSettings());
         _body.Children.Add(SharedSection());
         _body.Children.Add(LeaveButton());
     }
 
-    private StackPanel Contact(MemberInfo peer)
+    /// <summary>
+    /// The other person: photo and name from the chat itself, then the safety number and Report once their device is
+    /// in the chat, and Block, which needs only who they are.
+    /// </summary>
+    private StackPanel Contact(MemberInfo? peer)
     {
-        var picture = new PersonPicture { DisplayName = peer.Name, Width = 96, Height = 96 };
-        _ = LoadPeerPhotoAsync(picture, peer);
-        var name = new TextBlock { Text = peer.Name, Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"], HorizontalAlignment = HorizontalAlignment.Center };
+        var title = RoomNames.Of(_room);
+        var picture = new PersonPicture { DisplayName = title, Width = 96, Height = 96 };
+        _ = LoadPeerPhotoAsync(picture);
+        var name = new TextBlock { Text = title, Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"], HorizontalAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetAutomationId(name, "contact-info-name");
-        var safety = new StackPanel { Spacing = 8 };
-        _ = MemberSheet.AddSafety(_context, safety, peer);
-        var panel = new StackPanel { Spacing = 8, Children = { picture, name, safety } };
-        panel.Children.Add(Button("MemberReport", async () =>
+        var panel = new StackPanel { Spacing = 8, Children = { picture, name } };
+        if (peer is not null)
         {
-            var root = _dialog.XamlRoot;
-            _dialog.Hide();
-            await ReportDialog.ShowAsync(_context, root, _room, peer);
-        }));
-        if (peer.PersonId is { } person) panel.Children.Add(Button("MemberBlock", () => BlockAsync(peer, person)));
+            var safety = new StackPanel { Spacing = 8 };
+            _ = MemberSheet.AddSafety(_context, safety, peer);
+            panel.Children.Add(safety);
+            panel.Children.Add(Button("MemberReport", async () =>
+            {
+                var root = _dialog.XamlRoot;
+                _dialog.Hide();
+                await ReportDialog.ShowAsync(_context, root, _room, peer);
+            }));
+        }
+        if (_room.Peer is { } person) panel.Children.Add(Button("MemberBlock", () => BlockAsync(title, person)));
         return panel;
     }
 
-    private async Task LoadPeerPhotoAsync(PersonPicture picture, MemberInfo peer) => picture.ProfilePicture = await Pictures.Photo(Session, peer.Photo);
+    private async Task LoadPeerPhotoAsync(PersonPicture picture) => picture.ProfilePicture = await Pictures.Room(Session, _room);
 
-    private async Task BlockAsync(MemberInfo peer, string person)
+    private async Task BlockAsync(string name, string person)
     {
         var root = _dialog.XamlRoot;
         _dialog.Hide();
-        var body = new TextBlock { Text = Strings.Format("MemberBlockBody", peer.Name), TextWrapping = TextWrapping.Wrap };
+        var body = new TextBlock { Text = Strings.Format("MemberBlockBody", name), TextWrapping = TextWrapping.Wrap };
         if (await Dialogs.Ask(root, Strings.Get("ConfirmTitle"), body, Strings.Get("MemberBlock"), destructive: true)) await Session.Client.Block(person);
     }
 

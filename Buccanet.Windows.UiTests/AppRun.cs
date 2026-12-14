@@ -320,12 +320,9 @@ public sealed class AppRun : IDisposable
     /// <summary>Picks a day in the calendar a date picker opened, as a person clicks it.</summary>
     public void PickDay(DateTime day)
     {
-        bool IsDay(AutomationElement e)
-        {
-            var name = NameOf(e);
-            return name == day.Day.ToString(System.Globalization.CultureInfo.CurrentCulture)
-                || name.Contains(day.ToString("MMMM d", System.Globalization.CultureInfo.CurrentCulture));
-        }
+        // Today's cell is named with more than its number, so the number is matched as a word of the name.
+        var number = new System.Text.RegularExpressions.Regex($@"(?<!\d){day.Day}(?!\d)");
+        bool IsDay(AutomationElement e) => number.IsMatch(NameOf(e));
         // The calendar lays out months around the one in view, so the day is the one inside the calendar's box.
         AutomationElement? Look()
         {

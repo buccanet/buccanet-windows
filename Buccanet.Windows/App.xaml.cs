@@ -15,6 +15,8 @@ public partial class App : Application
         LaunchOptions.ApplyLanguage();
         if (LaunchOptions.Theme is { } theme) RequestedTheme = theme;
         InitializeComponent();
+        // A failure no handler caught is kept with its detail before the app goes, for whoever looks into it.
+        UnhandledException += (_, args) => Core.ErrorLog.Write(args.Exception);
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

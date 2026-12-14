@@ -18,8 +18,8 @@ public static class EmojiPicker
     private static Flyout? _open;
 
     /// <summary>
-    /// Shows the picker beside the anchor. A picker still open or closing, as right after a choice, closes first: a
-    /// flyout shown while another closes fails.
+    /// Shows the picker beside the anchor, once the click that asked for it is over: a flyout shown while another one
+    /// opens or closes, as the menu or the picker just used, fails. A picker still open closes first.
     /// </summary>
     public static void Show(FrameworkElement anchor, Action<string> chosen)
     {
@@ -34,6 +34,23 @@ public static class EmojiPicker
             open.Hide();
             return;
         }
+        anchor.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            try
+            {
+                Open(anchor, chosen);
+            }
+            catch (Exception error)
+            {
+                // The picker did not open; the person can ask again, and the log keeps why.
+                Core.ErrorLog.Write(error);
+                _open = null;
+            }
+        });
+    }
+
+    private static void Open(FrameworkElement anchor, Action<string> chosen)
+    {
         var flyout = new Flyout { Placement = FlyoutPlacementMode.Auto };
         _open = flyout;
         flyout.Closed += (_, _) =>

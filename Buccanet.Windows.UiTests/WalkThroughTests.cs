@@ -139,9 +139,7 @@ public sealed partial class WalkThroughTests
     /// <summary>A direct chat with Grace, met in the room but not a contact, opens with the calm banner.</summary>
     private static void Stranger(AppRun app)
     {
-        app.Click("room-info");
-        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
-        app.Click("MemberMessage");
+        Steps.OpenChatWithGrace(app);
         app.Find("stranger");
         app.Find("stranger-add");
         app.WaitNamed("room-title", "Grace Hopper");
