@@ -11,8 +11,6 @@
     </Window.SystemBackdrop>
     <Grid x:Name="Root">
         <Grid.KeyboardAccelerators>
-            <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchRooms" />
-            <KeyboardAccelerator Key="F" Modifiers="Control,Shift" Invoked="OnSearchRoom" />
             <KeyboardAccelerator Key="Escape" Invoked="OnEscape" />
             <KeyboardAccelerator Key="N" Modifiers="Control" Invoked="OnNewGroup" />
             <KeyboardAccelerator Key="Down" Modifiers="Menu" Invoked="OnNextRoom" />

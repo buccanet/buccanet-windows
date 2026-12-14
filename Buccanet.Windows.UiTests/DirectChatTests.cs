@@ -52,7 +52,7 @@ public sealed class DirectChatTests
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("mentions"));
         app.Type("composer", "");
-        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_F);
         app.WaitNamed("room-search", "Search in this chat");
         app.Shot("03-chat-search");
         app.Press(VirtualKeyShort.ESCAPE);

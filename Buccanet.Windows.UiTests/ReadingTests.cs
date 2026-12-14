@@ -148,7 +148,7 @@ public sealed class ReadingTests
     /// </summary>
     private static void DateJump(AppRun app)
     {
-        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_F);
         app.Click("DateJump");
         var today = DateTime.Now;
         app.PickDay(today);

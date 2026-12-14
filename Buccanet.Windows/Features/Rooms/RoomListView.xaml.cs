@@ -7,6 +7,7 @@ using Buccanet.Windows.Rules;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace Buccanet.Windows.Features.Rooms;
 
@@ -142,6 +143,9 @@ public sealed partial class RoomListView : UserControl
     }
 
     public bool FocusSearch() => SearchBox.Focus(FocusState.Keyboard);
+
+    /// <summary>Ctrl and K go to the search of rooms, people and messages from anywhere in the window.</summary>
+    private void OnSearchShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = FocusSearch();
 
     public bool Escape()
     {

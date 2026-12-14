@@ -102,6 +102,9 @@ public sealed partial class ComposerView : UserControl
     /// <summary>The person pressed Up in an empty field, to edit their latest message; true when it started.</summary>
     public event Func<bool>? EditLatestRequested;
 
+    /// <summary>An input method is composing text in the field.</summary>
+    public bool IsComposing => _composing;
+
     private void OnCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args) => _composing = true;
 
     private void OnCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args) => _composing = false;

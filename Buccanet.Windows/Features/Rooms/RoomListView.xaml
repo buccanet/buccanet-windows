@@ -35,7 +35,11 @@
                 </Button.Flyout>
             </Button>
         </Grid>
-        <AutoSuggestBox x:Name="SearchBox" AutomationProperties.AutomationId="search" x:Uid="SearchBox" Grid.Row="1" Margin="16,0,16,8" QueryIcon="Find" TextChanged="OnSearchChanged" />
+        <AutoSuggestBox x:Name="SearchBox" AutomationProperties.AutomationId="search" x:Uid="SearchBox" Grid.Row="1" Margin="16,0,16,8" QueryIcon="Find" TextChanged="OnSearchChanged">
+            <AutoSuggestBox.KeyboardAccelerators>
+                <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnSearchShortcut" />
+            </AutoSuggestBox.KeyboardAccelerators>
+        </AutoSuggestBox>
         <ScrollViewer x:Name="FilterScroller" Grid.Row="2" HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" Padding="16,0,16,8">
             <StackPanel x:Name="FilterChips" Orientation="Horizontal" Spacing="{StaticResource Space2}" />
         </ScrollViewer>

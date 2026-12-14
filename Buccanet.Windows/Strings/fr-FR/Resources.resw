@@ -1617,4 +1617,28 @@
   <data name="NewChatButton.Content" xml:space="preserve">
     <value>Nouvelle discussion</value>
   </data>
+  <data name="KeyboardShortcuts" xml:space="preserve">
+    <value>Raccourcis clavier</value>
+  </data>
+  <data name="ShortcutSearchRooms" xml:space="preserve">
+    <value>Rechercher des salons, des personnes et des messages</value>
+  </data>
+  <data name="ShortcutSearchRoom" xml:space="preserve">
+    <value>Rechercher dans le salon ouvert</value>
+  </data>
+  <data name="ShortcutNewGroup" xml:space="preserve">
+    <value>Nouveau groupe</value>
+  </data>
+  <data name="ShortcutPreviousRoom" xml:space="preserve">
+    <value>Salon précédent, depuis un champ vide</value>
+  </data>
+  <data name="ShortcutNextRoom" xml:space="preserve">
+    <value>Salon suivant, depuis un champ vide</value>
+  </data>
+  <data name="ShortcutShortcuts" xml:space="preserve">
+    <value>Afficher ces raccourcis</value>
+  </data>
+  <data name="ShortcutEscape" xml:space="preserve">
+    <value>Fermer ce qui est au premier plan</value>
+  </data>
 </root>

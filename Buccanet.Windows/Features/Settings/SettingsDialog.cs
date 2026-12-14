@@ -24,7 +24,8 @@ public static class SettingsDialog
         var notifications = Open("Notifications", dialog, () => NotificationsDialog.ShowAsync(context, root));
         var privacy = Open("Privacy", dialog, () => PrivacyDialog.ShowAsync(context, root));
         var photo = Open("ProfilePhoto", dialog, () => ChangePhotoAsync(context));
-        dialog.Content = new StackPanel { Spacing = 12, Width = 380, Children = { previews, previewsNote, keep, photo, notifications, privacy } };
+        var shortcuts = Open("KeyboardShortcuts", dialog, () => ShortcutsDialog.ShowAsync(root));
+        dialog.Content = new StackPanel { Spacing = 12, Width = 380, Children = { previews, previewsNote, keep, photo, notifications, privacy, shortcuts } };
         await dialog.ShowAsync();
     }
 

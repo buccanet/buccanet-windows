@@ -39,6 +39,9 @@
             </Button>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource Space1}" VerticalAlignment="Center">
                 <Button x:Name="RoomSearchButton" x:Uid="RoomSearchButton" Style="{StaticResource IconButtonStyle}" Click="OnRoomSearchButton">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnRoomSearchShortcut" />
+                    </Button.KeyboardAccelerators>
                     <FontIcon Glyph="&#xE721;" FontSize="16" />
                 </Button>
                 <Button x:Name="InviteButton" AutomationProperties.AutomationId="invite" x:Uid="InviteButton" Style="{StaticResource IconButtonStyle}" Click="OnInvite">

@@ -116,7 +116,7 @@ public sealed class WaveThreeTests
     {
         Steps.OpenRoom(app);
         Steps.Send(app, "Hello again");
-        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_F);
         app.Type("room-search", "Hello");
         app.Find("room-search-count", e => AppRun.NameOf(e) == "1 of 2");
         app.Click("room-search-previous");

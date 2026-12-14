@@ -29,6 +29,12 @@ public sealed partial class ConversationView
 
     private void OnRoomSearchButton(object sender, RoutedEventArgs e) => OpenRoomSearch();
 
+    /// <summary>Ctrl and F search the open room, unless an input method is composing in the field.</summary>
+    private void OnRoomSearchShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = !Composing && OpenRoomSearch();
+
+    /// <summary>An input method is composing in the composer, so shortcuts leave the keys to it.</summary>
+    public bool Composing => Composer.IsComposing;
+
     private void CloseRoomSearch()
     {
         RoomSearchBar.Visibility = Visibility.Collapsed;

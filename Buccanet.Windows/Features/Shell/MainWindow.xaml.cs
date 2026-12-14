@@ -5,6 +5,7 @@ using Buccanet.Windows.Features.Settings;
 using Buccanet.Windows.Features.Voice;
 using Buccanet.Windows.Localization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using WinRT.Interop;
 
@@ -35,6 +36,7 @@ public sealed partial class MainWindow : Window
         Conversation.OpenRequested += OpenEverywhere;
         Conversation.BackRequested += () => Conversation.Close();
         Activated += OnActivated;
+        AddShortcutsAccelerator();
         Closed += (_, _) => KeepPlace();
         _ = OpenAsync();
     }
@@ -119,10 +121,6 @@ public sealed partial class MainWindow : Window
         if (Navigation.Visibility == Visibility.Visible) _session.Client.SetAway(!active);
     }
 
-    private void OnSearchRooms(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = RoomList.FocusSearch();
-
-    private void OnSearchRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = Conversation.OpenRoomSearch();
-
     /// <summary>Escape closes the innermost thing open: a banner or search in the room, then the room search field.</summary>
     private void OnEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = Conversation.Escape() || RoomList.Escape();
 
@@ -132,16 +130,39 @@ public sealed partial class MainWindow : Window
         await RoomList.NewGroupAsync();
     }
 
-    private void OnNextRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    private void OnNextRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Step(args, 1);
+
+    private void OnPreviousRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Step(args, -1);
+
+    /// <summary>
+    /// Alt and an arrow move between rooms only from an empty field, and never while an input method composes: in a
+    /// field with text, the arrows stay with the text.
+    /// </summary>
+    private void Step(KeyboardAcceleratorInvokedEventArgs args, int direction)
     {
+        if (Conversation.Composing || FocusedText() is { Length: > 0 }) return;
         args.Handled = true;
-        RoomList.Step(1);
+        RoomList.Step(direction);
     }
 
-    private void OnPreviousRoom(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    private string? FocusedText() => FocusManager.GetFocusedElement(Root.XamlRoot) switch
     {
-        args.Handled = true;
-        RoomList.Step(-1);
+        TextBox box => box.Text,
+        AutoSuggestBox box => box.Text,
+        _ => null,
+    };
+
+    /// <summary>Ctrl and / open the sheet of shortcuts; its key has no name, so it is set here.</summary>
+    private void AddShortcutsAccelerator()
+    {
+        var shortcuts = new KeyboardAccelerator { Key = (global::Windows.System.VirtualKey)191, Modifiers = global::Windows.System.VirtualKeyModifiers.Control };
+        shortcuts.Invoked += async (_, args) =>
+        {
+            if (Conversation.Composing) return;
+            args.Handled = true;
+            await ShortcutsDialog.ShowAsync(Root.XamlRoot);
+        };
+        Root.KeyboardAccelerators.Add(shortcuts);
     }
 
     /// <summary>
