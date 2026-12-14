@@ -220,7 +220,13 @@ public sealed partial class RoomDetailsDialog
         var choice = new RadioButtons { Header = Strings.Get("RoomLeaveSuccessor"), SelectedIndex = 0 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(choice, "successor");
         foreach (var member in successors) choice.Items.Add(member.Name);
-        if (successors.Count == 0 || !await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return false;
+        if (successors.Count == 0)
+        {
+            // Nobody else is in the room to take over yet: say so, since leaving did not happen.
+            _context.ShowNotice(Strings.Get("FailureLastAdminAlone"));
+            return false;
+        }
+        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return false;
         await Session.Client.SetAdmin(_room.RoomId, successors[Math.Max(0, choice.SelectedIndex)].DeviceId, true);
         return true;
     }

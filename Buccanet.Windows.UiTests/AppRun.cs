@@ -52,9 +52,10 @@ public sealed class AppRun : IDisposable
     }
 
     /// <summary>The element of an automation id, in the window or in a popup or dialog it opened.</summary>
-    public AutomationElement Find(string id, Func<AutomationElement, bool>? where = null)
+    /// <param name="patience">How long to wait; the walks' usual patience when null.</param>
+    public AutomationElement Find(string id, Func<AutomationElement, bool>? where = null, TimeSpan? patience = null)
     {
-        var found = Retry.WhileNull(() => Search(id, where), Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        var found = Retry.WhileNull(() => Search(id, where), patience ?? Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
         if (found is not null) return found;
         Shot("missing-" + id);
         throw new TimeoutException($"No element {id} appeared.");

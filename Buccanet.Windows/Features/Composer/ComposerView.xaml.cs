@@ -80,7 +80,7 @@ public sealed partial class ComposerView : UserControl
     private void OnInputKey(object sender, KeyRoutedEventArgs e)
     {
         if (MentionKey(e) || BackspaceGrapheme(e)) return;
-        if (e.Key == global::Windows.System.VirtualKey.Up && Input.Text.Length == 0 && Draft.Editing is null)
+        if (e.Key == global::Windows.System.VirtualKey.Up && !Modified() && Input.Text.Length == 0 && Draft.Editing is null)
         {
             e.Handled = EditLatestRequested?.Invoke() == true;
             return;
@@ -97,6 +97,14 @@ public sealed partial class ComposerView : UserControl
             case EnterAction.Ignore:
                 break;
         }
+    }
+
+    /// <summary>Alt or Ctrl is held: Up then belongs to a shortcut, as Alt and Up for the room above.</summary>
+    private static bool Modified()
+    {
+        static bool Down(global::Windows.System.VirtualKey key) =>
+            Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(global::Windows.UI.Core.CoreVirtualKeyStates.Down);
+        return Down(global::Windows.System.VirtualKey.Menu) || Down(global::Windows.System.VirtualKey.Control);
     }
 
     /// <summary>The person pressed Up in an empty field, to edit their latest message; true when it started.</summary>

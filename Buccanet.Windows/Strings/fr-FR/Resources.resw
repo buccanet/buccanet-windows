@@ -1641,4 +1641,7 @@
   <data name="ShortcutEscape" xml:space="preserve">
     <value>Fermer ce qui est au premier plan</value>
   </data>
+  <data name="FailureLastAdminAlone" xml:space="preserve">
+    <value>Vous ne pouvez pas encore partir : personne d’autre n’est là pour devenir administrateur.</value>
+  </data>
 </root>

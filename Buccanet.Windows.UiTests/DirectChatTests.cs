@@ -82,8 +82,11 @@ public sealed class DirectChatTests
         app.Click("ChatDelete");
         app.WaitText("The chat and its messages go from this device");
         app.Shot("04-delete-confirm");
+        var before = app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith("Grace Hopper"));
         app.Click("PrimaryButton");
-        app.Gone("room", e => AppRun.NameOf(e).StartsWith("Grace Hopper"));
+        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(
+            () => app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith("Grace Hopper")) == before - 1,
+            TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result, "The chat stayed in the list.");
         app.Shot("05-chat-deleted");
     }
 }

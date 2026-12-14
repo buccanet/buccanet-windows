@@ -78,7 +78,8 @@ public sealed class ListTests
         app.Click("stranger-add");
         app.Gone("stranger-add");
         await grace.DirectWithAsync("Ada Lovelace");
-        app.WaitNamed("room-status", "online");
+        // Grace's presence reaches the chat once her device shares it there after joining, which can take a while.
+        app.Find("room-status", e => AppRun.NameOf(e).Contains("online"), TimeSpan.FromSeconds(90));
         app.Shot("00-online");
     }
 }

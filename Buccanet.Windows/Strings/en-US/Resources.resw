@@ -1641,4 +1641,7 @@
   <data name="ShortcutEscape" xml:space="preserve">
     <value>Close what is on top</value>
   </data>
+  <data name="FailureLastAdminAlone" xml:space="preserve">
+    <value>You can’t leave yet: nobody else is here to take over as admin.</value>
+  </data>
 </root>
