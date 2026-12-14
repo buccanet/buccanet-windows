@@ -219,6 +219,7 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
                 Updated(message);
                 break;
             case ClientEvent.Delivery delivery when delivery.RoomId == roomId:
+                Core.TraceLog.Write($"delivery: received up to {delivery.DeliveredSeq}, read up to {delivery.ReadSeq}");
                 if (_loaded.ApplyDelivery(delivery.DeliveredSeq, delivery.ReadSeq)) Rebuild(new TimelineChange(TimelineChangeKind.Updated));
                 break;
             case ClientEvent.MessagesRemoved removed when removed.RoomId == roomId:

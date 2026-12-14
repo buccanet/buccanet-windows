@@ -35,6 +35,7 @@ public sealed class SecondDevice
             lock (gate) action();
         }, relay ?? Relay);
         var device = new SecondDevice(session);
+        OpenTrace();
         await session.CreateDeviceAsync(name);
         return device;
     }
@@ -230,6 +231,16 @@ public sealed class SecondDevice
     {
         for (var attempt = 0; attempt < 40 && (await Client.Outbox(roomId)).Length > 0; attempt++) await Task.Delay(250);
         var page = await Client.MessagesPage(roomId, null, 50);
-        if (page.Messages.LastOrDefault(m => m.Seq > 0) is { } newest) await Client.MarkRead(roomId, newest.Seq);
+        var newest = page.Messages.LastOrDefault(m => m.Seq > 0);
+        TraceLog.Write($"second device: reads up to {newest?.Seq.ToString() ?? "nothing"} of {page.Messages.Length} messages");
+        if (newest is not null) await Client.MarkRead(roomId, newest.Seq);
+    }
+
+    /// <summary>The second devices' sessions trace, as the app's, beside the screenshots, apart from the app's trace.</summary>
+    private static void OpenTrace()
+    {
+        var screens = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
+        var folder = Directory.CreateDirectory(Path.Combine(screens, "second-devices")).FullName;
+        TraceLog.Open(folder);
     }
 }
