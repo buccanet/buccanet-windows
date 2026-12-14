@@ -1063,7 +1063,7 @@
     <value>Mettez Buccanet à jour pour voir ce message</value>
   </data>
   <data name="AdminsOnlyNote.Text" xml:space="preserve">
-    <value>Seuls les administrateurs peuvent envoyer des messages</value>
+    <value>Seuls les administrateurs peuvent envoyer des messages. Pour répondre à une publication, répondez en privé depuis son menu.</value>
   </data>
   <data name="CancelBannerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Annuler</value>
@@ -1559,5 +1559,8 @@
   </data>
   <data name="UnsentCopied" xml:space="preserve">
     <value>Les messages non envoyés sont copiés.</value>
+  </data>
+  <data name="ActionReplyPrivately" xml:space="preserve">
+    <value>Répondre en privé</value>
   </data>
 </root>

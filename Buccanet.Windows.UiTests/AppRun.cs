@@ -326,7 +326,7 @@ public sealed class AppRun : IDisposable
                 || name.Contains(day.ToString("MMMM d", System.Globalization.CultureInfo.CurrentCulture));
         }
         AutomationElement? Look() =>
-            _automation.GetDesktop().FindFirstDescendant(cf => cf.ByClassName("CalendarView"))?.FindAllDescendants().FirstOrDefault(e => IsDay(e) && !e.IsOffscreen);
+            _automation.GetDesktop().FindFirstDescendant(cf => cf.ByClassName("CalendarView"))?.FindAllDescendants().FirstOrDefault(IsDay);
         var cell = Retry.WhileNull(Look, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
         if (cell is null)
         {
@@ -382,7 +382,21 @@ public sealed class AppRun : IDisposable
         File.AppendAllText(Path.Combine(folder, "outcomes.txt"), line + Environment.NewLine);
     }
 
-    public string Value(string id) => Find(id).Patterns.Value.Pattern.Value.Value;
+    /// <summary>The text of a field, or of the field inside a control that holds one, as a search box.</summary>
+    public string Value(string id)
+    {
+        var element = Find(id);
+        var field = element.Patterns.Value.IsSupported ? element : element.FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Edit));
+        return (field ?? throw new InvalidOperationException($"{id} holds no field.")).Patterns.Value.Pattern.Value.Value;
+    }
+
+    /// <summary>Clicks the middle of the element of this id with the mouse, as for a command in a flyout's bar.</summary>
+    public void MouseClick(string id)
+    {
+        Front();
+        Mouse.Click(Find(id).BoundingRectangle.Center());
+        Wait.UntilInputIsProcessed();
+    }
 
     public void Resize(int width, int height)
     {

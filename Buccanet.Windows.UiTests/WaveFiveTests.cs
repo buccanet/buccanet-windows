@@ -14,6 +14,7 @@ public sealed class WaveFiveTests
         using var scene = await Scene.StartAsync("w5-");
         var app = scene.App;
         var announcements = await AdminsOnlyAsync(app, scene.Grace);
+        await PrivateReplyAsync(app, scene.Grace, announcements);
         await ShortDisappearingAsync(app, scene.Grace, announcements);
         Steps.OpenRoom(app);
         Disappearing(app);
@@ -92,6 +93,33 @@ public sealed class WaveFiveTests
         app.WaitNamed("timeline-note", "You joined");
         app.Shot("01-admins-only");
         return room.RoomId;
+    }
+
+    /// <summary>
+    /// Where only admins write, the note points to private replies. The person answers Grace's post in their direct
+    /// chat: the reply bar and the sent quote name the room, Grace receives it with its origin, and the quote leads
+    /// back to the post.
+    /// </summary>
+    private static async Task PrivateReplyAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        await grace.Client.QueueText(roomId, "The launch is on Friday");
+        var post = app.WaitNamed("message", "The launch is on Friday");
+        app.WaitNamed("admins-only", "reply privately");
+        app.ContextMenu(post);
+        app.Click("action-replyprivately");
+        app.WaitNamed("room-title", "Grace Hopper");
+        app.WaitNamed("composer-banner", "Replying to Grace Hopper · Announcements");
+        app.Shot("01a-private-reply");
+        app.Type("composer", "Count me in");
+        app.Press(VirtualKeyShort.ENTER, "composer");
+        var sent = app.WaitNamed("message", "Count me in");
+        Assert.Contains("Announcements", string.Join(" ", sent.FindAllDescendants().Select(AppRun.NameOf)));
+        var received = await grace.ReceivedAsync("Count me in");
+        Assert.Equal(roomId, received.ReplyTo?.Origin?.RoomId);
+        app.Shot("01b-private-reply-sent");
+        app.Click("quote");
+        app.WaitNamed("room-title", "Announcements");
+        app.WaitNamed("message", "The launch is on Friday");
     }
 
     /// <summary>

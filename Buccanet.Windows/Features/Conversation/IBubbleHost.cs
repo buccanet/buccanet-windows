@@ -22,6 +22,9 @@ public interface IBubbleHost
     void OpenReactions(ChatMessage message);
     void ReplyTo(ChatMessage message);
     void JumpTo(string messageId);
+
+    /// <summary>Opens another room at one of its messages, as a quote a private reply brought from there.</summary>
+    void OpenAt(string roomId, string messageId);
     void OpenMember(string deviceId);
     void OpenMedia(ChatMessage message, string attachmentId);
 

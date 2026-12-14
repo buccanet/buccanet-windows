@@ -88,13 +88,17 @@ public sealed class MediaEditingTests
         app.Shot("05-turned-sent");
     }
 
+    /// <summary>How much of the picture's width the viewer shows, in percent: below 100 once zoomed in.</summary>
+    private static double ShownShare(AppRun app) => app.Find("viewer-zoom").Patterns.Scroll.Pattern.HorizontalViewSize.Value;
+
     /// <summary>A double click zooms the picture in the viewer; Escape closes it.</summary>
     private static void Viewer(AppRun app)
     {
         app.Click("media-tile");
-        var width = app.Find("viewer-image").BoundingRectangle.Width;
+        app.Find("viewer-image");
+        Assert.Equal(100, ShownShare(app));
         app.DoubleClick("viewer-image");
-        Assert.True(Retry.WhileFalse(() => app.Find("viewer-image").BoundingRectangle.Width > width * 1.5, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
+        Assert.True(Retry.WhileFalse(() => ShownShare(app) < 70, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
         app.Shot("06-zoomed");
         app.Press(VirtualKeyShort.ESCAPE);
         app.Gone("viewer-close");

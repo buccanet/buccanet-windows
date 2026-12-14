@@ -47,6 +47,12 @@ public sealed partial class ComposerView
         return DraftState.Empty with { Text = text, SelectionStart = text.Length, ReplyTo = room.DraftReply };
     }
 
+    /// <summary>
+    /// Forgets what this window kept of a room's draft, so the room opens on the draft the core holds, as a private
+    /// reply the core just put there.
+    /// </summary>
+    public void ForgetKept(string roomId) => _drafts.Remove(roomId);
+
     private void Remember(string roomId)
     {
         if (_room?.RoomId != roomId) return;

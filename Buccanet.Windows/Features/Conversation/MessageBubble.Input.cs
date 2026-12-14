@@ -1,4 +1,5 @@
 using Buccanet.Windows.Localization;
+using Buccanet.Windows.Rules;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -60,7 +61,9 @@ public sealed partial class MessageBubble
 
     private void OnQuote(object sender, RoutedEventArgs e)
     {
-        if (_message?.ReplyTo is { Available: true, Deleted: false } quote) _host?.JumpTo(quote.Id);
+        if (_message?.ReplyTo is not { } quote || !Quotes.Leads(quote)) return;
+        if (quote.Origin is { } origin) _host?.OpenAt(origin.RoomId, quote.Id);
+        else _host?.JumpTo(quote.Id);
     }
 
     private void OnAuthorTapped(object sender, TappedRoutedEventArgs e)

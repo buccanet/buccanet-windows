@@ -65,6 +65,20 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
 
     public void Reply(ChatMessage message) => Composer.StartReply(message);
 
+    /// <summary>
+    /// Answers a message in the direct chat with its author: the core puts the quote, with its room, in that chat's
+    /// draft, and the chat opens with the reply bar.
+    /// </summary>
+    public void ReplyPrivately(ChatMessage message) => Context.Try(async () =>
+    {
+        var direct = await Session.Client.OpenPrivateReply(message.RoomId, message.Id);
+        Composer.ForgetKept(direct.RoomId);
+        await Session.RefreshRoomsAsync();
+        OpenElsewhere(direct.RoomId);
+    });
+
+    public void OpenAt(string roomId, string messageId) => OpenElsewhere(roomId, messageId);
+
     public void Copy(ChatMessage message)
     {
         var package = new DataPackage();

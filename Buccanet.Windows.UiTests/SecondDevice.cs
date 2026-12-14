@@ -160,6 +160,25 @@ public sealed class SecondDevice
         throw new TimeoutException($"{pictures} pictures never reached this device.");
     }
 
+    /// <summary>
+    /// Waits for a text in any room of this device, accepting the invitations that wait, as a direct chat the person
+    /// opened with Grace.
+    /// </summary>
+    public async Task<ChatMessage> ReceivedAsync(string text)
+    {
+        for (var attempt = 0; attempt < 120; attempt++)
+        {
+            foreach (var invitation in await Client.Invitations()) await Client.AcceptInvitation(invitation.LetterId);
+            foreach (var room in await Client.Rooms())
+            {
+                var page = await Client.MessagesPage(room.RoomId, null, 50);
+                if (page.Messages.FirstOrDefault(m => m.Text == text) is { } message) return message;
+            }
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"\"{text}\" never reached this device.");
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>

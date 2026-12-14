@@ -55,6 +55,7 @@ public sealed class MediaViewer
     {
         _zoom.Content = _image;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_image, "viewer-image");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_zoom, "viewer-zoom");
         _root.Children.Add(_zoom);
         _root.Children.Add(_player);
         _root.Children.Add(Toolbar());

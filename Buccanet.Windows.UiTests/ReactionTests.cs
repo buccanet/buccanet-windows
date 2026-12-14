@@ -33,7 +33,7 @@ public sealed class ReactionTests
     private static void Catalogue(AppRun app)
     {
         Menu(app, HelloBubble(app));
-        app.Click("react-more");
+        app.MouseClick("react-more");
         app.Type("emoji-search", "coeur");
         app.Find("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
         app.Shot("06-catalogue");

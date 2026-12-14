@@ -15,6 +15,7 @@ public interface IMessageCommands
     void React(ChatMessage message, string emoji);
     void MoreReactions(ChatMessage message, FrameworkElement anchor);
     void Reply(ChatMessage message);
+    void ReplyPrivately(ChatMessage message);
     void Copy(ChatMessage message);
     void Forward(ChatMessage message, MessageActions allowed);
     void Star(ChatMessage message);
@@ -26,8 +27,8 @@ public interface IMessageCommands
 }
 
 /// <summary>
-/// A message's menu: the quick reactions and "more" in a bar on top, then Reply, Copy, Forward, Star, Pin, Edit,
-/// Info, Select and Delete, offering only what <c>message_actions</c> allows now.
+/// A message's menu: the quick reactions and "more" in a bar on top, then Reply, Reply privately, Copy, Forward, Star,
+/// Pin, Edit, Info, Select and Delete, offering only what <c>message_actions</c> allows now.
 /// </summary>
 public static class MessageMenu
 {
@@ -38,6 +39,7 @@ public static class MessageMenu
         var flyout = new CommandBarFlyout { AlwaysExpanded = true, Placement = FlyoutPlacementMode.TopEdgeAlignedLeft };
         if (allowed.React) AddReactions(flyout, message, commands, anchor);
         Add(flyout, allowed.Reply, "ActionReply", Glyphs.Reply, () => commands.Reply(message));
+        Add(flyout, allowed.ReplyPrivately, "ActionReplyPrivately", Glyphs.Lock, () => commands.ReplyPrivately(message));
         Add(flyout, allowed.Copy, "ActionCopy", Glyphs.Copy, () => commands.Copy(message));
         Add(flyout, allowed.Forward, "ActionForward", Glyphs.Forward, () => commands.Forward(message, allowed));
         Add(flyout, !message.Deleted && message.Seq > 0, message.Starred ? "ActionUnstar" : "ActionStar", message.Starred ? Glyphs.StarFilled : Glyphs.Star, () => commands.Star(message));

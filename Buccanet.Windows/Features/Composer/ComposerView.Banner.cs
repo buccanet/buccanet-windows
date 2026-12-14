@@ -14,7 +14,7 @@ public sealed partial class ComposerView
     {
         if (_room is not { } room || message.RoomId != room.RoomId) return;
         Remember(room.RoomId);
-        var quote = new Quote(message.Id, message.AuthorName, RoomListPreview.OneLine(message.Text), true, false, message.Own);
+        var quote = new Quote(message.Id, message.AuthorName, RoomListPreview.OneLine(message.Text), true, false, message.Own, null);
         _drafts[room.RoomId] = Draft with { ReplyTo = quote, Editing = null };
         FlushDraft(room.RoomId);
         ShowBanner(Draft);
@@ -50,7 +50,7 @@ public sealed partial class ComposerView
         else if (draft.ReplyTo is { } quote)
         {
             BannerGlyph.Glyph = Glyphs.Reply;
-            BannerTitle.Text = Strings.Format("ReplyingTo", Quotes.Author(quote, Strings.Get("You")));
+            BannerTitle.Text = Strings.Format("ReplyingTo", Quotes.Heading(quote, Strings.Get("You")));
             BannerText.Text = Answered(quote);
         }
         ShowSendButton();

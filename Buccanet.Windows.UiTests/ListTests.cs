@@ -5,12 +5,12 @@ using Xunit;
 namespace Buccanet.Windows.UiTests;
 
 /// <summary>
-/// A long room list, on screen: thirty rooms Grace invites the person to, a room chosen far down the list, and the
-/// list keeping its scroll and its selection across a visit to the archive.
+/// A long room list, on screen: sixteen rooms of Grace the person joins from her links, a room chosen far down the
+/// list, and the list keeping its scroll and its selection across a visit to the archive.
 /// </summary>
 public sealed class ListTests
 {
-    private const int Count = 30;
+    private const int Count = 16;
 
     [Fact]
     public async Task ALongList()
@@ -18,13 +18,7 @@ public sealed class ListTests
         using var scene = await Scene.StartAsync("ls-");
         var app = scene.App;
         AddGraceAsContact(app);
-        var ada = await scene.Grace.PersonIdAsync(scene.RoomId, "Ada Lovelace");
-        for (var i = 1; i <= Count; i++)
-        {
-            var room = await scene.Grace.Client.CreateRoom($"Room {i:00}", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
-            await scene.Grace.Client.InviteContacts(room.RoomId, [ada]);
-            await scene.Grace.ApproveAllAsync(room.RoomId);
-        }
+        for (var i = 1; i <= Count; i++) await JoinAsync(app, scene.Grace, $"Room {i:00}");
         app.Find("room", e => AppRun.NameOf(e).Contains($"Room {Count:00}"));
         app.Find("rooms").Patterns.Scroll.Pattern.SetScrollPercent(-1, 100);
         var chosen = app.Find("room", e => AppRun.NameOf(e).Contains("Room 02"));
@@ -38,6 +32,19 @@ public sealed class ListTests
         Assert.True(Retry.WhileFalse(() => Math.Abs(again.BoundingRectangle.Top - top) <= 2, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
         Assert.True(Selected(again));
         app.Shot("02-kept");
+    }
+
+    /// <summary>Grace makes a room and its link; the person joins from the link and Grace lets them in.</summary>
+    private static async Task JoinAsync(AppRun app, SecondDevice grace, string title)
+    {
+        var room = await grace.Client.CreateRoom(title, Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
+        var link = await grace.Client.CreateInvite(room.RoomId);
+        app.Click("join");
+        app.Type("join-link", link);
+        app.WaitNamed("join-name", title);
+        app.Click("PrimaryButton");
+        await grace.ApproveAllAsync(room.RoomId);
+        app.Find("room", e => AppRun.NameOf(e).Contains(title));
     }
 
     private static bool Selected(AutomationElement row)

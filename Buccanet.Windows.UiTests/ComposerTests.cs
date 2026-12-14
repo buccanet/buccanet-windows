@@ -76,7 +76,7 @@ public sealed class ComposerTests
         app.Type("composer", "Only once");
         app.Press(VirtualKeyShort.ENTER, "composer");
         app.Press(VirtualKeyShort.ENTER, "composer");
-        app.WaitNamed("message", "Only once", "sent");
+        app.WaitNamed("message", "Only once", "delivered");
         Thread.Sleep(2000);
         Assert.Equal(1, app.Window.FindAllDescendants(cf => cf.ByAutomationId("message")).Count(e => AppRun.NameOf(e).Contains("Only once")));
         app.Shot("03-rapid-sends");
