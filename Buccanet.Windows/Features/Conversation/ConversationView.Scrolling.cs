@@ -162,6 +162,7 @@ public sealed partial class ConversationView
         {
             // A room that opened at a target since then keeps its place.
             if (_atBottom) Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
+            TraceLog.Write($"to bottom laid out: following={_atBottom} offset={Scroller.VerticalOffset:0} of {Scroller.ScrollableHeight:0}");
         });
         _readPace?.Start();
     }
@@ -177,6 +178,10 @@ public sealed partial class ConversationView
 
     private void ShowJump(bool shown)
     {
+        if (shown && JumpButton.Visibility == Visibility.Collapsed)
+        {
+            TraceLog.Write($"jump shown: offset={Scroller.VerticalOffset:0} of {Scroller.ScrollableHeight:0}, new={_newCount}");
+        }
         JumpButton.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         NewCount.Visibility = _newCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         NewCount.Value = _newCount;
