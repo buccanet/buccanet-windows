@@ -1644,4 +1644,10 @@
   <data name="FailureLastAdminAlone" xml:space="preserve">
     <value>Vous ne pouvez pas encore partir : personne d’autre n’est là pour devenir administrateur.</value>
   </data>
+  <data name="InvitationChatGone" xml:space="preserve">
+    <value>Cette discussion n’existe plus.</value>
+  </data>
+  <data name="InvitationRoomGone" xml:space="preserve">
+    <value>Ce salon n’existe plus.</value>
+  </data>
 </root>

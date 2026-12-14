@@ -32,16 +32,28 @@ public sealed partial class Session
         InvitationsChanged?.Invoke();
     });
 
-    /// <summary>Accepts an invitation, which asks to join its room, or declines it; either way it stops waiting.</summary>
+    /// <summary>
+    /// Accepts an invitation, which asks to join its room, or declines it; either way it stops waiting. An invitation
+    /// to a room or chat that is gone, whose link expired or no longer leads anywhere, is cleared by the core and the
+    /// person reads that it no longer exists.
+    /// </summary>
     public async Task AnswerAsync(Invitation invitation, bool accept)
     {
-        if (accept) await Client.AcceptInvitation(invitation.LetterId);
-        else await Client.DeclineInvitation(invitation.LetterId);
+        var notice = accept ? "NoticeJoinRequested" : null;
+        try
+        {
+            if (accept) await Client.AcceptInvitation(invitation.LetterId);
+            else await Client.DeclineInvitation(invitation.LetterId);
+        }
+        catch (BuccanetException error) when (Failures.Code(error) is Failures.InviteExpired or Failures.NotFound)
+        {
+            notice = invitation.Direct ? "InvitationChatGone" : "InvitationRoomGone";
+        }
         _onUi(() =>
         {
             Invitations.RemoveAll(held => held.LetterId == invitation.LetterId);
             InvitationsChanged?.Invoke();
-            if (accept) Notice?.Invoke(Core.Notice.Of("NoticeJoinRequested"));
+            if (notice is not null) Notice?.Invoke(Core.Notice.Of(notice));
         });
     }
 }

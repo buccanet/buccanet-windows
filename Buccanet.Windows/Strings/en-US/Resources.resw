@@ -1644,4 +1644,10 @@
   <data name="FailureLastAdminAlone" xml:space="preserve">
     <value>You can’t leave yet: nobody else is here to take over as admin.</value>
   </data>
+  <data name="InvitationChatGone" xml:space="preserve">
+    <value>This chat no longer exists.</value>
+  </data>
+  <data name="InvitationRoomGone" xml:space="preserve">
+    <value>This room no longer exists.</value>
+  </data>
 </root>
