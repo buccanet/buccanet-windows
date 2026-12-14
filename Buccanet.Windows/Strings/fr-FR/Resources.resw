@@ -1695,4 +1695,7 @@
   <data name="NoticeJoinRejected" xml:space="preserve">
     <value>Votre demande pour rejoindre a été refusée. Demandez une nouvelle invitation à un membre si vous voulez toujours rejoindre.</value>
   </data>
+  <data name="JoinWaiting" xml:space="preserve">
+    <value>En attente qu’un administrateur vous fasse entrer</value>
+  </data>
 </root>

@@ -49,6 +49,8 @@ public sealed partial class RoomListView : UserControl
         MeLabel.Text = context.Session.Name;
         context.Session.Rooms.Changed += Sync;
         context.Session.InvitationsChanged += ShowInvitationsEntry;
+        context.Session.WaitingChanged += ShowWaiting;
+        ShowWaiting();
         ShowInvitationsEntry();
         context.Session.VoiceDrafts.Changed += RefreshRows;
         context.Session.ConnectionChanged += ShowConnection;

@@ -44,6 +44,7 @@
             <StackPanel x:Name="FilterChips" Orientation="Horizontal" Spacing="{StaticResource Space2}" />
         </ScrollViewer>
         <StackPanel Grid.Row="3">
+            <StackPanel x:Name="WaitingRows" Padding="20,4" Spacing="{StaticResource Space2}" Visibility="Collapsed" />
             <Button x:Name="InvitationsEntry" AutomationProperties.AutomationId="invitations" Style="{StaticResource IconButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,8" Click="OnInvitationsEntry" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space3}">
                     <FontIcon Glyph="&#xE715;" FontSize="16" />

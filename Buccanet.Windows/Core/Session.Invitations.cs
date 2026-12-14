@@ -49,6 +49,7 @@ public sealed partial class Session
         {
             notice = invitation.Direct ? "InvitationChatGone" : "InvitationRoomGone";
         }
+        if (accept) await ReloadWaitingAsync();
         _onUi(() =>
         {
             Invitations.RemoveAll(held => held.LetterId == invitation.LetterId);

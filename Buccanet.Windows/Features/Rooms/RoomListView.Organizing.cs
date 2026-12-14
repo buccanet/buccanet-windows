@@ -93,6 +93,24 @@ public sealed partial class RoomListView
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ArchivedEntry, ArchivedLabel.Text);
     }
 
+    /// <summary>Each room this device asked to join and waits for, above the list, until it arrives or is turned down.</summary>
+    private void ShowWaiting()
+    {
+        WaitingRows.Children.Clear();
+        foreach (var waiting in Session.Waiting) WaitingRows.Children.Add(WaitingRow(waiting));
+        WaitingRows.Visibility = Session.Waiting.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static StackPanel WaitingRow(Buccanet.Sdk.JoinPending waiting)
+    {
+        var name = waiting.Title ?? Strings.Get("JoinUnnamedGroup");
+        var title = new TextBlock { Text = name, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], TextTrimming = TextTrimming.CharacterEllipsis };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(title, "waiting-join");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(title, $"{name}, {Strings.Get("JoinWaiting")}");
+        var detail = new TextBlock { Text = Strings.Get("JoinWaiting"), Style = (Style)Application.Current.Resources["MetaTextStyle"], TextWrapping = TextWrapping.Wrap };
+        return new StackPanel { Children = { title, detail } };
+    }
+
     /// <summary>Invitations waiting for an answer show above the list with their count, until each is answered.</summary>
     private void ShowInvitationsEntry()
     {

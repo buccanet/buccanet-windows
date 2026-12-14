@@ -96,6 +96,7 @@ public sealed partial class Session
             Rooms.ReplaceLists(lists);
         });
         await LoadInvitationsAsync();
+        await ReloadWaitingAsync();
         _ = Task.Run(() => client.Run());
     }
 
@@ -147,6 +148,7 @@ public sealed partial class Session
     public async Task JoinAsync(string link, bool approval)
     {
         await Client.Join(link);
+        await ReloadWaitingAsync();
         _onUi(() => Notice?.Invoke(Core.Notice.Of(approval ? "NoticeJoinRequested" : "NoticeJoining")));
     }
 
@@ -195,8 +197,12 @@ public sealed partial class Session
                 });
                 if (left.Unsent.Length > 0) _onUi(() => Unsent?.Invoke(new UnsentTexts(left.Title, left.Unsent)));
                 break;
+            case ClientEvent.JoinedRoom:
+                QueueRoomsRefresh();
+                _ = ReloadWaitingAsync();
+                break;
             case ClientEvent.Message or ClientEvent.Outgoing or ClientEvent.MessageUpdated or ClientEvent.MessagesRemoved
-                or ClientEvent.JoinedRoom or ClientEvent.RoomUpdated:
+                or ClientEvent.RoomUpdated:
                 QueueRoomsRefresh();
                 break;
             case ClientEvent.Invited invited:
@@ -220,6 +226,7 @@ public sealed partial class Session
                 break;
             case ClientEvent.JoinRejected:
                 // The person asked to join and waits: this ends the wait, with what they can do next.
+                _ = ReloadWaitingAsync();
                 _onUi(() => Notice?.Invoke(Core.Notice.Of("NoticeJoinRejected")));
                 break;
             case ClientEvent.Connection connection:
