@@ -1689,4 +1689,7 @@
   <data name="AppearanceDark" xml:space="preserve">
     <value>Sombre</value>
   </data>
+  <data name="RoomLeaveAloneBody" xml:space="preserve">
+    <value>Vous êtes le seul membre. En partant, vous supprimez ce salon.</value>
+  </data>
 </root>

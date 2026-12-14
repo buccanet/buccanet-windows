@@ -1689,4 +1689,7 @@
   <data name="AppearanceDark" xml:space="preserve">
     <value>Dark</value>
   </data>
+  <data name="RoomLeaveAloneBody" xml:space="preserve">
+    <value>You’re the only member. Leaving deletes this room.</value>
+  </data>
 </root>

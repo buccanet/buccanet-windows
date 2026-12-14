@@ -185,7 +185,8 @@ public sealed partial class RoomDetailsDialog
     private async Task LeaveAsync(XamlRoot root)
     {
         var key = IsGroup ? "RoomLeave" : "ChatDelete";
-        var body = new TextBlock { Text = Strings.Get(key + "Body"), TextWrapping = TextWrapping.Wrap };
+        var said = IsGroup && RoomRules.Alone(_room) ? "RoomLeaveAloneBody" : key + "Body";
+        var body = new TextBlock { Text = Strings.Get(said), TextWrapping = TextWrapping.Wrap };
         if (!await Dialogs.Ask(root, Strings.Get(key), body, Strings.Get(key), destructive: true)) return;
         try
         {
