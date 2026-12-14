@@ -75,7 +75,6 @@ public sealed partial class VoiceRecordBar : Grid
     /// <summary>The person deleted the recording, so a draft kept for the room goes too.</summary>
     public event Action? Discarded;
 
-
     public bool Active => _recorder is not null || _recorded is not null;
 
     public async Task StartAsync(bool locked)
@@ -112,12 +111,16 @@ public sealed partial class VoiceRecordBar : Grid
             Cancel();
             return;
         }
-        if (dy < -LockDistance)
-        {
-            _locked = true;
-            _state = VoiceState.Locked;
-            ShowControls();
-        }
+        if (dy < -LockDistance) Lock();
+    }
+
+    /// <summary>Keeps recording hands free, with the controls to pause, stop, delete or send.</summary>
+    public void Lock()
+    {
+        if (_locked || _recorder is null) return;
+        _locked = true;
+        _state = VoiceState.Locked;
+        ShowControls();
     }
 
     /// <summary>Letting go sends the recording, unless it was locked for hands free recording.</summary>

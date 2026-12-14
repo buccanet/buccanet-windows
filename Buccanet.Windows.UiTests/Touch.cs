@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 namespace Buccanet.Windows.UiTests;
 
 /// <summary>
-/// Real touch, injected through Windows as a finger on the screen: a swipe, a press held, a double tap and a pinch,
-/// each in small steps the app receives as it would from a touch screen.
+/// Real touch, injected through Windows as a finger on the screen: a swipe, a press held, a press held then slid, a
+/// double tap and a pinch, each in small steps the app receives as it would from a touch screen.
 /// </summary>
 public static class Touch
 {
@@ -23,12 +23,16 @@ public static class Touch
         Inject([Contact(0, to, Up)]);
     }
 
-    public static void Hold(Point at, TimeSpan time)
+    public static void Hold(Point at, TimeSpan time) => Slide(at, at, time);
+
+    /// <summary>A finger put down and kept still for a while, then moved to another place and lifted there.</summary>
+    public static void Slide(Point from, Point to, TimeSpan still)
     {
-        Inject([Contact(0, at, Down)]);
-        var until = DateTime.UtcNow + time;
-        while (DateTime.UtcNow < until) Inject([Contact(0, at, Update)]);
-        Inject([Contact(0, at, Up)]);
+        Inject([Contact(0, from, Down)]);
+        var until = DateTime.UtcNow + still;
+        while (DateTime.UtcNow < until) Inject([Contact(0, from, Update)]);
+        for (var step = 1; step <= Steps; step++) Inject([Contact(0, Between(from, to, step), Update)]);
+        Inject([Contact(0, to, Up)]);
     }
 
     public static void Tap(Point at)

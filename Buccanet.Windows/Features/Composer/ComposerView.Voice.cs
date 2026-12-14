@@ -18,6 +18,7 @@ public sealed partial class ComposerView
         VoiceButton.HoldStarted += async () => await RecordBar.StartAsync(locked: false);
         VoiceButton.HoldMoved += (dx, dy) => RecordBar.Slide(dx, dy);
         VoiceButton.HoldEnded += async () => await RecordBar.ReleaseAsync();
+        VoiceButton.HoldTakenAway += RecordBar.Lock;
         VoiceButton.HandsFree += async () => await RecordBar.StartAsync(locked: true);
         RecordBar.Send += SendVoice;
         RecordBar.Previewed += draft => SaveVoiceDraft(_room?.RoomId, draft);

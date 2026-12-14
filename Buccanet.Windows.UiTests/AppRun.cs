@@ -414,7 +414,16 @@ public sealed class AppRun : IDisposable
         Front();
     }
 
-    /// <summary>The app's error log, kept beside the screenshots under the scenario's name.</summary>
+    /// <summary>The lines of the app's trace so far, read while the app keeps writing it.</summary>
+    public string[] TraceLines()
+    {
+        var log = Path.Combine(_data, "trace.log");
+        if (!File.Exists(log)) return [];
+        using var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+    }
+
     /// <summary>Keeps the app's error and trace logs beside the screenshots, under the scenario's prefix.</summary>
     private void KeepLogs()
     {

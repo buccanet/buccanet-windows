@@ -8,6 +8,9 @@ namespace Buccanet.Windows.Features.Voice;
 
 /// <summary>
 /// The microphone: hold it to record and slide while holding, or press Enter or Space on it to record hands free.
+/// The button releases its capture of the pointer as it is let go, before the released event reaches this class, so
+/// a capture lost with the pointer up ends the hold; a capture taken away while the pointer is still down, by another
+/// window or a dialog, keeps the recording going hands free, since the person did not let go.
 /// </summary>
 public sealed partial class VoiceRecorderButton : Button
 {
@@ -26,7 +29,7 @@ public sealed partial class VoiceRecorderButton : Button
         AddHandler(PointerMovedEvent, new PointerEventHandler(OnMoved), true);
         AddHandler(PointerReleasedEvent, new PointerEventHandler(OnReleased), true);
         AddHandler(PointerCanceledEvent, new PointerEventHandler(OnReleased), true);
-        AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => Core.TraceLog.Write($"voice button: capture lost while holding {_holding}")), true);
+        AddHandler(PointerCaptureLostEvent, new PointerEventHandler(OnCaptureLost), true);
         Click += OnClick;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "voice");
     }
@@ -35,6 +38,7 @@ public sealed partial class VoiceRecorderButton : Button
     public event Action<double, double>? HoldMoved;
     public event Action? HoldEnded;
     public event Action? HandsFree;
+    public event Action? HoldTakenAway;
 
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
@@ -60,6 +64,16 @@ public sealed partial class VoiceRecorderButton : Button
         _holding = false;
         ReleasePointerCapture(e.Pointer);
         HoldEnded?.Invoke();
+    }
+
+    private void OnCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
+        var down = e.Pointer.IsInContact;
+        Core.TraceLog.Write($"voice button: capture lost while holding {_holding}, pointer down {down}");
+        if (!_holding) return;
+        _holding = false;
+        if (down) HoldTakenAway?.Invoke();
+        else HoldEnded?.Invoke();
     }
 
     /// <summary>A click that did not come from holding the pointer comes from the keyboard: record hands free.</summary>

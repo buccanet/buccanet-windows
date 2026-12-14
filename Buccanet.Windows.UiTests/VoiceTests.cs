@@ -14,6 +14,7 @@ namespace Buccanet.Windows.UiTests;
 public sealed class VoiceTests
 {
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Still = TimeSpan.FromSeconds(1);
 
     [Fact]
     public async Task VoiceMessages()
@@ -38,9 +39,8 @@ public sealed class VoiceTests
     {
         app.Click("voice");
         app.Find("VoiceStop");
-        var first = Timer(app);
         var bars = app.Pixels("voice-waveform");
-        Assert.True(Retry.WhileFalse(() => Timer(app) != first, Settle, TimeSpan.FromMilliseconds(200)).Result, "The timer did not run.");
+        TimerRuns(app);
         Assert.True(Retry.WhileFalse(() => app.Pixels("voice-waveform") != bars, Settle, TimeSpan.FromMilliseconds(200)).Result, "The waveform did not move.");
         app.Shot("01-recording");
         app.Click("VoicePauseRecording");
@@ -115,29 +115,54 @@ public sealed class VoiceTests
         app.Shot("08-next-plays");
     }
 
-    /// <summary>Held and slid left, the recording goes; held and slid up, it locks and keeps recording once let go.</summary>
+    /// <summary>
+    /// Held with the mouse for two seconds without moving, the recording runs and the button keeps the pointer; let go,
+    /// it is sent. Held under a finger and slid left, it goes; slid up, it locks and keeps recording once let go.
+    /// </summary>
     private static void Gestures(AppRun app)
     {
-        // The mouse works on the screen: the window fills it again, whatever moved it since the walk began.
+        // The mouse and the finger work on the screen: the window fills it again, whatever moved it since the walk began.
         app.Maximize();
         var button = app.Find("voice").BoundingRectangle.Center();
-        Mouse.MoveTo(button);
-        Mouse.Down(MouseButton.Left);
-        app.Find("voice-timer");
-        Mouse.MoveTo(button with { X = button.X - 180 });
-        Mouse.Up(MouseButton.Left);
+        MouseHeld(app, button);
+        var sent = Plays(app);
+        Touch.Slide(button, button with { X = button.X - 180 }, Still);
         app.Gone("voice-timer");
+        Thread.Sleep(1000);
+        Assert.Equal(sent, Plays(app));
         app.Shot("09-slid-away");
-        Mouse.MoveTo(button);
-        Mouse.Down(MouseButton.Left);
-        app.Find("voice-timer");
-        Mouse.MoveTo(button with { Y = button.Y - 100 });
-        app.Find("VoiceStop");
-        Mouse.Up(MouseButton.Left);
+        Touch.Slide(button, button with { Y = button.Y - 100 }, Still);
         Thread.Sleep(1000);
         app.Find("VoiceStop");
+        TimerRuns(app);
         app.Shot("10-locked");
         app.Click("VoiceDelete");
         app.Gone("voice-timer");
     }
+
+    /// <summary>The pointer held still on the microphone keeps it: the trace shows no capture lost, and the timer runs.</summary>
+    private static void MouseHeld(AppRun app, System.Drawing.Point button)
+    {
+        var before = Plays(app);
+        Mouse.MoveTo(button);
+        var from = app.TraceLines().Length;
+        Mouse.Down(MouseButton.Left);
+        app.Find("voice-timer");
+        Thread.Sleep(2000);
+        var held = app.TraceLines().Skip(from).ToList();
+        Assert.Contains(held, line => line.Contains("voice button: pressed by Mouse"));
+        Assert.DoesNotContain(held, line => line.Contains("capture lost"));
+        TimerRuns(app);
+        Mouse.Up(MouseButton.Left);
+        app.Gone("voice-timer");
+        Assert.True(Retry.WhileFalse(() => Plays(app) == before + 1, Settle, TimeSpan.FromMilliseconds(200)).Result, "Letting go did not send.");
+    }
+
+    private static void TimerRuns(AppRun app)
+    {
+        var first = Timer(app);
+        Assert.True(Retry.WhileFalse(() => Timer(app) != first, Settle, TimeSpan.FromMilliseconds(200)).Result, "The recording stopped.");
+    }
+
+    private static int Plays(AppRun app) => app.Window.FindAllDescendants(cf => cf.ByAutomationId("voice-play")).Length;
 }

@@ -94,7 +94,8 @@ public sealed class TouchTests
         Touch.Hold(OnText(app), TimeSpan.FromSeconds(1.2));
         app.Find("react-1");
         app.Shot("03-held-menu");
-        app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
+        // A finger closes the menu as a person does, with a tap outside it, on the field to write in.
+        Touch.Tap(Middle(app.Find("composer")));
         app.Gone("react-1");
     }
 
