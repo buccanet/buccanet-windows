@@ -1674,4 +1674,19 @@
   <data name="DisappearingDaysMany" xml:space="preserve">
     <value>{0} jours</value>
   </data>
+  <data name="LockNotConfirmed" xml:space="preserve">
+    <value>Windows Hello n’a pas confirmé que c’est vous : la discussion reste telle quelle.</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="AppearanceDefault" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="AppearanceLight" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="AppearanceDark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
 </root>

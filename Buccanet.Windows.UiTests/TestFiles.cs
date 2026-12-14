@@ -50,6 +50,37 @@ public static class TestFiles
 
     private static byte Channel(int value) => (byte)Math.Clamp(value, 0, 255);
 
+    /// <summary>
+    /// Three seconds of a voice like tone in 16 bit mono PCM, its loudness rising and falling as speech does, for the
+    /// app to record from in place of a microphone.
+    /// </summary>
+    public static string Voice(string folder)
+    {
+        const int rate = 48_000;
+        const int samples = rate * 3;
+        var path = Path.Combine(folder, "voice.wav");
+        using var file = new BinaryWriter(File.Create(path));
+        file.Write("RIFF"u8);
+        file.Write(36 + samples * 2);
+        file.Write("WAVEfmt "u8);
+        file.Write(16);
+        file.Write((short)1);
+        file.Write((short)1);
+        file.Write(rate);
+        file.Write(rate * 2);
+        file.Write((short)2);
+        file.Write((short)16);
+        file.Write("data"u8);
+        file.Write(samples * 2);
+        for (var i = 0; i < samples; i++)
+        {
+            var time = (double)i / rate;
+            var loudness = 0.2 + 0.6 * Math.Abs(Math.Sin(Math.PI * 2 * time));
+            file.Write((short)(Math.Sin(2 * Math.PI * 220 * time) * loudness * short.MaxValue));
+        }
+        return path;
+    }
+
     /// <summary>Several pictures of different colours, for an album.</summary>
     public static string[] Pictures(string folder, int count) =>
         Enumerable.Range(1, count).Select(i => Picture(folder, $"album-{i}.bmp", i * 60)).ToArray();

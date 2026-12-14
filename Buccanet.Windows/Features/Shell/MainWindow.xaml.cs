@@ -67,6 +67,7 @@ public sealed partial class MainWindow : Window
         ErrorLog.Open(_session.LocalDirectory);
         TraceLog.Open(_session.LocalDirectory);
         AppSettings.Load(_session.LocalDirectory);
+        Root.RequestedTheme = AppSettings.Current.Theme;
         Wallpapers.Wallpapers.Load(_session.LocalDirectory);
         RoomList.Attach(_context);
         Conversation.Attach(_context);

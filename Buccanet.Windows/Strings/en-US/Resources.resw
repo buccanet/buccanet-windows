@@ -1674,4 +1674,19 @@
   <data name="DisappearingDaysMany" xml:space="preserve">
     <value>{0} days</value>
   </data>
+  <data name="LockNotConfirmed" xml:space="preserve">
+    <value>Windows Hello didn’t confirm it’s you, so the chat stays as it was.</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="AppearanceDefault" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="AppearanceLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="AppearanceDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
 </root>

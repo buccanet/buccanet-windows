@@ -26,7 +26,6 @@ public sealed record ViewedMedia(ChatMessage Message, AttachmentView Attachment)
 /// </summary>
 public sealed class MediaViewer
 {
-    private static readonly TimeSpan Motion = TimeSpan.FromMilliseconds(200);
     private readonly ShellContext _context;
     private readonly IReadOnlyList<ViewedMedia> _items;
     private readonly Popup _popup = new();
@@ -70,10 +69,10 @@ public sealed class MediaViewer
         _root.PointerReleased += OnPointerReleased;
         _popup.XamlRoot = root;
         _popup.Child = _root;
-        if (!Design.SystemPreferences.ReducedMotion)
+        if (Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion))
         {
-            _root.OpacityTransition = new ScalarTransition { Duration = Motion };
-            _root.ScaleTransition = new Vector3Transition { Duration = Motion };
+            _root.OpacityTransition = new ScalarTransition { Duration = Rules.Motion.Viewer };
+            _root.ScaleTransition = new Vector3Transition { Duration = Rules.Motion.Viewer };
         }
         _root.CenterPoint = new Vector3((float)root.Size.Width / 2, (float)root.Size.Height / 2, 0);
         _root.Opacity = 0;

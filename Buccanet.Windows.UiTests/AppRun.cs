@@ -35,7 +35,8 @@ public sealed class AppRun : IDisposable
     /// <summary>What a scenario's screenshots start with, so scenarios keep apart in one folder.</summary>
     public string Prefix { get; set; } = "";
 
-    public static AppRun Start(string data, string? theme = null, string? language = null)
+    /// <param name="environment">More choices for the app, as a sound file to record from or an answer for Windows Hello.</param>
+    public static AppRun Start(string data, string? theme = null, string? language = null, IReadOnlyDictionary<string, string>? environment = null)
     {
         var exe = Environment.GetEnvironmentVariable("BUCCANET_APP") ?? throw new InvalidOperationException("BUCCANET_APP names the app to test.");
         var start = new ProcessStartInfo(exe) { UseShellExecute = false };
@@ -43,6 +44,7 @@ public sealed class AppRun : IDisposable
         start.Environment["BUCCANET_RELAY"] = SecondDevice.Relay;
         if (theme is not null) start.Environment["BUCCANET_THEME"] = theme;
         if (language is not null) start.Environment["BUCCANET_LANGUAGE"] = language;
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
         var app = Application.Launch(start);
         var automation = new UIA3Automation();
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("The app showed no window.");

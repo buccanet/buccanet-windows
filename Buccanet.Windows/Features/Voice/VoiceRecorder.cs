@@ -21,22 +21,22 @@ internal unsafe interface IMemoryBufferByteAccess
 }
 
 /// <summary>
-/// Records a voice message with MediaCapture to AAC in an M4A file, with pause and resume. An audio graph on the same
-/// microphone measures the loudness for the live waveform. Windows asks for the microphone the first time.
+/// Records a voice message through an audio graph: the microphone, or the sound file a test names, flows to an AAC
+/// file in M4A and to a meter that measures the loudness for the live waveform. Pausing stops the graph and resuming
+/// starts it again. Windows asks for the microphone the first time.
 /// </summary>
 public sealed class VoiceRecorder
 {
     private readonly List<float> _levels = new();
     private readonly Stopwatch _clock = new();
-    private MediaCapture? _capture;
-    private LowLagMediaRecording? _recording;
-    private StorageFile? _file;
     private AudioGraph? _graph;
+    private AudioFileOutputNode? _output;
     private AudioFrameOutputNode? _meter;
+    private StorageFile? _file;
 
     /// <summary>
     /// The recording cannot go on: the microphone went away, another app took it, the default microphone changed, or
-    /// a limit was reached. Raised on a background thread; what was recorded so far is still there to finish.
+    /// the audio device failed. Raised on a background thread; what was recorded so far is still there to finish.
     /// </summary>
     public event Action? Interrupted;
 
@@ -49,35 +49,56 @@ public sealed class VoiceRecorder
 
     public async Task StartAsync()
     {
-        _capture = new MediaCapture();
-        await _capture.InitializeAsync(new MediaCaptureInitializationSettings { StreamingCaptureMode = StreamingCaptureMode.Audio, MediaCategory = MediaCategory.Speech });
-        _capture.Failed += (_, _) => Interrupted?.Invoke();
-        _capture.RecordLimitationExceeded += _ => Interrupted?.Invoke();
-        global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
+        var created = await AudioGraph.CreateAsync(new AudioGraphSettings(AudioRenderCategory.Speech));
+        if (created.Status != AudioGraphCreationStatus.Success) throw new InvalidOperationException($"audio graph: {created.Status}");
+        _graph = created.Graph;
+        _graph.UnrecoverableErrorOccurred += (_, _) => Interrupted?.Invoke();
+        var input = await InputAsync(_graph);
         var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetTempPath());
         _file = await folder.CreateFileAsync("buccanet-voice.m4a", CreationCollisionOption.GenerateUniqueName);
-        _recording = await _capture.PrepareLowLagRecordToStorageFileAsync(MediaEncodingProfile.CreateM4a(AudioEncodingQuality.Medium), _file);
-        await _recording.StartAsync();
+        var output = await _graph.CreateFileOutputNodeAsync(_file, MediaEncodingProfile.CreateM4a(AudioEncodingQuality.Medium));
+        if (output.Status != AudioFileNodeCreationStatus.Success) throw new InvalidOperationException($"voice file: {output.Status}");
+        _output = output.FileOutputNode;
+        _meter = _graph.CreateFrameOutputNode();
+        input.AddOutgoingConnection(_output);
+        input.AddOutgoingConnection(_meter);
+        _graph.QuantumStarted += (_, _) => Measure();
+        global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
+        _graph.Start();
         _clock.Restart();
-        await StartMeterAsync();
     }
 
-    public async Task PauseAsync()
+    /// <summary>The microphone, or the sound file named at launch, played in a loop as if spoken.</summary>
+    private static async Task<IAudioInputNode> InputAsync(AudioGraph graph)
     {
-        if (_recording is null || Paused) return;
-        await _recording.PauseAsync(global::Windows.Media.Devices.MediaCapturePauseBehavior.RetainHardwareResources);
+        if (Shell.LaunchOptions.VoiceInput is { } path)
+        {
+            var file = await graph.CreateFileInputNodeAsync(await StorageFile.GetFileFromPathAsync(path));
+            if (file.Status != AudioFileNodeCreationStatus.Success) throw new InvalidOperationException($"voice input file: {file.Status}");
+            file.FileInputNode.LoopCount = null;
+            return file.FileInputNode;
+        }
+        var device = await graph.CreateDeviceInputNodeAsync(MediaCategory.Speech);
+        if (device.Status != AudioDeviceNodeCreationStatus.Success) throw new UnauthorizedAccessException($"microphone: {device.Status}");
+        return device.DeviceInputNode;
+    }
+
+    public Task PauseAsync()
+    {
+        if (_graph is null || Paused) return Task.CompletedTask;
+        _graph.Stop();
         _clock.Stop();
-        _graph?.Stop();
         Paused = true;
+        return Task.CompletedTask;
     }
 
-    public async Task ResumeAsync()
+    public Task ResumeAsync()
     {
-        if (_recording is null || !Paused) return;
-        await _recording.ResumeAsync();
+        if (_graph is null || !Paused) return Task.CompletedTask;
+        _graph.Start();
         _clock.Start();
-        _graph?.Start();
         Paused = false;
+        return Task.CompletedTask;
     }
 
     /// <summary>Ends the recording and hands it over as a voice attachment with its length and waveform.</summary>
@@ -105,45 +126,23 @@ public sealed class VoiceRecorder
 
     private void OnDeviceChanged(object sender, global::Windows.Media.Devices.DefaultAudioCaptureDeviceChangedEventArgs args) => Interrupted?.Invoke();
 
+    /// <summary>Stops the graph and closes the file, which keeps what was written before a device went away.</summary>
     private async Task<StorageFile?> StopAsync()
     {
         global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged -= OnDeviceChanged;
         _clock.Stop();
         _graph?.Stop();
+        if (_output is not null)
+        {
+            var closed = await _output.FinalizeAsync();
+            if (closed != global::Windows.Media.Transcoding.TranscodeFailureReason.None) Core.ErrorLog.Write(new InvalidOperationException($"voice file: {closed}"));
+            _output = null;
+        }
         _graph?.Dispose();
         _graph = null;
-        if (_recording is not null)
-        {
-            try
-            {
-                await _recording.StopAsync();
-                await _recording.FinishAsync();
-            }
-            catch (Exception error)
-            {
-                // A device that went away fails the stop; the file still holds what was written before.
-                Core.ErrorLog.Write(error);
-            }
-            _recording = null;
-        }
-        _capture?.Dispose();
-        _capture = null;
         var file = _file;
         _file = null;
         return file;
-    }
-
-    private async Task StartMeterAsync()
-    {
-        var created = await AudioGraph.CreateAsync(new AudioGraphSettings(AudioRenderCategory.Speech));
-        if (created.Status != AudioGraphCreationStatus.Success) return;
-        _graph = created.Graph;
-        var input = await _graph.CreateDeviceInputNodeAsync(MediaCategory.Speech);
-        if (input.Status != AudioDeviceNodeCreationStatus.Success) return;
-        _meter = _graph.CreateFrameOutputNode();
-        input.DeviceInputNode.AddOutgoingConnection(_meter);
-        _graph.QuantumStarted += (_, _) => Measure();
-        _graph.Start();
     }
 
     private void Measure()

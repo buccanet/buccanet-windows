@@ -39,6 +39,8 @@ public sealed partial class VoiceRecordBar : Grid
         {
             ColumnDefinitions.Add(new ColumnDefinition { Width = width });
         }
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_timer, "voice-timer");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_waveform, "voice-waveform");
         SetColumn(_timer, 1);
         SetColumn(_waveform, 2);
         SetColumn(_actions, 3);

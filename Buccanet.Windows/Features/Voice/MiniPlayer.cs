@@ -29,6 +29,7 @@ public sealed partial class MiniPlayer : Grid
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _who, _time } };
         var stop = new Button { Content = new FontIcon { Glyph = Glyphs.Close, FontSize = 12 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(stop, Strings.Get("VoiceStopPlaying"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(stop, "mini-player-stop");
         SetColumn(text, 1);
         SetColumn(stop, 2);
         Children.Add(_toggle);

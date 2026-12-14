@@ -14,7 +14,6 @@ namespace Buccanet.Windows.Features.Conversation;
 public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDetails)
 {
     private const int MaxPills = 6;
-    private static readonly TimeSpan Motion = TimeSpan.FromMilliseconds(180);
     private readonly Dictionary<string, ToggleButton> _pills = new();
     private string? _messageId;
 
@@ -69,10 +68,10 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
 
     private static void Enter(UIElement pill)
     {
-        if (Design.SystemPreferences.ReducedMotion) return;
-        pill.ScaleTransition = new Vector3Transition { Duration = Motion };
-        pill.OpacityTransition = new ScalarTransition { Duration = Motion };
-        pill.Scale = new Vector3(0.85f, 0.85f, 1);
+        if (!Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion)) return;
+        pill.ScaleTransition = new Vector3Transition { Duration = Rules.Motion.Pill };
+        pill.OpacityTransition = new ScalarTransition { Duration = Rules.Motion.Pill };
+        pill.Scale = new Vector3(Rules.Motion.PillFrom, Rules.Motion.PillFrom, 1);
         pill.Opacity = 0;
         pill.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
@@ -85,15 +84,15 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
     {
         var pill = _pills[emoji];
         _pills.Remove(emoji);
-        if (Design.SystemPreferences.ReducedMotion)
+        if (!Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion))
         {
             panel.Children.Remove(pill);
             return;
         }
-        pill.Scale = new Vector3(0.85f, 0.85f, 1);
+        pill.Scale = new Vector3(Rules.Motion.PillFrom, Rules.Motion.PillFrom, 1);
         pill.Opacity = 0;
         var timer = pill.DispatcherQueue.CreateTimer();
-        timer.Interval = Motion;
+        timer.Interval = Rules.Motion.Pill;
         timer.IsRepeating = false;
         timer.Tick += (_, _) => panel.Children.Remove(pill);
         timer.Start();

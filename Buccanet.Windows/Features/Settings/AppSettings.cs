@@ -1,10 +1,14 @@
 using System.Text.Json;
 using Buccanet.Windows.Rules;
+using Microsoft.UI.Xaml;
 
 namespace Buccanet.Windows.Features.Settings;
 
-/// <summary>What this device keeps to itself: whether it fetches link previews, and the emoji the person uses.</summary>
-public sealed record LocalChoices(bool LinkPreviews, List<EmojiUse> Emoji)
+/// <summary>
+/// What this device keeps to itself: whether it fetches link previews, the emoji the person uses, and the app's
+/// appearance, light, dark or the system's.
+/// </summary>
+public sealed record LocalChoices(bool LinkPreviews, List<EmojiUse> Emoji, ElementTheme Theme = ElementTheme.Default)
 {
     public static readonly LocalChoices Initial = new(false, []);
 }

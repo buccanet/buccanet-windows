@@ -50,6 +50,8 @@ public sealed partial class VoiceBubble : Grid
         _play.Click += async (_, _) => await Toggle();
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_play, "voice-play");
         _speed.Click += (_, _) => VoicePlayer.Shared.NextSpeed();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_speed, "voice-speed");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_position, "voice-position");
         ToolTipService.SetToolTip(_speed, Strings.Get("VoiceSpeed"));
         _waveform.Show(_voice.Waveform, Bars);
         TransparentTrack(_position);

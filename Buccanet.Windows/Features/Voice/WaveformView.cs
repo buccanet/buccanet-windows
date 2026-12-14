@@ -8,6 +8,10 @@ namespace Buccanet.Windows.Features.Voice;
 /// <summary>Bars of a voice message's loudness; the part already played takes the accent colour.</summary>
 public sealed partial class WaveformView : StackPanel
 {
+    /// <summary>The bars, for UI Automation: a panel has no peer of its own.</summary>
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Image);
+
     private const double BarWidth = 3;
     private const double MaxBar = 28;
     private readonly List<Rectangle> _bars = new();

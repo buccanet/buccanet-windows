@@ -17,10 +17,8 @@ namespace Buccanet.Windows.Features.Notifications;
 /// </summary>
 public static class Toasts
 {
-    private const int LinesKept = 3;
-    private const string RoomArgument = "room";
-    private const string ActionArgument = "action";
-    private const string ReplyInput = "reply";
+    private const string RoomArgument = NotificationRules.RoomArgument;
+    private const string ReplyInput = NotificationRules.ReplyInput;
     private static readonly Dictionary<string, List<string>> Lines = new();
     private static ShellContext? _context;
     private static DispatcherQueue? _ui;
@@ -88,20 +86,19 @@ public static class Toasts
         var title = room is null ? message.AuthorName : RoomNames.Of(room);
         var locked = room?.Locked == true;
         var line = locked ? Strings.Get("NotificationLocked") : $"{message.AuthorName}: {Body(message, _context.Session.DeviceId)}";
-        var lines = Lines.TryGetValue(message.RoomId, out var kept) ? kept : Lines[message.RoomId] = new();
-        lines.Add(line);
-        if (lines.Count > LinesKept) lines.RemoveAt(0);
+        var kept = Lines.TryGetValue(message.RoomId, out var lines) ? lines : Lines[message.RoomId] = new();
+        var notice = NotificationRules.ForMessage(title, line, kept, locked, Strings.Get("AppTitle"));
         var builder = new AppNotificationBuilder()
             .AddArgument(RoomArgument, message.RoomId)
             .SetGroup(RoomRules.NotificationGroup(message.RoomId))
             .SetTag(RoomRules.NotificationGroup(message.RoomId))
-            .AddText(locked ? Strings.Get("AppTitle") : title);
-        foreach (var text in locked ? [line] : lines) builder.AddText(text);
-        if (!locked)
+            .AddText(notice.Title);
+        foreach (var text in notice.Lines) builder.AddText(text);
+        if (notice.Reply)
         {
             builder.AddTextBox(ReplyInput, Strings.Get("NotificationReplyPlaceholder"), "");
             builder.AddButton(new AppNotificationButton(Strings.Get("NotificationReply"))
-                .AddArgument(ActionArgument, "reply")
+                .AddArgument(NotificationRules.ActionArgument, NotificationRules.ReplyAction)
                 .AddArgument(RoomArgument, message.RoomId)
                 .SetInputId(ReplyInput));
         }
@@ -150,14 +147,16 @@ public static class Toasts
     /// <summary>A reply typed in the notification goes through the outbox; a click opens the room.</summary>
     private static void Handle(AppNotificationActivatedEventArgs args)
     {
-        if (!args.Arguments.TryGetValue(RoomArgument, out var roomId) || _context is null) return;
-        var reply = args.Arguments.TryGetValue(ActionArgument, out var action) && action == "reply";
-        if (reply && args.UserInput.TryGetValue(ReplyInput, out var text) && ComposerRules.CanSend(text))
+        if (_context is not { } context) return;
+        switch (NotificationRules.Answer(args.Arguments.AsReadOnly(), args.UserInput.AsReadOnly()))
         {
-            _context.Try(async () => await _context.Session.Client.QueueText(roomId, text));
-            Lines.Remove(roomId);
-            return;
+            case NoticeAnswer.Reply reply:
+                context.Try(async () => await context.Session.Client.QueueText(reply.RoomId, reply.Text));
+                Lines.Remove(reply.RoomId);
+                break;
+            case NoticeAnswer.Open open:
+                _open?.Invoke(open.RoomId);
+                break;
         }
-        _open?.Invoke(roomId);
     }
 }

@@ -20,11 +20,12 @@ public sealed class Scene : IDisposable
     public string RoomId { get; }
     public string Data { get; }
 
-    public static async Task<Scene> StartAsync(string prefix)
+    /// <param name="environment">More choices for the app, as a sound file to record from; the folder of the app's data is passed in.</param>
+    public static async Task<Scene> StartAsync(string prefix, Func<string, IReadOnlyDictionary<string, string>>? environment = null)
     {
         var data = Path.Combine(Path.GetTempPath(), "buccanet-ui-" + Guid.NewGuid());
         Directory.CreateDirectory(data);
-        var app = AppRun.Start(data, "Light", "en-US");
+        var app = AppRun.Start(data, "Light", "en-US", environment?.Invoke(data));
         app.Prefix = prefix;
         Steps.Onboard(app);
         Steps.CreateGroup(app);

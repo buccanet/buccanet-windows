@@ -216,8 +216,8 @@ public sealed partial class MessageBubble : UserControl
     /// <summary>Draws the eye to this message after a jump: the highlight fades out over a second and a half.</summary>
     public void Flash()
     {
-        if (_host?.ReducedMotion == true) return;
-        var fade = new DoubleAnimation { From = 1, To = 0, Duration = TimeSpan.FromMilliseconds(1500), BeginTime = TimeSpan.FromMilliseconds(200) };
+        if (!Rules.Motion.Moves(_host?.ReducedMotion == true)) return;
+        var fade = new DoubleAnimation { From = 1, To = 0, Duration = Rules.Motion.Highlight, BeginTime = TimeSpan.FromMilliseconds(200) };
         Storyboard.SetTarget(fade, FlashSurface);
         Storyboard.SetTargetProperty(fade, nameof(Opacity));
         var story = new Storyboard();
