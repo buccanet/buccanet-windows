@@ -5,7 +5,7 @@ using static Buccanet.Windows.Tests.Rules.Samples;
 
 namespace Buccanet.Windows.Tests.Rules;
 
-public class LeavingTests
+public class LeavingAloneTests
 {
     private static MemberInfo Member(string id, bool own) => new(id, id, DeviceKind.Human, true, "p-" + id, null, false, own, false, true);
 
