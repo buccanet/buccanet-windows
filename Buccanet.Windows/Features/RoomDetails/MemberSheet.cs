@@ -26,7 +26,7 @@ public static class MemberSheet
         await dialog.ShowAsync();
     }
 
-    private static async Task AddSafety(ShellContext context, StackPanel body, MemberInfo member)
+    internal static async Task AddSafety(ShellContext context, StackPanel body, MemberInfo member)
     {
         string number;
         try

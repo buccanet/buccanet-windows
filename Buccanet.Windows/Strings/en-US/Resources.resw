@@ -1590,4 +1590,25 @@
   <data name="InvitationDecline" xml:space="preserve">
     <value>Decline</value>
   </data>
+  <data name="ContactInfo" xml:space="preserve">
+    <value>Contact info</value>
+  </data>
+  <data name="RoomDetails" xml:space="preserve">
+    <value>Room details</value>
+  </data>
+  <data name="ChatLocked" xml:space="preserve">
+    <value>Lock this chat</value>
+  </data>
+  <data name="RoomSearchPlaceholder" xml:space="preserve">
+    <value>Search in this room</value>
+  </data>
+  <data name="ChatSearchPlaceholder" xml:space="preserve">
+    <value>Search in this chat</value>
+  </data>
+  <data name="ChatDelete" xml:space="preserve">
+    <value>Delete chat</value>
+  </data>
+  <data name="ChatDeleteBody" xml:space="preserve">
+    <value>The chat and its messages go from this device.</value>
+  </data>
 </root>

@@ -1,0 +1,71 @@
+using FlaUI.Core.WindowsAPI;
+using Xunit;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>
+/// A direct chat on screen, worded as a chat: Contact info with Grace's profile, safety number, Report and Block,
+/// the lock of this chat and disappearing messages, without members or admin marks; no @ picker; search in this chat;
+/// and Delete chat behind a confirmation.
+/// </summary>
+public sealed class DirectChatTests
+{
+    [Fact]
+    public async Task ADirectChat()
+    {
+        using var scene = await Scene.StartAsync("dc-");
+        var app = scene.App;
+        app.Click("room-info");
+        app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
+        app.Click("MemberMessage");
+        app.WaitNamed("room-title", "Grace Hopper");
+        ContactInfo(app);
+        NoMentionsAndChatSearch(app);
+        DeleteChat(app);
+    }
+
+    private static void ContactInfo(AppRun app)
+    {
+        app.WaitNamed("room-info", "Contact info");
+        app.Click("room-info");
+        app.WaitNamed("contact-info-name", "Grace Hopper");
+        app.Find("safety-number");
+        app.Find("MemberReport");
+        app.Find("MemberBlock");
+        app.WaitText("Lock this chat");
+        app.Find("ChatDelete");
+        Assert.Null(app.TryFind("member"));
+        Assert.Null(app.TryFind("MemberMakeAdmin"));
+        Assert.Null(app.TryFind("who-writes"));
+        app.Shot("01-contact-info");
+        app.Choose("disappearing-choice", "24 hours");
+        app.Click("CloseButton");
+        app.WaitNamed("timeline-note", "disappear", "24 hours");
+        app.Shot("02-disappearing");
+    }
+
+    /// <summary>An @ in a direct chat opens no picker, and the search is worded for a chat.</summary>
+    private static void NoMentionsAndChatSearch(AppRun app)
+    {
+        app.Keys("composer", "@G");
+        Thread.Sleep(1000);
+        Assert.Null(app.TryFind("mentions"));
+        app.Type("composer", "");
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.WaitNamed("room-search", "Search in this chat");
+        app.Shot("03-chat-search");
+        app.Press(VirtualKeyShort.ESCAPE);
+    }
+
+    /// <summary>Delete chat says the chat and its messages go from this device, then the chat leaves the list.</summary>
+    private static void DeleteChat(AppRun app)
+    {
+        app.Click("room-info");
+        app.Click("ChatDelete");
+        app.WaitText("The chat and its messages go from this device");
+        app.Shot("04-delete-confirm");
+        app.Click("PrimaryButton");
+        app.Gone("room", e => AppRun.NameOf(e).StartsWith("Grace Hopper"));
+        app.Shot("05-chat-deleted");
+    }
+}

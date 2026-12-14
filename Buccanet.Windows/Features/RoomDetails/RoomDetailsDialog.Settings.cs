@@ -26,7 +26,7 @@ public sealed partial class RoomDetailsDialog
         {
             if (levels.SelectedIndex >= 0) _context.Try(() => Session.Client.SetRoomNotifications(_room.RoomId, NotificationLevels.All[levels.SelectedIndex]));
         };
-        var locked = new ToggleSwitch { Header = Strings.Get("RoomLocked"), IsOn = _room.Locked };
+        var locked = new ToggleSwitch { Header = Strings.Get(IsGroup ? "RoomLocked" : "ChatLocked"), IsOn = _room.Locked };
         locked.Toggled += async (_, _) =>
         {
             if (locked.IsOn == _room.Locked) return;

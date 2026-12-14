@@ -144,6 +144,12 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
         DisappearingIcon.Visibility = room.DisappearingSecs > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(DisappearingIcon, Strings.Format("DisappearingTooltip", SystemTexts.Disappearing(room.DisappearingSecs)));
         InviteButton.Visibility = room.Admin && RoomListPreview.IsGroup(room) ? Visibility.Visible : Visibility.Collapsed;
+        var details = Strings.Get(RoomListPreview.IsGroup(room) ? "RoomDetails" : "ContactInfo");
+        ToolTipService.SetToolTip(TitleButton, details);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TitleButton, details);
+        var search = Strings.Get(RoomListPreview.IsGroup(room) ? "RoomSearchPlaceholder" : "ChatSearchPlaceholder");
+        RoomSearchBox.PlaceholderText = search;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RoomSearchBox, search);
         ShowSubtitle(room);
         ShowStranger(room);
         ShowMentions(room);

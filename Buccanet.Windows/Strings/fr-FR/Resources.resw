@@ -1590,4 +1590,25 @@
   <data name="InvitationDecline" xml:space="preserve">
     <value>Refuser</value>
   </data>
+  <data name="ContactInfo" xml:space="preserve">
+    <value>Infos du contact</value>
+  </data>
+  <data name="RoomDetails" xml:space="preserve">
+    <value>Détails du salon</value>
+  </data>
+  <data name="ChatLocked" xml:space="preserve">
+    <value>Verrouiller cette discussion</value>
+  </data>
+  <data name="RoomSearchPlaceholder" xml:space="preserve">
+    <value>Rechercher dans ce salon</value>
+  </data>
+  <data name="ChatSearchPlaceholder" xml:space="preserve">
+    <value>Rechercher dans cette discussion</value>
+  </data>
+  <data name="ChatDelete" xml:space="preserve">
+    <value>Supprimer la discussion</value>
+  </data>
+  <data name="ChatDeleteBody" xml:space="preserve">
+    <value>La discussion et ses messages disparaissent de cet appareil.</value>
+  </data>
 </root>

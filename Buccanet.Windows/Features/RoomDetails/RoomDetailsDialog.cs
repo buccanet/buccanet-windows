@@ -31,7 +31,7 @@ public sealed partial class RoomDetailsDialog
         _open = open;
         _dialog = new ContentDialog
         {
-            Title = RoomNames.Of(room),
+            Title = RoomListPreview.IsGroup(room) ? RoomNames.Of(room) : Strings.Get("ContactInfo"),
             Content = new ScrollViewer { Content = _body, MaxHeight = 620 },
             CloseButtonText = Strings.Get("Close"),
             XamlRoot = root,
@@ -52,6 +52,11 @@ public sealed partial class RoomDetailsDialog
     private void Render()
     {
         _body.Children.Clear();
+        if (Peer is { } peer)
+        {
+            RenderContactInfo(peer);
+            return;
+        }
         _body.Children.Add(Identity());
         _body.Children.Add(Personal());
         if (_room.Admin && RoomListPreview.IsGroup(_room)) _body.Children.Add(AdminSettings());
@@ -161,8 +166,9 @@ public sealed partial class RoomDetailsDialog
 
     private Button LeaveButton()
     {
-        var leave = new Button { Content = Strings.Get("RoomLeave"), Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(leave, "RoomLeave");
+        var key = IsGroup ? "RoomLeave" : "ChatDelete";
+        var leave = new Button { Content = Strings.Get(key), Style = (Style)Application.Current.Resources["DangerButtonStyle"] };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(leave, key);
         leave.Click += async (_, _) =>
         {
             var root = _dialog.XamlRoot;
@@ -172,11 +178,15 @@ public sealed partial class RoomDetailsDialog
         return leave;
     }
 
-    /// <summary>Leaves the room after a confirmation that says what happens.</summary>
+    /// <summary>
+    /// Leaves the room, or deletes a direct chat from this device, which is the same leave underneath, after a
+    /// confirmation that says what happens.
+    /// </summary>
     private async Task LeaveAsync(XamlRoot root)
     {
-        var body = new TextBlock { Text = Strings.Get("RoomLeaveBody"), TextWrapping = TextWrapping.Wrap };
-        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), body, Strings.Get("RoomLeave"), destructive: true)) return;
+        var key = IsGroup ? "RoomLeave" : "ChatDelete";
+        var body = new TextBlock { Text = Strings.Get(key + "Body"), TextWrapping = TextWrapping.Wrap };
+        if (!await Dialogs.Ask(root, Strings.Get(key), body, Strings.Get(key), destructive: true)) return;
         try
         {
             if (await LeaveOrHandOverAsync(root)) await Session.RefreshRoomsAsync();
