@@ -37,6 +37,10 @@ public sealed partial class MessageBubble : UserControl
         {
             if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) Core.TraceLog.Write($"bubble: touch pressed on {MessageId}");
         }), true);
+        AddHandler(PointerReleasedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
+        {
+            if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) Core.TraceLog.Write($"bubble: touch released on {MessageId}");
+        }), true);
         AddHandler(TappedEvent, new Microsoft.UI.Xaml.Input.TappedEventHandler((_, e) => Core.TraceLog.Write($"bubble: tapped by {e.PointerDeviceType} on {MessageId}")), true);
     }
 

@@ -26,6 +26,7 @@ public sealed partial class VoiceRecorderButton : Button
         AddHandler(PointerMovedEvent, new PointerEventHandler(OnMoved), true);
         AddHandler(PointerReleasedEvent, new PointerEventHandler(OnReleased), true);
         AddHandler(PointerCanceledEvent, new PointerEventHandler(OnReleased), true);
+        AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => Core.TraceLog.Write($"voice button: capture lost while holding {_holding}")), true);
         Click += OnClick;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "voice");
     }
@@ -40,6 +41,7 @@ public sealed partial class VoiceRecorderButton : Button
         _origin = e.GetCurrentPoint(null).Position;
         _holding = CapturePointer(e.Pointer);
         _held = true;
+        Core.TraceLog.Write($"voice button: pressed by {e.Pointer.PointerDeviceType}, held {_holding}");
         if (_holding) HoldStarted?.Invoke();
     }
 
@@ -47,11 +49,13 @@ public sealed partial class VoiceRecorderButton : Button
     {
         if (!_holding) return;
         var at = e.GetCurrentPoint(null).Position;
+        Core.TraceLog.Write($"voice button: moved {at.X - _origin.X:0},{at.Y - _origin.Y:0}");
         HoldMoved?.Invoke(at.X - _origin.X, at.Y - _origin.Y);
     }
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
+        Core.TraceLog.Write($"voice button: released or canceled while holding {_holding}");
         if (!_holding) return;
         _holding = false;
         ReleasePointerCapture(e.Pointer);

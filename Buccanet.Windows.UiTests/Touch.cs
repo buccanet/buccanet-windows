@@ -62,6 +62,16 @@ public static class Touch
         Inject([Contact(0, Left(toGap), Up), Contact(1, Right(toGap), Up)]);
     }
 
+    /// <summary>Each contact sent, beside the screenshots, to set against what the app's trace says it received.</summary>
+    private static void Log(string line)
+    {
+        var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
+        Directory.CreateDirectory(folder);
+        File.AppendAllText(Path.Combine(folder, "touch-injected.log"), line + Environment.NewLine);
+    }
+
+    private static string Phase(uint flags) => (flags & Up) != 0 ? "up" : (flags & 0x10000) != 0 ? "down" : "move";
+
     private static Point Between(Point from, Point to, int step) =>
         new(from.X + (to.X - from.X) * step / Steps, from.Y + (to.Y - from.Y) * step / Steps);
 
@@ -73,6 +83,7 @@ public static class Touch
             _ready = true;
         }
         if (!InjectTouchInput((uint)contacts.Length, contacts)) throw new InvalidOperationException($"touch input: {Marshal.GetLastWin32Error()}");
+        Log($"{DateTime.UtcNow:O} {string.Join(", ", contacts.Select(c => $"{c.Pointer.Id} {Phase(c.Pointer.Flags)} {c.Pointer.Location.X},{c.Pointer.Location.Y}"))}");
         Thread.Sleep(16);
     }
 
