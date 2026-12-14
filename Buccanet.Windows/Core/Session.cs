@@ -228,9 +228,26 @@ public sealed partial class Session
     }
 
     /// <summary>SDK callbacks arrive on Rust threads.</summary>
+    /// <summary>
+    /// The callbacks the core makes on its own threads. An exception thrown here would cross into Rust and abort the
+    /// process, so each one stops at this boundary and goes to the error log with its stack.
+    /// </summary>
     private sealed class Host(Session session) : BuccanetHost
     {
-        public void OnEvent(ClientEvent @event) => session.Apply(@event);
-        public void SaveState(byte[] state) => session._store.Save(state);
+        public void OnEvent(ClientEvent @event) => Guarded(() => session.Apply(@event));
+
+        public void SaveState(byte[] state) => Guarded(() => session._store.Save(state));
+
+        private static void Guarded(Action callback)
+        {
+            try
+            {
+                callback();
+            }
+            catch (Exception error)
+            {
+                ErrorLog.Write(error);
+            }
+        }
     }
 }

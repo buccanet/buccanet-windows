@@ -29,6 +29,7 @@ public sealed partial class WalkThroughTests
             await FromGraceAsync(app, grace, roomId);
             ReactAndReply(app);
             AskPoll(app);
+            await PollVotesAsync(app, grace, roomId);
             Search(app);
             DetailsAndSettings(app);
             Attachments(app);
@@ -108,6 +109,21 @@ public sealed partial class WalkThroughTests
         app.WaitNamed("poll-option", "Pizza");
         app.Find("poll-status", e => AppRun.NameOf(e).Contains("closes"));
         app.Shot("16-poll");
+    }
+
+    /// <summary>
+    /// Grace votes for Sushi: the option's count follows on the card, and the voters sheet lists her under it.
+    /// </summary>
+    private static async Task PollVotesAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        var poll = await grace.PollIdAsync(roomId, "Lunch?");
+        await grace.Client.Vote(roomId, poll, [1]);
+        app.WaitNamed("poll-option", "Sushi, 1 votes");
+        app.Click("poll-voters");
+        app.WaitText("Grace Hopper");
+        app.WaitText("Sushi · 1");
+        app.Shot("16b-poll-voters");
+        app.Click("CloseButton");
     }
 
     /// <summary>Search finds the messages with their words, then a chip keeps the query to one kind.</summary>

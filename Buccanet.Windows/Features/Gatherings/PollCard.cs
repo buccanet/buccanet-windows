@@ -86,6 +86,7 @@ public sealed partial class PollCard : StackPanel
     {
         var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var votes = new HyperlinkButton { Content = Strings.Format(_poll.Voters == 1 ? "PollVotesOne" : "PollVotesMany", _poll.Voters) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(votes, "poll-voters");
         votes.Click += async (_, _) => await ShowVotersAsync();
         footer.Children.Add(votes);
         if (_message.Own && !_closed)

@@ -9,6 +9,7 @@ public sealed class SecondDevice
     public static string Relay => Environment.GetEnvironmentVariable("BUCCANET_RELAY") ?? "http://127.0.0.1:8758";
 
     private readonly Session _session;
+
     private readonly TaskCompletionSource<string> _joined = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private SecondDevice(Session session)
@@ -26,7 +27,13 @@ public sealed class SecondDevice
     public static async Task<SecondDevice> CreateAsync(string name, string? relay = null)
     {
         var folder = Path.Combine(Path.GetTempPath(), "buccanet-second-" + Guid.NewGuid());
-        var session = new Session(new SecureStore(folder), action => action(), relay ?? Relay);
+        // The core calls back on several threads at once, and the session keeps its state on the one thread it hands
+        // work to, as the app's UI thread: here that work runs one piece at a time.
+        var gate = new object();
+        var session = new Session(new SecureStore(folder), action =>
+        {
+            lock (gate) action();
+        }, relay ?? Relay);
         var device = new SecondDevice(session);
         await session.CreateDeviceAsync(name);
         return device;
@@ -95,6 +102,18 @@ public sealed class SecondDevice
             await Task.Delay(500);
         }
         throw new TimeoutException($"\"{text}\" never reached this device.");
+    }
+
+    /// <summary>The id of the newest poll with this question, once it reached this device.</summary>
+    public async Task<string> PollIdAsync(string roomId, string question)
+    {
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            var page = await Client.MessagesPage(roomId, null, 50);
+            if (page.Messages.LastOrDefault(m => m.Poll?.Question == question) is { } poll) return poll.Id;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"The poll {question} never reached this device.");
     }
 
     /// <summary>Waits until Grace's device knows she is an admin of the room, as a promotion reaches it.</summary>

@@ -23,6 +23,7 @@ public sealed class ComposerTests
         Steps.CreateGroup(app, "Other room");
         app.Select("room", IsRoom);
         CaretPerRoom(app);
+        BlankRefused(app);
         RapidSends(app);
         await TicksAsync(app, scene.Grace, scene.RoomId);
         Copy(app);
@@ -60,6 +61,20 @@ public sealed class ComposerTests
         app.TypeHere(",");
         Assert.Equal("Hello, there", app.Value("composer"));
         app.Shot("02-caret-kept");
+        app.Type("composer", "");
+    }
+
+    /// <summary>Spaces and empty lines alone are no message: Enter sends nothing and the send button stays hidden.</summary>
+    private static void BlankRefused(AppRun app)
+    {
+        var before = app.Window.FindAllDescendants(cf => cf.ByAutomationId("message")).Length;
+        app.Type("composer", "   \r  ");
+        Assert.Null(app.TryFind("send"));
+        app.Press(VirtualKeyShort.END, "composer");
+        app.Press(VirtualKeyShort.ENTER, "composer");
+        Thread.Sleep(1500);
+        Assert.Equal(before, app.Window.FindAllDescendants(cf => cf.ByAutomationId("message")).Length);
+        app.Shot("02b-blank-refused");
         app.Type("composer", "");
     }
 
