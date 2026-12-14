@@ -21,6 +21,7 @@ public sealed class AdminTests
         OwnSettings(app, scene.Data);
         await FellowAdminAsync(app, scene.Grace, scene.RoomId);
         DismissAdmin(app);
+        ShareHistory(app);
     }
 
     private static void OpenGrace(AppRun app)
@@ -75,6 +76,20 @@ public sealed class AdminTests
         app.WaitNamed("room-title", "Launch plan three");
         Assert.True(Retry.WhileFalse(() => Lines(app, "The description changed") == 2 && Lines(app, "The room photo changed") == 2, TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(250)).Result);
         app.Shot("04-setting-lines");
+    }
+
+    /// <summary>The admin turns history for new members one way, then back: each change posts its line.</summary>
+    private static void ShareHistory(AppRun app)
+    {
+        app.Click("room-info");
+        app.Click("share-history");
+        app.Click("CloseButton");
+        app.Click("room-info");
+        app.Click("share-history");
+        app.Click("CloseButton");
+        app.WaitNamed("timeline-note", "New members receive earlier messages");
+        app.WaitNamed("timeline-note", "New members no longer receive earlier messages");
+        app.Shot("06-history-lines");
     }
 
     /// <summary>How many system lines in view read exactly this.</summary>

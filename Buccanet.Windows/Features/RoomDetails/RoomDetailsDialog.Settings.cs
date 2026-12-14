@@ -79,6 +79,7 @@ public sealed partial class RoomDetailsDialog
         disappearing.SelectionChanged += (_, _) => Apply(new SettingsEdit(null, RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)], null));
         var history = new ToggleSwitch { Header = Strings.Get("RoomShareHistory"), IsOn = _room.ShareHistory };
         history.Toggled += (_, _) => Apply(new SettingsEdit(null, null, history.IsOn));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(history, "share-history");
         panel.Children.Add(writers);
         panel.Children.Add(disappearing);
         panel.Children.Add(history);

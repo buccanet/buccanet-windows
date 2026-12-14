@@ -48,6 +48,10 @@ public sealed partial class ImageEditor : Grid
         _ink.PointerReleased += OnReleased;
     }
 
+    /// <summary>The picture being edited, for UI Automation: a panel has no peer of its own.</summary>
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Image);
+
     public EditorTool Tool { get; set; }
 
     public global::Windows.UI.Color Colour { get; set; } = Microsoft.UI.Colors.Red;

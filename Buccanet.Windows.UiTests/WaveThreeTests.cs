@@ -20,7 +20,19 @@ public sealed class WaveThreeTests
         Steps.OpenRoom(app);
         Notifications(app);
         Archive(app);
+        KeptAcrossDestinations(app);
         SearchInRoom(app);
+    }
+
+    /// <summary>Search text typed in the list is still there after a visit to the archive and back.</summary>
+    private static void KeptAcrossDestinations(AppRun app)
+    {
+        app.Type("search", "Launch");
+        app.Select("nav-archived");
+        app.Select("nav-rooms");
+        Assert.Equal("Launch", app.Value("search"));
+        app.Shot("09-search-kept");
+        app.Type("search", "");
     }
 
     private static void RoomMenu(AppRun app, string item)

@@ -22,6 +22,7 @@ public static class EmojiPicker
         var search = new TextBox { PlaceholderText = Strings.Get("EmojiSearch") };
         var grid = new GridView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 280 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(search, Strings.Get("EmojiSearch"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(search, "emoji-search");
         search.TextChanged += (_, _) => Fill(grid, search.Text);
         grid.ItemClick += (_, args) =>
         {
@@ -49,6 +50,7 @@ public static class EmojiPicker
     {
         var cell = new TextBlock { Text = emoji, FontFamily = EmojiFont, FontSize = 22, Tag = emoji, Padding = new Thickness(4) };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cell, $"{emoji} {name}");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cell, "emoji-cell");
         ToolTipService.SetToolTip(cell, name);
         return cell;
     }

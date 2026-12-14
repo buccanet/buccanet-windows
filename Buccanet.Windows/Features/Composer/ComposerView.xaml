@@ -35,7 +35,7 @@
             <FontIcon x:Name="BannerGlyph" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             <StackPanel Grid.Column="1">
                 <TextBlock x:Name="BannerTitle" AutomationProperties.AutomationId="composer-banner" Style="{StaticResource AuthorTextStyle}" />
-                <TextBlock x:Name="BannerText" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock x:Name="BannerText" AutomationProperties.AutomationId="composer-banner-text" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
             <Button x:Uid="CancelBannerButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="OnCancelBanner">
                 <FontIcon Glyph="&#xE711;" FontSize="12" />

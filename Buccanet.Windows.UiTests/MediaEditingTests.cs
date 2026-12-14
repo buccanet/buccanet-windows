@@ -1,0 +1,83 @@
+using FlaUI.Core.Tools;
+using FlaUI.Core.WindowsAPI;
+using Xunit;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>
+/// Wave 4 editing and viewing on screen: a caption for each picture sending separate messages, a drawing that shows
+/// and undoes, a turned picture arriving upright as turned, and the viewer zooming on a double click and closing with
+/// Escape.
+/// </summary>
+public sealed class MediaEditingTests
+{
+    [Fact]
+    public async Task EditingAndViewing()
+    {
+        using var scene = await Scene.StartAsync("me-");
+        var app = scene.App;
+        CaptionsPerItem(app, scene.Data);
+        DrawAndTurn(app, scene.Data);
+        Viewer(app);
+    }
+
+    private static void OpenGallery(AppRun app, IReadOnlyList<string> files)
+    {
+        app.Click("attach");
+        app.Click("AttachGallery");
+        if (files.Count == 1) app.PickFile(files[0]);
+        else app.PickFiles(files);
+        app.Find("media-caption");
+    }
+
+    /// <summary>Two pictures with a caption each go out as two messages, each with its own caption.</summary>
+    private static void CaptionsPerItem(AppRun app, string folder)
+    {
+        OpenGallery(app, TestFiles.Pictures(folder, 2));
+        app.Type("media-caption", "The first view");
+        app.Click("MediaItem-2");
+        app.Type("media-caption", "The second view");
+        app.Click("MediaItem-1");
+        Assert.Equal("The first view", app.Value("media-caption"));
+        app.Shot("01-captions");
+        app.Click("PrimaryButton");
+        app.WaitNamed("message", "The first view");
+        app.WaitNamed("message", "The second view");
+        app.Shot("02-captions-sent");
+    }
+
+    /// <summary>
+    /// A stroke drawn on the picture shows and Undo takes it away; turned a quarter, the wide picture goes out tall.
+    /// </summary>
+    private static void DrawAndTurn(AppRun app, string folder)
+    {
+        OpenGallery(app, [TestFiles.Picture(folder, "turn.bmp", 40)]);
+        var before = app.Pixels("media-editor");
+        app.Click("MediaDraw");
+        app.Drag("media-editor", (0.2, 0.5), (0.8, 0.5));
+        Assert.NotEqual(before, app.Pixels("media-editor"));
+        app.Shot("03-drawn");
+        app.Click("MediaUndo");
+        Assert.True(Retry.WhileFalse(() => app.Pixels("media-editor") == before, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(250)).Result);
+        app.Click("MediaRotate");
+        app.Shot("04-turned");
+        app.Click("PrimaryButton");
+        var tall = Retry.WhileNull(
+            () => app.Window.FindAllDescendants(cf => cf.ByAutomationId("media-tile")).LastOrDefault(tile => tile.BoundingRectangle.Height > tile.BoundingRectangle.Width),
+            TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result;
+        Assert.NotNull(tall);
+        app.Shot("05-turned-sent");
+    }
+
+    /// <summary>A double click zooms the picture in the viewer; Escape closes it.</summary>
+    private static void Viewer(AppRun app)
+    {
+        app.Click("media-tile");
+        var width = app.Find("viewer-image").BoundingRectangle.Width;
+        app.DoubleClick("viewer-image");
+        Assert.True(Retry.WhileFalse(() => app.Find("viewer-image").BoundingRectangle.Width > width * 1.5, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result);
+        app.Shot("06-zoomed");
+        app.Press(VirtualKeyShort.ESCAPE);
+        app.Gone("viewer-close");
+    }
+}

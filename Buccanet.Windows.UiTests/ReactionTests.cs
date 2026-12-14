@@ -26,6 +26,19 @@ public sealed class ReactionTests
         app.WaitNamed("reaction", "🎉", "1");
         OrderAndTakingBack(app);
         await SheetAsync(app, grace, scene.RoomId, helloId);
+        Catalogue(app);
+    }
+
+    /// <summary>More opens the whole catalogue; a French name typed without its accent finds the heart.</summary>
+    private static void Catalogue(AppRun app)
+    {
+        Menu(app, HelloBubble(app));
+        app.Click("react-more");
+        app.Type("emoji-search", "coeur");
+        app.Find("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
+        app.Shot("06-catalogue");
+        app.ClickItem("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
+        app.WaitNamed("reaction", "❤", "1");
     }
 
     private static AutomationElement HelloBubble(AppRun app) => app.WaitNamed("message", Hello);

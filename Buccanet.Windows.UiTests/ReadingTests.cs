@@ -133,9 +133,8 @@ public sealed class ReadingTests
         again.WaitNamed("room-title", Steps.Room);
         again.WaitNamed("message", Hello);
         Assert.Equal("Kept across a restart", again.Value("composer"));
-        var banner = again.Find("composer-banner");
-        Assert.NotNull(banner.FindFirstDescendant(cf => cf.ByName(Hello)));
-        again.WaitText("Replying to You");
+        again.WaitNamed("composer-banner", "Replying to You");
+        again.WaitNamed("composer-banner-text", Hello);
         again.Shot("08-restarted");
     }
 

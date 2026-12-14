@@ -26,6 +26,21 @@ public sealed class MessagesTests
         Pins(app);
         Stars(app);
         await DeletedQuoteAsync(app, scene.Grace, scene.RoomId);
+        await EditedQuoteAsync(app, scene.Grace, scene.RoomId);
+    }
+
+    /// <summary>Grace answers her second pin, then edits it: the quote shows the message as it now reads.</summary>
+    private static async Task EditedQuoteAsync(AppRun app, SecondDevice grace, string roomId)
+    {
+        var second = await grace.MessageIdAsync(roomId, Second);
+        await grace.Client.QueueReply(roomId, "About my second pin", second);
+        Bubble(app, "About my second pin");
+        await grace.Client.EditMessage(roomId, second, "Pin me second, reworded");
+        var reworded = Retry.WhileFalse(
+            () => string.Join(" ", Bubble(app, "About my second pin").FindAllDescendants().Select(AppRun.NameOf)).Contains("reworded"),
+            TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result;
+        Assert.True(reworded, "The quote kept the old wording.");
+        app.Shot("05-edited-quote");
     }
 
     private static AutomationElement Bubble(AppRun app, string text) => app.WaitNamed("message", text);

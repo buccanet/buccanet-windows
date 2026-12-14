@@ -68,6 +68,9 @@ public sealed class MediaPreviewDialog
     {
         _caption.PlaceholderText = Strings.Get("MediaCaption");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_caption, Strings.Get("MediaCaption"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_caption, "media-caption");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_hd, "media-hd");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_editor, "media-editor");
         var stage = new Grid { Height = 340, Children = { _fileName, _editor } };
         return new StackPanel
         {
@@ -169,6 +172,7 @@ public sealed class MediaPreviewDialog
             var index = i;
             var number = new ToggleButton { Content = (i + 1).ToString(Strings.Culture), IsChecked = i == _current, MinWidth = 40 };
             Name(number, "MediaItem");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(number, $"MediaItem-{i + 1}");
             number.Click += async (_, _) => await SelectAsync(index);
             var remove = new Button { Content = new FontIcon { Glyph = Glyphs.Close, FontSize = 10 }, Style = (Style)Application.Current.Resources["IconButtonStyle"], MinWidth = 24, MinHeight = 24, Padding = new Thickness(2) };
             Name(remove, "MediaRemove");
@@ -191,9 +195,11 @@ public sealed class MediaPreviewDialog
         await SelectAsync(Math.Min(index, _items.Count - 1));
     }
 
+    /// <summary>Names a tool by its key, for its tooltip and for UI Automation, which also finds it by the key.</summary>
     private static void Name(FrameworkElement element, string key)
     {
         ToolTipService.SetToolTip(element, Strings.Get(key));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(element, Strings.Get(key));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(element, key);
     }
 }

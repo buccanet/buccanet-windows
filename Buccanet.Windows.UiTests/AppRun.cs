@@ -269,6 +269,53 @@ public sealed class AppRun : IDisposable
         .Select(NameOf).Where(name => name.Length > 0).Take(60));
 
     /// <summary>Records what a step found about the runner, beside the screenshots.</summary>
+    /// <summary>Types where the keyboard focus is, as a person typing on: the caret stays where the app put it.</summary>
+    public void TypeHere(string text)
+    {
+        Front();
+        Keyboard.Type(text);
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Chooses an item of a list that reacts to a click, as the emoji picker: focused, then Enter.</summary>
+    public void ClickItem(string id, Func<AutomationElement, bool>? where = null)
+    {
+        Front();
+        var item = Find(id, where);
+        while (!item.Patterns.SelectionItem.IsSupported && item.Parent is { } parent) item = parent;
+        item.Focus();
+        Keyboard.Press(VirtualKeyShort.ENTER);
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>A fingerprint of what the element of this id shows on screen, to tell a change of its pixels.</summary>
+    public string Pixels(string id)
+    {
+        Front();
+        using var capture = Capture.Element(Find(id));
+        using var stream = new MemoryStream();
+        capture.Bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream.ToArray()));
+    }
+
+    /// <summary>Drags the mouse across the element of this id, between two points given as shares of its size.</summary>
+    public void Drag(string id, (double X, double Y) from, (double X, double Y) to)
+    {
+        Front();
+        var box = Find(id).BoundingRectangle;
+        System.Drawing.Point At((double X, double Y) share) => new((int)(box.Left + box.Width * share.X), (int)(box.Top + box.Height * share.Y));
+        Mouse.Drag(At(from), At(to));
+        Wait.UntilInputIsProcessed();
+    }
+
+    /// <summary>Double clicks the middle of the element of this id.</summary>
+    public void DoubleClick(string id)
+    {
+        Front();
+        Mouse.DoubleClick(Find(id).BoundingRectangle.Center());
+        Wait.UntilInputIsProcessed();
+    }
+
     /// <summary>How many elements of this id show, in the window and the dialogs it opened.</summary>
     public int Count(string id) => _automation.GetDesktop().FindAllDescendants(cf => cf.ByAutomationId(id)).Length;
 
