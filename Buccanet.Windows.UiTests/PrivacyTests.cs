@@ -20,6 +20,26 @@ public sealed class PrivacyTests
         Steps.OpenRoom(app);
         await PhotoForContactsAsync(app, scene);
         foreach (var audience in Audiences) Sticks(app, audience);
+        await NoReadReceiptsAsync(app, scene);
+    }
+
+    /// <summary>With read receipts off, Grace reading the person's message leaves it delivered on the person's side.</summary>
+    private static async Task NoReadReceiptsAsync(AppRun app, Scene scene)
+    {
+        OpenPrivacy(app);
+        app.Click("privacy-read");
+        app.Click("PrimaryButton");
+        app.Gone("privacy-presence");
+        Steps.OpenRoom(app);
+        app.Type("composer", "Read without a receipt");
+        app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER, "composer");
+        app.WaitNamed("message", "Read without a receipt", "delivered");
+        await scene.Grace.ReadAllAsync(scene.RoomId);
+        await Task.Delay(TimeSpan.FromSeconds(5));
+        var name = AppRun.NameOf(app.WaitNamed("message", "Read without a receipt"));
+        Assert.Contains("delivered", name);
+        Assert.DoesNotContain(", read", name);
+        app.Shot("03-no-read-receipts");
     }
 
     private static void OpenPrivacy(AppRun app)

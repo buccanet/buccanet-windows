@@ -177,7 +177,7 @@ public sealed partial class MessageBubble : UserControl
 
     private void ShowFailure(ChatMessage message)
     {
-        var failed = message.Own && message.Delivery == Delivery.Failed;
+        var failed = DeliveryStates.OffersRetry(message);
         FailedActions.Visibility = Shown(failed);
         FailureText.Text = failed ? Strings.Get("SendFailed") : "";
     }

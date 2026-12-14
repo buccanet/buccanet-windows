@@ -18,8 +18,8 @@ public static class PrivacyDialog
     public static async Task ShowAsync(ShellContext context, XamlRoot root)
     {
         var current = await context.Session.Client.Privacy();
-        var typing = Switch("PrivacyTyping", current.ShareTyping);
-        var read = Switch("PrivacyRead", current.ShareRead);
+        var typing = Switch("PrivacyTyping", current.ShareTyping, "privacy-typing");
+        var read = Switch("PrivacyRead", current.ShareRead, "privacy-read");
         var note = new TextBlock { Text = Strings.Get("PrivacyNote"), Style = (Style)Application.Current.Resources["SecondaryTextStyle"], TextWrapping = TextWrapping.Wrap };
         var presence = Choices("PrivacyPresence", "presence", current.Presence);
         var photo = Choices("PrivacyPhoto", "photo", current.Photo);
@@ -28,7 +28,12 @@ public static class PrivacyDialog
         context.Try(() => context.Session.Client.SetPrivacy(new Privacy(typing.IsOn, read.IsOn, Chosen(presence), Chosen(photo))));
     }
 
-    private static ToggleSwitch Switch(string key, bool on) => new() { Header = Strings.Get(key), IsOn = on };
+    private static ToggleSwitch Switch(string key, bool on, string id)
+    {
+        var toggle = new ToggleSwitch { Header = Strings.Get(key), IsOn = on };
+        AutomationProperties.SetAutomationId(toggle, id);
+        return toggle;
+    }
 
     /// <summary>The three audiences for one thing shared, each with a line saying what it does.</summary>
     private static RadioButtons Choices(string key, string subject, Audience current)

@@ -55,5 +55,7 @@ public sealed class ListTests
         app.Click("MemberMessage");
         app.Click("stranger-add");
         app.Gone("stranger-add");
+        app.WaitNamed("room-status", "online");
+        app.Shot("00-online");
     }
 }
