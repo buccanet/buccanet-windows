@@ -37,13 +37,15 @@ public static class Touch
         Inject([Contact(0, at, Up)]);
     }
 
+    /// <summary>Two taps at one place, each a new contact as a finger lifted and put down again makes.</summary>
     public static void DoubleTap(Point at)
     {
-        for (var tap = 0; tap < 2; tap++)
+        for (uint tap = 0; tap < 2; tap++)
         {
-            Inject([Contact(0, at, Down)]);
-            Inject([Contact(0, at, Up)]);
-            Thread.Sleep(80);
+            Inject([Contact(tap, at, Down)]);
+            Thread.Sleep(40);
+            Inject([Contact(tap, at, Up)]);
+            Thread.Sleep(60);
         }
     }
 

@@ -32,6 +32,8 @@ public sealed class TouchTests
     /// </summary>
     private static bool TouchReaches(AppRun app)
     {
+        // A finger works on the screen: the window fills it, whatever moved it since the walk began.
+        app.Maximize();
         Touch.Tap(Middle(app.Find("more")));
         if (app.TryWait("menu-settings", null, TimeSpan.FromSeconds(5)) is not null)
         {

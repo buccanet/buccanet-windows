@@ -79,7 +79,11 @@ public sealed class AppRun : IDisposable
     /// <summary>Fills the runner's screen and comes in front of its console, so input and screenshots reach the app.</summary>
     public void Maximize()
     {
-        Window.Patterns.Window.Pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized);
+        var window = Window.Patterns.Window.Pattern;
+        // A window said to be maximized can still sit off the screen it fills, as after the display changed: restored
+        // first, it maximizes on the screen as it is now.
+        if (window.WindowVisualState.Value == FlaUI.Core.Definitions.WindowVisualState.Maximized) window.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Normal);
+        window.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized);
         Front();
     }
 

@@ -118,6 +118,8 @@ public sealed class VoiceTests
     /// <summary>Held and slid left, the recording goes; held and slid up, it locks and keeps recording once let go.</summary>
     private static void Gestures(AppRun app)
     {
+        // The mouse works on the screen: the window fills it again, whatever moved it since the walk began.
+        app.Maximize();
         var button = app.Find("voice").BoundingRectangle.Center();
         Mouse.MoveTo(button);
         Mouse.Down(MouseButton.Left);
