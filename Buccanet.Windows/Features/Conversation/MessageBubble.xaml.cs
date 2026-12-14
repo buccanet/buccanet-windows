@@ -32,6 +32,12 @@ public sealed partial class MessageBubble : UserControl
         // The selectable text marks a double tap handled as it selects a word; a double tap anywhere on the bubble
         // still reacts, so the bubble listens to handled ones too.
         AddHandler(DoubleTappedEvent, new Microsoft.UI.Xaml.Input.DoubleTappedEventHandler(OnDoubleTapped), true);
+        // Touch reaching a bubble is traced, to tell a gesture Windows never recognized from one the bubble ignored.
+        AddHandler(PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
+        {
+            if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) Core.TraceLog.Write($"bubble: touch pressed on {MessageId}");
+        }), true);
+        AddHandler(TappedEvent, new Microsoft.UI.Xaml.Input.TappedEventHandler((_, e) => Core.TraceLog.Write($"bubble: tapped by {e.PointerDeviceType} on {MessageId}")), true);
     }
 
     public ChatMessage? Message => _message;

@@ -58,7 +58,7 @@ public sealed partial class VoiceRecordBar : Grid
     {
         if (_recorder is not { } recorder) return;
         _timer.Text = TimeLabels.Duration(recorder.Elapsed);
-        foreach (var level in recorder.TakeLevels()) _waveform.Push((byte)(level * 255), LiveBars);
+        _waveform.Push(recorder.TakeLevels().Select(level => (byte)(level * 255)).ToArray(), LiveBars);
     }
 
     /// <summary>A recording to send, with the message it answers when the person was replying.</summary>

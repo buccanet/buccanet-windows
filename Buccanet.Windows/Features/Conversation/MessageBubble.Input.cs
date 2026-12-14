@@ -37,6 +37,7 @@ public sealed partial class MessageBubble
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
+        Core.TraceLog.Write($"bubble: double tapped by {e.PointerDeviceType} on {_message?.Id}");
         if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null) return;
         e.Handled = true;
         _host?.QuickReact(_message);

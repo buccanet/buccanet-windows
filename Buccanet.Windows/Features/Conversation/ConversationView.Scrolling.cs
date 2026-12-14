@@ -92,13 +92,13 @@ public sealed partial class ConversationView
                 AfterLayout(Settle);
                 break;
             case TimelineChangeKind.Newer when change.OwnSent:
-                AfterLayout(ToBottom);
+                AfterLayout(() => ToBottom("own message"));
                 break;
             case TimelineChangeKind.Newer when _atBottom && _timeline?.GapAfter != true:
                 // Decided again once laid out: a jump in between stops the view following the newest message.
                 AfterLayout(() =>
                 {
-                    if (_atBottom && _timeline?.GapAfter != true) ToBottom();
+                    if (_atBottom && _timeline?.GapAfter != true) ToBottom("newer messages");
                 });
                 break;
             case TimelineChangeKind.Newer when change.FromOthers > 0:
@@ -132,7 +132,7 @@ public sealed partial class ConversationView
             BringIntoView(unread, 0.1);
             return;
         }
-        ToBottom();
+        ToBottom("opened");
     }
 
     /// <summary>
@@ -145,8 +145,10 @@ public sealed partial class ConversationView
     }
 
     /// <summary>Goes to the end of the room and follows it from there.</summary>
-    private void ToBottom()
+    /// <param name="why">What asked for it, for the trace log of where the view went.</param>
+    private void ToBottom(string why)
     {
+        TraceLog.Write($"to bottom: {why}");
         _atBottom = true;
         Scroller.UpdateLayout();
         Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
@@ -164,7 +166,7 @@ public sealed partial class ConversationView
         await _timeline.LatestAsync();
         _newCount = 0;
         ShowJump(false);
-        AfterLayout(ToBottom);
+        AfterLayout(() => ToBottom("jump to latest"));
     }
 
     private void ShowJump(bool shown)

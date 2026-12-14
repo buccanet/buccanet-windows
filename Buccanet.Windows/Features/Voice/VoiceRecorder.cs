@@ -53,8 +53,9 @@ public sealed class VoiceRecorder
     {
         lock (_levelsGate)
         {
-            var fresh = _levels.Skip(_taken).ToArray();
+            var fresh = _levels.GetRange(_taken, _levels.Count - _taken).ToArray();
             _taken = _levels.Count;
+            if (fresh.Length > 1000) Core.TraceLog.Write($"voice: {fresh.Length} levels in one tick");
             return fresh;
         }
     }

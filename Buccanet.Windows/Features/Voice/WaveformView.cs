@@ -36,10 +36,13 @@ public sealed partial class WaveformView : StackPanel
         Paint(_played);
     }
 
-    /// <summary>Adds a bar at the end, as the recording goes, keeping the last bars that fit.</summary>
-    public void Push(byte level, int keep)
+    /// <summary>
+    /// Adds bars at the end, as the recording goes, keeping the last ones that fit; only those are drawn, however many
+    /// levels came since the last time.
+    /// </summary>
+    public void Push(IReadOnlyList<byte> levels, int keep)
     {
-        Add(level);
+        foreach (var level in levels.Skip(Math.Max(0, levels.Count - keep))) Add(level);
         while (_bars.Count > keep)
         {
             Children.RemoveAt(0);
