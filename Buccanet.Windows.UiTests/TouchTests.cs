@@ -54,7 +54,10 @@ public sealed class TouchTests
     private static System.Drawing.Point OnText(AppRun app)
     {
         var bubble = app.WaitNamed("message", Hello);
-        var text = bubble.FindAllDescendants().FirstOrDefault(e => AppRun.NameOf(e) == Hello) ?? throw new InvalidOperationException("The message shows no text.");
+        var inside = bubble.FindAllDescendants().Where(e => !e.IsOffscreen && e.BoundingRectangle.Width > 0).ToList();
+        var text = inside.FirstOrDefault(e => AppRun.NameOf(e).Contains(Hello))
+            ?? inside.FirstOrDefault(e => e.ControlType is FlaUI.Core.Definitions.ControlType.Text or FlaUI.Core.Definitions.ControlType.Document)
+            ?? throw new InvalidOperationException($"The message shows no text among: {string.Join(", ", inside.Select(e => $"{e.ControlType} '{AppRun.NameOf(e)}'"))}");
         return Middle(text);
     }
 

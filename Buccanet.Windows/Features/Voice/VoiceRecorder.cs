@@ -33,6 +33,8 @@ public sealed class VoiceRecorder
     private AudioFileOutputNode? _output;
     private AudioFrameOutputNode? _meter;
     private StorageFile? _file;
+    private TimeSpan? _quantum;
+    private TimeSpan _rendered;
 
     /// <summary>
     /// The recording cannot go on: the microphone went away, another app took it, the default microphone changed, or
@@ -79,10 +81,14 @@ public sealed class VoiceRecorder
         input.AddOutgoingConnection(_output);
         input.AddOutgoingConnection(_meter);
         await PaceAsync(_graph, input);
-        _graph.QuantumStarted += (_, _) => Measure();
+        _graph.QuantumStarted += (_, _) =>
+        {
+            Wait();
+            Measure();
+        };
         global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
-        _graph.Start();
         _clock.Restart();
+        _graph.Start();
         Core.TraceLog.Write($"voice: recording from {(Shell.LaunchOptions.VoiceInput is null ? "the microphone" : "a sound file")}");
     }
 
@@ -102,17 +108,33 @@ public sealed class VoiceRecorder
     }
 
     /// <summary>
-    /// A sound file has no clock of its own, so the graph would read it as fast as it can: a silent route to the
-    /// speakers makes it play at the pace of time, as a microphone does.
+    /// A sound file has no clock of its own, so a graph without a device runs through it as fast as it can: a silent
+    /// route to the speakers paces it when the machine has speakers, else each quantum waits for its moment.
     /// </summary>
-    private static async Task PaceAsync(AudioGraph graph, IAudioInputNode input)
+    private async Task PaceAsync(AudioGraph graph, IAudioInputNode input)
     {
         if (Shell.LaunchOptions.VoiceInput is null) return;
         var speakers = await graph.CreateDeviceOutputNodeAsync();
         Core.TraceLog.Write($"voice: paced by the speakers {speakers.Status}");
-        if (speakers.Status != AudioDeviceNodeCreationStatus.Success) return;
-        speakers.DeviceOutputNode.OutgoingGain = 0;
-        input.AddOutgoingConnection(speakers.DeviceOutputNode);
+        if (speakers.Status == AudioDeviceNodeCreationStatus.Success)
+        {
+            speakers.DeviceOutputNode.OutgoingGain = 0;
+            input.AddOutgoingConnection(speakers.DeviceOutputNode);
+            return;
+        }
+        _quantum = TimeSpan.FromSeconds((double)graph.SamplesPerQuantum / graph.EncodingProperties.SampleRate);
+    }
+
+    /// <summary>
+    /// On the graph's thread, before a quantum: when the graph has no clock, waits until the audio taken so far is
+    /// no longer ahead of the time recorded.
+    /// </summary>
+    private void Wait()
+    {
+        if (_quantum is not { } quantum) return;
+        _rendered += quantum;
+        var ahead = _rendered - _clock.Elapsed;
+        if (ahead > TimeSpan.Zero) Thread.Sleep(ahead);
     }
 
     public Task PauseAsync()
