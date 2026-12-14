@@ -50,7 +50,15 @@ public sealed partial class VoiceRecordBar : Grid
         Children.Add(_actions);
         _tick = DispatcherQueue.CreateTimer();
         _tick.Interval = TimeSpan.FromMilliseconds(200);
-        _tick.Tick += (_, _) => _timer.Text = TimeLabels.Duration(_recorder?.Elapsed ?? TimeSpan.Zero);
+        _tick.Tick += (_, _) => Tick();
+    }
+
+    /// <summary>Five times a second: the timer, and the loudness measured since, drawn as the live waveform.</summary>
+    private void Tick()
+    {
+        if (_recorder is not { } recorder) return;
+        _timer.Text = TimeLabels.Duration(recorder.Elapsed);
+        foreach (var level in recorder.TakeLevels()) _waveform.Push((byte)(level * 255), LiveBars);
     }
 
     /// <summary>A recording to send, with the message it answers when the person was replying.</summary>
@@ -76,7 +84,6 @@ public sealed partial class VoiceRecordBar : Grid
         if (Active) return;
         _locked = locked;
         _recorder = new VoiceRecorder();
-        _recorder.Level += level => DispatcherQueue.TryEnqueue(() => _waveform.Push((byte)(level * 255), LiveBars));
         _recorder.Interrupted += () => DispatcherQueue.TryEnqueue(async () => await OnInterruptedAsync());
         try
         {

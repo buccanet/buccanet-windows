@@ -89,23 +89,39 @@ public static class Steps
     /// Opens the direct chat with Grace from her member sheet. Message shows once the person's device holds Grace's
     /// card, which can come a moment after she joined, so the sheet opens again until it does.
     /// </summary>
-    public static void OpenChatWithGrace(AppRun app)
+    public static void OpenChatWithGrace(AppRun app) => OpenChatWith(app, "Grace Hopper");
+
+    /// <summary>Opens the direct chat with a member of the open room from their sheet, once their card is here.</summary>
+    public static void OpenChatWith(AppRun app, string name)
     {
         for (var attempt = 0; attempt < 20; attempt++)
         {
             app.Click("room-info");
-            app.Click("member", e => AppRun.NameOf(e).Contains("Grace"));
+            app.Click("member", e => AppRun.NameOf(e).Contains(name));
             app.Find("safety-number");
             if (app.TryFind("MemberMessage") is not null)
             {
                 app.Click("MemberMessage");
-                app.WaitNamed("room-title", "Grace Hopper");
+                app.WaitNamed("room-title", name);
                 return;
             }
             app.Click("CloseButton");
             Thread.Sleep(1000);
         }
-        throw new TimeoutException("Grace's card never reached the person's device.");
+        throw new TimeoutException($"{name}'s card never reached the person's device.");
+    }
+
+    /// <summary>A person asks to join the open room from its invite link and is let in, so each holds the other's card.</summary>
+    public static async Task<SecondDevice> LetInAsync(AppRun app, string name)
+    {
+        app.Click("invite");
+        var link = app.Value("invite-text");
+        app.Click("CloseButton");
+        var device = await SecondDevice.CreateAsync(name);
+        await device.AskToJoinAsync(link);
+        LetIn(app);
+        await device.JoinedAsync();
+        return device;
     }
 
     public static void OpenRoom(AppRun app)

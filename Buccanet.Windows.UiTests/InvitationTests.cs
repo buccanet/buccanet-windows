@@ -14,7 +14,7 @@ public sealed class InvitationTests
     {
         using var scene = await Scene.StartAsync("iv-");
         var app = scene.App;
-        var rosa = await LetInRosaAsync(app);
+        var rosa = await Steps.LetInAsync(app, "Rosa Parks");
         var ada = await rosa.PersonIdAsync(scene.RoomId, "Ada Lovelace");
         await InviteAsync(rosa, ada, "Rosa's studio");
         Answer(app, "Rosa Parks invites you to Rosa's studio", "invitation-accept");
@@ -48,19 +48,6 @@ public sealed class InvitationTests
         app.Find("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("This chat no longer exists")));
         app.Gone("invitations");
         app.Shot("04-dead-invitation");
-    }
-
-    /// <summary>Rosa asks to join from the invite link and the person lets her in, so each holds the other's card.</summary>
-    private static async Task<SecondDevice> LetInRosaAsync(AppRun app)
-    {
-        app.Click("invite");
-        var link = app.Value("invite-text");
-        app.Click("CloseButton");
-        var rosa = await SecondDevice.CreateAsync("Rosa Parks");
-        await rosa.AskToJoinAsync(link);
-        Steps.LetIn(app);
-        await rosa.JoinedAsync();
-        return rosa;
     }
 
     private static async Task InviteAsync(SecondDevice rosa, string ada, string title)

@@ -42,18 +42,8 @@ public sealed class CrowdTests
     /// <summary>Guests ask to join from the invite link and the person lets each in from room details.</summary>
     private static async Task<List<SecondDevice>> LetInGuestsAsync(AppRun app, int count)
     {
-        app.Click("invite");
-        var link = app.Value("invite-text");
-        app.Click("CloseButton");
         var guests = new List<SecondDevice>();
-        for (var i = 1; i <= count; i++)
-        {
-            var guest = await SecondDevice.CreateAsync($"Guest {i}");
-            await guest.AskToJoinAsync(link);
-            Steps.LetIn(app);
-            await guest.JoinedAsync();
-            guests.Add(guest);
-        }
+        for (var i = 1; i <= count; i++) guests.Add(await Steps.LetInAsync(app, $"Guest {i}"));
         return guests;
     }
 }

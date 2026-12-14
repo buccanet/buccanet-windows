@@ -6,7 +6,7 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>
 /// A direct chat on screen, worded as a chat: Contact info with Grace's profile, safety number, Report and Block,
 /// the lock of this chat and disappearing messages, without members or admin marks; no @ picker; search in this chat;
-/// Grace leaving and a new chat with her; and Delete chat behind a confirmation.
+/// Rosa, not a contact, leaving and a new chat with her; and Delete chat behind a confirmation.
 /// </summary>
 public sealed class DirectChatTests
 {
@@ -19,8 +19,8 @@ public sealed class DirectChatTests
         await scene.Grace.DirectWithAsync("Ada Lovelace");
         ContactInfo(app);
         NoMentionsAndChatSearch(app);
-        await GraceLeavesAsync(app, scene.Grace);
-        DeleteChat(app);
+        await StrangerLeavesAsync(app);
+        DeleteChat(app, "Rosa Parks");
     }
 
     private static void ContactInfo(AppRun app)
@@ -57,35 +57,38 @@ public sealed class DirectChatTests
     }
 
     /// <summary>
-    /// Grace deletes the chat on her side: the person reads that she left, the composer gives way to the notice, and
-    /// New chat opens a fresh chat with her.
+    /// Rosa, who is not a contact, takes a chat the person opens with her and deletes it at once: the person reads that
+    /// she left, once, the composer gives way to the notice, and New chat opens a fresh chat with her.
     /// </summary>
-    private static async Task GraceLeavesAsync(AppRun app, SecondDevice grace)
+    private static async Task StrangerLeavesAsync(AppRun app)
     {
-        var direct = await grace.DirectWithAsync("Ada Lovelace");
-        await grace.Client.LeaveRoom(direct);
-        app.WaitNamed("timeline-note", "Grace Hopper left");
-        app.WaitNamed("peer-left", "Grace Hopper left this chat");
+        Steps.OpenRoom(app);
+        var rosa = await Steps.LetInAsync(app, "Rosa Parks");
+        Steps.OpenChatWith(app, "Rosa Parks");
+        var direct = await rosa.DirectWithAsync("Ada Lovelace");
+        await rosa.Client.LeaveRoom(direct);
+        app.WaitNamed("peer-left", "Rosa Parks left this chat");
+        Assert.Single(app.Window.FindAllDescendants(cf => cf.ByAutomationId("timeline-note")), e => AppRun.NameOf(e).Contains("Rosa Parks left"));
         Assert.Null(app.TryFind("composer"));
         app.Shot("04a-peer-left");
         app.Click("peer-left-new-chat");
         app.Gone("peer-left");
-        app.WaitNamed("room-title", "Grace Hopper");
+        app.WaitNamed("room-title", "Rosa Parks");
         app.Find("composer");
         app.Shot("04b-new-chat");
     }
 
     /// <summary>Delete chat says the chat and its messages go from this device, then the chat leaves the list.</summary>
-    private static void DeleteChat(AppRun app)
+    private static void DeleteChat(AppRun app, string name)
     {
         app.Click("room-info");
         app.Click("ChatDelete");
         app.WaitText("The chat and its messages go from this device");
         app.Shot("04-delete-confirm");
-        var before = app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith("Grace Hopper"));
+        var before = app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith(name));
         app.Click("PrimaryButton");
         Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(
-            () => app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith("Grace Hopper")) == before - 1,
+            () => app.Window.FindAllDescendants(cf => cf.ByAutomationId("room")).Count(e => AppRun.NameOf(e).StartsWith(name)) == before - 1,
             TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result, "The chat stayed in the list.");
         app.Shot("05-chat-deleted");
     }

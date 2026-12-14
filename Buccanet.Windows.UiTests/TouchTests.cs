@@ -18,11 +18,31 @@ public sealed class TouchTests
     {
         using var scene = await Scene.StartAsync("tc-");
         var app = scene.App;
+        Appearance(app);
+        if (!TouchReaches(app)) return;
         DoubleTap(app);
         Swipe(app);
         Hold(app);
         Pinch(app, scene.Data);
-        Appearance(app);
+    }
+
+    /// <summary>
+    /// A tap on the menu button opens it when injected touch reaches the app; the runner's desktop may not deliver it,
+    /// which outcomes.txt then says.
+    /// </summary>
+    private static bool TouchReaches(AppRun app)
+    {
+        Touch.Tap(Middle(app.Find("more")));
+        if (app.TryWait("menu-settings", null, TimeSpan.FromSeconds(5)) is not null)
+        {
+            app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
+            app.Gone("menu-settings");
+            AppRun.Note("touch: injected touch reached the app");
+            return true;
+        }
+        app.Shot("00-touch-not-delivered");
+        AppRun.Note("touch: injected touch did not reach the app on the runner's desktop, so the touch steps did not run");
+        return false;
     }
 
     private static System.Drawing.Point Middle(AutomationElement element) => element.BoundingRectangle.Center();

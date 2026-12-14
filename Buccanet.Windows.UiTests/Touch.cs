@@ -31,6 +31,12 @@ public static class Touch
         Inject([Contact(0, at, Up)]);
     }
 
+    public static void Tap(Point at)
+    {
+        Inject([Contact(0, at, Down)]);
+        Inject([Contact(0, at, Up)]);
+    }
+
     public static void DoubleTap(Point at)
     {
         for (var tap = 0; tap < 2; tap++)

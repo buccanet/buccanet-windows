@@ -40,16 +40,31 @@ public sealed class VoiceRecorder
     /// </summary>
     public event Action? Interrupted;
 
-    /// <summary>A loudness between 0 and 1, about a hundred times a second, on the audio thread.</summary>
-    public event Action<float>? Level;
+    private readonly object _levelsGate = new();
+    private int _taken;
 
     public TimeSpan Elapsed => _clock.Elapsed;
+
+    /// <summary>
+    /// The loudness measured since the last call, each between 0 and 1, for the live waveform to take at its own pace:
+    /// the audio thread measures a hundred times a second, more than the window needs to draw.
+    /// </summary>
+    public float[] TakeLevels()
+    {
+        lock (_levelsGate)
+        {
+            var fresh = _levels.Skip(_taken).ToArray();
+            _taken = _levels.Count;
+            return fresh;
+        }
+    }
 
     public bool Paused { get; private set; }
 
     public async Task StartAsync()
     {
         var created = await AudioGraph.CreateAsync(new AudioGraphSettings(AudioRenderCategory.Speech));
+        Core.TraceLog.Write($"voice: audio graph {created.Status}");
         if (created.Status != AudioGraphCreationStatus.Success) throw new InvalidOperationException($"audio graph: {created.Status}");
         _graph = created.Graph;
         _graph.UnrecoverableErrorOccurred += (_, _) => Interrupted?.Invoke();
@@ -66,6 +81,7 @@ public sealed class VoiceRecorder
         global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
         _graph.Start();
         _clock.Restart();
+        Core.TraceLog.Write($"voice: recording from {(Shell.LaunchOptions.VoiceInput is null ? "the microphone" : "a sound file")}");
     }
 
     /// <summary>The microphone, or the sound file named at launch, played in a loop as if spoken.</summary>
@@ -109,7 +125,8 @@ public sealed class VoiceRecorder
         try
         {
             var bytes = await File.ReadAllBytesAsync(file.Path);
-            var waveform = MediaRules.Waveform(_levels);
+            byte[] waveform;
+            lock (_levelsGate) waveform = MediaRules.Waveform(_levels);
             return new AttachmentDraft(AttachmentKind.Voice, "audio/mp4", "voice.m4a", bytes, null, null, (ulong)_clock.Elapsed.TotalMilliseconds, waveform, []);
         }
         finally
@@ -150,8 +167,7 @@ public sealed class VoiceRecorder
         if (_meter is null) return;
         using var frame = _meter.GetFrame();
         var level = Loudness(frame);
-        _levels.Add(level);
-        Level?.Invoke(level);
+        lock (_levelsGate) _levels.Add(level);
     }
 
     /// <summary>The root mean square of a frame of 32 bit float samples, lifted so speech fills the bars.</summary>

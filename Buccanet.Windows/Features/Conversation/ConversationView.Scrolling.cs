@@ -91,8 +91,15 @@ public sealed partial class ConversationView
             case TimelineChangeKind.Reset:
                 AfterLayout(Settle);
                 break;
-            case TimelineChangeKind.Newer when change.OwnSent || (_atBottom && _timeline?.GapAfter != true):
+            case TimelineChangeKind.Newer when change.OwnSent:
                 AfterLayout(ToBottom);
+                break;
+            case TimelineChangeKind.Newer when _atBottom && _timeline?.GapAfter != true:
+                // Decided again once laid out: a jump in between stops the view following the newest message.
+                AfterLayout(() =>
+                {
+                    if (_atBottom && _timeline?.GapAfter != true) ToBottom();
+                });
                 break;
             case TimelineChangeKind.Newer when change.FromOthers > 0:
                 _newCount += change.FromOthers;
