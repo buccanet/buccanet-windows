@@ -80,8 +80,9 @@
                 </Button>
                 <voice:VoiceRecorderButton x:Name="VoiceButton" />
             </Grid>
+            <!-- The bar takes the field's place and leaves the microphone where it is, under the finger that holds it. -->
+            <voice:VoiceRecordBar x:Name="RecordBar" Grid.ColumnSpan="3" Visibility="Collapsed" />
         </Grid>
-        <voice:VoiceRecordBar x:Name="RecordBar" Grid.Row="2" Visibility="Collapsed" />
 
         <StackPanel x:Name="PeerLeftNote" Grid.Row="2" Spacing="{StaticResource Space2}" HorizontalAlignment="Center" Margin="0,8,0,8" Visibility="Collapsed">
             <TextBlock x:Name="PeerLeftText" AutomationProperties.AutomationId="peer-left" Style="{StaticResource SecondaryTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />

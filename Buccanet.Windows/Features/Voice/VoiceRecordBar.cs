@@ -75,7 +75,6 @@ public sealed partial class VoiceRecordBar : Grid
     /// <summary>The person deleted the recording, so a draft kept for the room goes too.</summary>
     public event Action? Discarded;
 
-    public event Action? Closed;
 
     public bool Active => _recorder is not null || _recorded is not null;
 
@@ -167,7 +166,6 @@ public sealed partial class VoiceRecordBar : Grid
         RecordingChanged?.Invoke(false);
         _recorded = null;
         Visibility = Visibility.Collapsed;
-        Closed?.Invoke();
     }
 
     private void ShowControls()

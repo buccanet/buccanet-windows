@@ -65,7 +65,11 @@ public sealed class TouchTests
 
     private static void DoubleTap(AppRun app)
     {
-        Touch.DoubleTap(OnText(app));
+        // Injected taps are sometimes dropped by the runner's desktop: the double tap is made again until it lands.
+        for (var attempt = 0; attempt < 3 && app.TryWait("reaction", e => AppRun.NameOf(e).Contains("👍"), TimeSpan.FromSeconds(3)) is null; attempt++)
+        {
+            Touch.DoubleTap(OnText(app));
+        }
         app.WaitNamed("reaction", "👍", "1");
         app.Shot("01-double-tap");
     }

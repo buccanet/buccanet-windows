@@ -24,11 +24,19 @@ public sealed partial class ComposerView
         RecordBar.Discarded += () => DeleteVoiceDraft(_room?.RoomId);
         RecordBar.Failed += text => _context!.ShowNotice(text);
         RecordBar.RecordingChanged += active => _ = SignalRecordingAsync(active);
-        RecordBar.Closed += () => InputRow.Visibility = _room is { MayWrite: true, PeerLeft: false } ? Visibility.Visible : Visibility.Collapsed;
-        RecordBar.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
-        {
-            if (RecordBar.Visibility == Visibility.Visible) InputRow.Visibility = Visibility.Collapsed;
-        });
+        RecordBar.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => ShowFieldBesideRecording());
+    }
+
+    /// <summary>
+    /// While a voice message is being made, the bar stands where the field, the emoji and the attachments were, and the
+    /// microphone stays: hiding it would end the hold of the finger on it.
+    /// </summary>
+    private void ShowFieldBesideRecording()
+    {
+        var field = RecordBar.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        EmojiButton.Visibility = field;
+        AttachButton.Visibility = field;
+        Input.Visibility = field;
     }
 
     private void SendVoice(AttachmentDraft draft)
