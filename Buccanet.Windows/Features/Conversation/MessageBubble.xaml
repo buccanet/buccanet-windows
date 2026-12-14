@@ -5,7 +5,6 @@
              IsTabStop="True"
              AutomationProperties.AutomationId="message"
              UseSystemFocusVisuals="True"
-             DoubleTapped="OnDoubleTapped"
              ContextRequested="OnContextRequested"
              PointerEntered="OnPointerEntered"
              PointerExited="OnPointerExited"

@@ -23,10 +23,18 @@ public sealed partial class ConversationView
             _placePace = DispatcherQueue.CreateTimer();
             _placePace.Interval = TimeSpan.FromSeconds(1);
             _placePace.IsRepeating = false;
-            _placePace.Tick += (_, _) => PlaceSettled?.Invoke(Place());
+            _placePace.Tick += (_, _) =>
+            {
+                // A view taken out of the window keeps no place to report.
+                if (IsLoaded) PlaceSettled?.Invoke(Place());
+            };
+            Unloaded += (_, _) => _placePace?.Stop();
         }
         _placePace.Start();
     }
+
+    /// <summary>Stops a report still waiting, as the room changes under it; the next room reports its own place.</summary>
+    private void ForgetPendingPlace() => _placePace?.Stop();
 
     /// <summary>The open room, with the message at the top of the view while the person reads above the end; null for a locked room.</summary>
     public LastPlace? Place()
@@ -44,14 +52,24 @@ public sealed partial class ConversationView
         Open(place.RoomId, place.MessageId);
     }
 
+    /// <summary>
+    /// The message whose bubble reaches the top of the view, among the bubbles the timeline laid out now. They are read
+    /// from the timeline's children, which stay valid while its rows change, where asking it for an element by index
+    /// can meet an index its rows no longer have.
+    /// </summary>
     private string? MessageAtTop()
     {
-        for (var index = 0; index < _timeline!.Rows.Count; index++)
+        var height = Scroller.ViewportHeight;
+        string? found = null;
+        var best = double.MaxValue;
+        for (var child = 0; child < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(Timeline); child++)
         {
-            if (Timeline.TryGetElement(index) is not MessageBubble bubble) continue;
+            if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(Timeline, child) is not MessageBubble { MessageId: { } id } bubble) continue;
             var top = bubble.TransformToVisual(Scroller).TransformPoint(new Point(0, 0)).Y;
-            if (top + bubble.ActualHeight > 0) return _timeline.Rows[index].Key;
+            if (top + bubble.ActualHeight <= 0 || top >= height || top >= best) continue;
+            best = top;
+            found = id;
         }
-        return null;
+        return found;
     }
 }

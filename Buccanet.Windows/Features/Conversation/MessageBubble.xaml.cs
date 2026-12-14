@@ -19,6 +19,9 @@ public sealed partial class MessageBubble : UserControl
     private const double RunGap = 8;
     private IBubbleHost? _host;
     private ChatMessage? _message;
+
+    /// <summary>The id of the message this bubble shows now; recycled bubbles show another one later.</summary>
+    public string? MessageId => _message?.Id;
     private readonly ReactionStrip _reactions;
 
     public MessageBubble()
@@ -26,6 +29,9 @@ public sealed partial class MessageBubble : UserControl
         InitializeComponent();
         _reactions = new ReactionStrip(ReactionPills, message => _host?.OpenReactions(message));
         ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateRailsX | ManipulationModes.System;
+        // The selectable text marks a double tap handled as it selects a word; a double tap anywhere on the bubble
+        // still reacts, so the bubble listens to handled ones too.
+        AddHandler(DoubleTappedEvent, new Microsoft.UI.Xaml.Input.DoubleTappedEventHandler(OnDoubleTapped), true);
     }
 
     public ChatMessage? Message => _message;

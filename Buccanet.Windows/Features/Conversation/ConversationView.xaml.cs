@@ -115,6 +115,7 @@ public sealed partial class ConversationView : UserControl, IBubbleHost
 
     private void LeaveRoom()
     {
+        ForgetPendingPlace();
         ReadBeforeLeaving();
         // Until the next room settles where it opens, messages arriving while it loads do not take the view down.
         _atBottom = false;
