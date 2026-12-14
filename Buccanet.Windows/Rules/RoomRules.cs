@@ -17,8 +17,11 @@ public static class RoomRules
     public const int PollMaxOptions = 12;
 
     /// <summary>The quick reactions, the first of which a double click sends.</summary>
-    /// <summary>A room whose members are all this person's own devices: leaving it deletes it.</summary>
-    public static bool Alone(RoomInfo room) => room.Members.All(member => member.Own);
+    /// <summary>
+    /// A room whose only member is this device: leaving it closes it, as the core does for a single member. Another
+    /// device of the same person keeps the room open, so the room is not alone then.
+    /// </summary>
+    public static bool Alone(RoomInfo room) => room.Members.Length <= 1;
 
     public static readonly string[] QuickReactions = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
