@@ -72,6 +72,7 @@ public static class MediaParts
     private static HyperlinkButton ResumeButton(ChatMessage message, List<AttachmentView> stopped, ShellContext shell)
     {
         var button = new HyperlinkButton { Content = Strings.Get("RetryTransfer") };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "transfer-retry");
         button.Click += (_, _) => shell.Try(async () =>
         {
             foreach (var attachment in stopped) await shell.Session.Client.ResumeUpload(message.RoomId, attachment.Id);

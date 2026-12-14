@@ -1,4 +1,5 @@
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.WindowsAPI;
 using Xunit;
 
 namespace Buccanet.Windows.UiTests;
@@ -30,6 +31,7 @@ public sealed class ReadingTests
         Draft(app);
         await HistoryAsync(app, scene.Grace, scene.RoomId);
         await NewBelowAsync(app, scene.Grace, scene.RoomId, helloId);
+        DateJump(app);
         QuoteJump(app);
         Restart(scene);
     }
@@ -88,6 +90,8 @@ public sealed class ReadingTests
             app.ScrollToTop("timeline-scroller");
         }
         app.WaitNamed("message", Hello);
+        var realized = app.Window.FindAllDescendants(cf => cf.ByAutomationId("message")).Length;
+        Assert.True(realized < FillerCount, $"{realized} message rows were laid out for {FillerCount + 8} messages.");
         app.Shot("05-history-start");
     }
 
@@ -136,6 +140,21 @@ public sealed class ReadingTests
         again.WaitNamed("composer-banner", "Replying to You");
         again.WaitNamed("composer-banner-text", Hello);
         again.Shot("08-restarted");
+    }
+
+    /// <summary>
+    /// From the newest messages, the date picker of the room's search goes to the first message of the day chosen:
+    /// today, which is the room's first message.
+    /// </summary>
+    private static void DateJump(AppRun app)
+    {
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.SHIFT, VirtualKeyShort.KEY_F);
+        app.Click("DateJump");
+        var today = DateTime.Now;
+        app.PickDay(today);
+        app.WaitNamed("message", Hello);
+        app.Shot("06c-date-jump");
+        app.Press(VirtualKeyShort.ESCAPE);
     }
 
     /// <summary>The reply's quote, pressed from the newest page, brings the first message back into view.</summary>

@@ -20,7 +20,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="MeLabel" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="ConnectionLabel" Style="{StaticResource MetaTextStyle}" Visibility="Collapsed" />
+                <TextBlock x:Name="ConnectionLabel" AutomationProperties.AutomationId="connection" Style="{StaticResource MetaTextStyle}" Visibility="Collapsed" />
             </StackPanel>
             <Button x:Name="JoinButton" x:Uid="JoinButton" Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnJoin" AutomationProperties.AutomationId="join">
                 <FontIcon Glyph="&#xE71B;" FontSize="16" />

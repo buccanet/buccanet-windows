@@ -1,0 +1,46 @@
+using System.Diagnostics;
+
+namespace Buccanet.Windows.UiTests;
+
+/// <summary>
+/// The relay the walks talk to, which the outage walk takes down and brings back. The workflow starts it and names its
+/// process and executable; a relay started here takes the same environment, which the test process inherited.
+/// </summary>
+public static class Relay
+{
+    private static Process? _started;
+
+    private static string Env(string name) =>
+        Environment.GetEnvironmentVariable(name) ?? throw new InvalidOperationException($"{name} names the relay the walks may restart.");
+
+    public static void Stop()
+    {
+        using var process = _started ?? Process.GetProcessById(int.Parse(Env("BUCCANET_RELAY_PID")));
+        process.Kill();
+        process.WaitForExit(10_000);
+        _started = null;
+    }
+
+    public static async Task StartAsync()
+    {
+        _started = Process.Start(new ProcessStartInfo(Env("BUCCANET_RELAY_EXE")) { UseShellExecute = false, CreateNoWindow = true });
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            try
+            {
+                if (await http.GetStringAsync(SecondDevice.Relay + "/healthz") == "ok") return;
+            }
+            catch (HttpRequestException)
+            {
+                // Not listening yet.
+            }
+            catch (TaskCanceledException)
+            {
+                // Not answering yet.
+            }
+            await Task.Delay(1000);
+        }
+        throw new TimeoutException("The relay did not answer ok within 30 seconds.");
+    }
+}

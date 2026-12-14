@@ -6,8 +6,8 @@ namespace Buccanet.Windows.UiTests;
 
 /// <summary>
 /// Wave 4 editing and viewing on screen: a caption for each picture sending separate messages, a drawing that shows
-/// and undoes, a turned picture arriving upright as turned, and the viewer zooming on a double click and closing with
-/// Escape.
+/// and undoes, a turned picture arriving upright as turned, the viewer zooming on a double click and closing with
+/// Escape, and HD sending a large picture larger.
 /// </summary>
 public sealed class MediaEditingTests
 {
@@ -19,6 +19,25 @@ public sealed class MediaEditingTests
         CaptionsPerItem(app, scene.Data);
         DrawAndTurn(app, scene.Data);
         Viewer(app);
+        await HdAsync(app, scene);
+    }
+
+    /// <summary>A large picture goes out at the standard size, then with HD at the larger one, as Grace receives them.</summary>
+    private static async Task HdAsync(AppRun app, Scene scene)
+    {
+        var large = TestFiles.LargePicture(scene.Data, "large.bmp");
+        var before = await scene.Grace.PictureCountAsync(scene.RoomId);
+        OpenGallery(app, [large]);
+        app.Click("PrimaryButton");
+        var standard = await scene.Grace.PictureAsync(scene.RoomId, before + 1);
+        OpenGallery(app, [large]);
+        app.Click("media-hd");
+        app.Shot("07-hd");
+        app.Click("PrimaryButton");
+        var hd = await scene.Grace.PictureAsync(scene.RoomId, before + 2);
+        AppRun.Note($"hd: a 4000 by 3000 picture went out {standard.Width} by {standard.Height}, and {hd.Width} by {hd.Height} with HD");
+        Assert.True(Math.Max(standard.Width, standard.Height) <= 1600);
+        Assert.True(Math.Max(hd.Width, hd.Height) > 1600);
     }
 
     private static void OpenGallery(AppRun app, IReadOnlyList<string> files)

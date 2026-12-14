@@ -94,9 +94,12 @@ jobs:
           $relay = ./.github/scripts/start-relay.ps1 | Select-Object -Last 1
           $env:BUCCANET_APP = (Resolve-Path "Buccanet.Windows/bin/x64/Release/net9.0-windows10.0.19041.0/win-x64/Buccanet.Windows.exe").Path
           $env:SCREENSHOTS = "$env:RUNNER_TEMP/screens"
+          # The outage walk stops this relay and starts it again under the same environment.
+          $env:BUCCANET_RELAY_PID = "$($relay.Id)"
+          $env:BUCCANET_RELAY_EXE = (Resolve-Path "relay/target/release/buccanet-relay.exe").Path
           dotnet test Buccanet.Windows.UiTests -p:Platform=x64 --logger "console;verbosity=normal"
           $tests = $LASTEXITCODE
-          Stop-Process -Id $relay.Id -ErrorAction SilentlyContinue
+          Get-Process buccanet-relay -ErrorAction SilentlyContinue | Stop-Process -ErrorAction SilentlyContinue
           exit $tests
       - name: Screenshots
         if: always()

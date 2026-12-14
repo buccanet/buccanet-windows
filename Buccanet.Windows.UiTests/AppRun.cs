@@ -316,6 +316,29 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
+    /// <summary>Picks a day in the calendar a date picker opened, as a person clicks it.</summary>
+    public void PickDay(DateTime day)
+    {
+        bool IsDay(AutomationElement e)
+        {
+            var name = NameOf(e);
+            return name == day.Day.ToString(System.Globalization.CultureInfo.CurrentCulture)
+                || name.Contains(day.ToString("MMMM d", System.Globalization.CultureInfo.CurrentCulture));
+        }
+        AutomationElement? Look() =>
+            _automation.GetDesktop().FindFirstDescendant(cf => cf.ByClassName("CalendarView"))?.FindAllDescendants().FirstOrDefault(e => IsDay(e) && !e.IsOffscreen);
+        var cell = Retry.WhileNull(Look, Patience, TimeSpan.FromMilliseconds(250), throwOnTimeout: false, ignoreException: true).Result;
+        if (cell is null)
+        {
+            Shot("missing-day");
+            throw new TimeoutException($"The calendar showed no {day:d}.");
+        }
+        while (!cell.Patterns.SelectionItem.IsSupported && !cell.Patterns.Invoke.IsSupported && cell.Parent is { } parent) cell = parent;
+        if (cell.Patterns.SelectionItem.IsSupported) cell.Patterns.SelectionItem.Pattern.Select();
+        else cell.Patterns.Invoke.Pattern.Invoke();
+        Wait.UntilInputIsProcessed();
+    }
+
     /// <summary>How many elements of this id show, in the window and the dialogs it opened.</summary>
     public int Count(string id) => _automation.GetDesktop().FindAllDescendants(cf => cf.ByAutomationId(id)).Length;
 

@@ -118,6 +118,35 @@ public sealed class SecondDevice
         return false;
     }
 
+    /// <summary>The person id of a member of a room, as this device knows its card.</summary>
+    public async Task<string> PersonIdAsync(string roomId, string name)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var room = (await Client.Rooms()).FirstOrDefault(r => r.RoomId == roomId);
+            if (room?.Members.FirstOrDefault(m => m.Name == name)?.PersonId is { } person) return person;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"{name} has no person card on this device.");
+    }
+
+    /// <summary>How many pictures of a room this device holds among the last fifty messages.</summary>
+    public async Task<int> PictureCountAsync(string roomId) =>
+        (await Client.MessagesPage(roomId, null, 50)).Messages.SelectMany(m => m.Attachments).Count(a => a.Kind == Buccanet.Sdk.AttachmentKind.Image && a.Width is not null);
+
+    /// <summary>The size of the newest picture of a room as it arrived here, once as many as asked have.</summary>
+    public async Task<(uint Width, uint Height)> PictureAsync(string roomId, int pictures)
+    {
+        for (var attempt = 0; attempt < 120; attempt++)
+        {
+            var page = await Client.MessagesPage(roomId, null, 50);
+            var images = page.Messages.SelectMany(m => m.Attachments).Where(a => a.Kind == Buccanet.Sdk.AttachmentKind.Image && a.Width is not null).ToList();
+            if (images.Count >= pictures) return (images[^1].Width!.Value, images[^1].Height!.Value);
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"{pictures} pictures never reached this device.");
+    }
+
     public async Task<string> JoinedAsync() => await _joined.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
     /// <summary>Reads the room up to its newest message, which turns the person's ticks to read.</summary>

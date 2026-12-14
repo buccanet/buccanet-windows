@@ -91,6 +91,7 @@ public sealed partial class MediaTile : Button
             VerticalAlignment = VerticalAlignment.Center,
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Get("UploadCancel"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "upload-cancel");
         ToolTipService.SetToolTip(button, Strings.Get("UploadCancel"));
         button.Click += (_, _) => cancel();
         return button;
