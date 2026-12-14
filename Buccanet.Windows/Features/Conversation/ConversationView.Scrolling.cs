@@ -102,13 +102,14 @@ public sealed partial class ConversationView
     }
 
     /// <summary>
-    /// After a room opens: at the message a jump aims at, at the first unread one, else at the newest. A room short
-    /// enough to show whole does not scroll, so the view is read once it is laid out.
+    /// After a room opens: at the message a jump aims at, at the first unread one, else at the newest. Moving to a
+    /// message reports where the view stands once it lands; a room short enough to show whole does not move, so it is
+    /// read once laid out.
     /// </summary>
     private void Settle()
     {
         _atBottom = false;
-        AfterLayout(TakeStock);
+        AfterLayout(TakeStockWhenWhole);
         KeepPlaceSoon();
         TraceLog.Write($"settle: target={_target ?? "none"} resuming={_resuming}");
         if (_target is { } target)
@@ -125,6 +126,15 @@ public sealed partial class ConversationView
             return;
         }
         ToBottom();
+    }
+
+    /// <summary>
+    /// Reads where a room that shows whole stands. A room that scrolls is read from its view changes instead: read
+    /// before a jump lands, the offset left from the rows before would say the end, and the view would then follow it.
+    /// </summary>
+    private void TakeStockWhenWhole()
+    {
+        if (Scroller.ScrollableHeight <= 0) TakeStock();
     }
 
     /// <summary>Goes to the end of the room and follows it from there.</summary>
