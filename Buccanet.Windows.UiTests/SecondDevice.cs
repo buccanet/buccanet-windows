@@ -82,11 +82,19 @@ public sealed class SecondDevice
         return false;
     }
 
-    /// <summary>The id of the newest message with this text among the room's last fifty.</summary>
+    /// <summary>
+    /// The id of the newest message with this text among the room's last fifty, once it reached this device: a member
+    /// just let in receives the room's earlier messages a moment after joining.
+    /// </summary>
     public async Task<string> MessageIdAsync(string roomId, string text)
     {
-        var page = await Client.MessagesPage(roomId, null, 50);
-        return page.Messages.Last(m => m.Text == text).Id;
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            var page = await Client.MessagesPage(roomId, null, 50);
+            if (page.Messages.LastOrDefault(m => m.Text == text) is { } message) return message.Id;
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"\"{text}\" never reached this device.");
     }
 
     /// <summary>Waits until Grace's device knows she is an admin of the room, as a promotion reaches it.</summary>
