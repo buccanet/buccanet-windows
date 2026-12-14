@@ -40,6 +40,9 @@ public sealed partial class MessageBubble
         Core.TraceLog.Write($"bubble: double tapped by {e.PointerDeviceType} on {_message?.Id}");
         if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null) return;
         e.Handled = true;
+        // A double tap reacts: the word the text selected under it, and its Copy bar, go.
+        Body.Select(Body.ContentStart, Body.ContentStart);
+        Body.SelectionFlyout?.Hide();
         _host?.QuickReact(_message);
     }
 

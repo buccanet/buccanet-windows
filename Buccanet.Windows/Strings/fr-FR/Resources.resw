@@ -1698,4 +1698,7 @@
   <data name="JoinWaiting" xml:space="preserve">
     <value>En attente qu’un administrateur vous fasse entrer</value>
   </data>
+  <data name="VoiceCannotPlay" xml:space="preserve">
+    <value>Ce message vocal ne peut pas être lu sur cet appareil. Vérifiez qu’un haut-parleur ou un casque est branché.</value>
+  </data>
 </root>

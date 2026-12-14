@@ -25,7 +25,15 @@ public sealed class VoicePlayer
         _player.MediaEnded += (_, _) => OnUi(PlayNext);
         _player.PlaybackSession.PositionChanged += (_, _) => OnUi(() => Changed?.Invoke());
         _player.PlaybackSession.PlaybackStateChanged += (_, _) => OnUi(() => Changed?.Invoke());
+        _player.MediaFailed += (_, args) =>
+        {
+            ErrorLog.Write(new InvalidOperationException($"voice playback: {args.Error} {args.ErrorMessage}", args.ExtendedErrorCode));
+            OnUi(() => Failed?.Invoke());
+        };
     }
+
+    /// <summary>A voice message could not play on this device, as one without an audio output; on the UI thread.</summary>
+    public event Action? Failed;
 
     public static VoicePlayer Shared { get; } = new();
 

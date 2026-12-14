@@ -25,8 +25,7 @@ public sealed class VoiceTests
         app.WaitNamed("room-title", Steps.Room);
         Recording(app);
         DraftKept(app);
-        SendAndPlay(app);
-        InARow(app);
+        if (SendAndPlay(app)) InARow(app);
         Gestures(app);
     }
 
@@ -67,21 +66,33 @@ public sealed class VoiceTests
         app.Find("VoiceListen");
     }
 
-    /// <summary>Sent, the message shows as a voice bubble; played, its position moves; seeking and speed follow.</summary>
-    private static void SendAndPlay(AppRun app)
+    /// <summary>
+    /// Sent, the message shows as a voice bubble; played, its position moves, and seeking and speed follow. A device
+    /// without an audio output says it cannot play it, which outcomes.txt then records; false then.
+    /// </summary>
+    private static bool SendAndPlay(AppRun app)
     {
         app.Click("SendButtonName");
         app.Find("voice-play");
+        app.Shot("04b-voice-bubble");
         app.Gone("room-preview", e => AppRun.NameOf(e).Contains("Voice message 0"));
         app.Click("voice-play");
         var position = app.Find("voice-position");
-        Assert.True(Retry.WhileFalse(() => position.Patterns.RangeValue.Pattern.Value.Value > 0, Settle, TimeSpan.FromMilliseconds(200)).Result, "Playback did not move.");
+        var moved = Retry.WhileFalse(() => position.Patterns.RangeValue.Pattern.Value.Value > 0, Settle, TimeSpan.FromMilliseconds(200)).Result;
+        if (!moved && app.TryWait("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("can’t play")), TimeSpan.FromSeconds(2)) is not null)
+        {
+            app.Shot("05-cannot-play");
+            AppRun.Note("voice: the runner has no audio output, so the voice message could not play; the app said so");
+            return false;
+        }
+        Assert.True(moved, "Playback did not move.");
         app.Shot("05-playing");
         app.Click("voice-speed");
         app.WaitNamed("voice-speed", "1.5");
         position.Patterns.RangeValue.Pattern.SetValue(0.5);
         Assert.InRange(position.Patterns.RangeValue.Pattern.Value.Value, 0.45, 1);
         app.Shot("06-speed-and-seek");
+        return true;
     }
 
     /// <summary>A second voice message plays once the first ends; heard from another room, the small player shows.</summary>

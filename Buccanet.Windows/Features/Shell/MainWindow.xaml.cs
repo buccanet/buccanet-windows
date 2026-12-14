@@ -72,6 +72,7 @@ public sealed partial class MainWindow : Window
         RoomList.Attach(_context);
         Conversation.Attach(_context);
         VoicePlayer.Shared.Attach(_session, DispatcherQueue);
+        VoicePlayer.Shared.Failed += () => ShowNotice(Strings.Get("VoiceCannotPlay"));
         MiniPlayer.Follow(() => Conversation.Room?.RoomId);
         Conversation.RoomShown += MiniPlayer.Show;
         Conversation.PlaceSettled += place => SavePlace(place, "the view settled");

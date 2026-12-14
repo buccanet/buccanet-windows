@@ -1698,4 +1698,7 @@
   <data name="JoinWaiting" xml:space="preserve">
     <value>Waiting for an admin to let you in</value>
   </data>
+  <data name="VoiceCannotPlay" xml:space="preserve">
+    <value>This voice message can’t play on this device. Check that a speaker or headphones are connected.</value>
+  </data>
 </root>
