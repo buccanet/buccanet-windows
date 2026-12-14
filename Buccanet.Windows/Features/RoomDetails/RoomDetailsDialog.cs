@@ -197,7 +197,10 @@ public sealed partial class RoomDetailsDialog
         }
     }
 
-    /// <summary>Leaves; the core answers last_admin to the only admin, who then names who takes over and leaves.</summary>
+    /// <summary>
+    /// Leaves. In a group the core answers last_admin to the only admin, who then names who takes over and leaves; a
+    /// direct chat the core leaves on its own, handing the role to the other person when needed.
+    /// </summary>
     private async Task<bool> LeaveOrHandOverAsync(XamlRoot root)
     {
         try
@@ -205,7 +208,7 @@ public sealed partial class RoomDetailsDialog
             await Session.Client.LeaveRoom(_room.RoomId);
             return true;
         }
-        catch (Exception error) when (Failures.Code(error) == Failures.LastAdmin)
+        catch (Exception error) when (IsGroup && Failures.Code(error) == Failures.LastAdmin)
         {
             if (!await HandOverAsync(root)) return false;
             await Session.Client.LeaveRoom(_room.RoomId);
