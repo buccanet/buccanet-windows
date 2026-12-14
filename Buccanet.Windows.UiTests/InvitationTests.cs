@@ -5,7 +5,8 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>
 /// Invitations from someone who is not a contact, on screen: Rosa, met in the room, invites the person to her studio;
 /// the invitation waits above the list with its count, Accept lands the person in the room, and a second one declined
-/// leaves no room behind. An invitation to a chat Rosa deleted before any answer says the chat no longer exists.
+/// leaves no room behind. An invitation to a chat Rosa deleted before any answer says the chat no longer exists, and a
+/// request Grace turns down by leaving her room says so.
 /// </summary>
 public sealed class InvitationTests
 {
@@ -29,6 +30,26 @@ public sealed class InvitationTests
         Assert.Null(app.TryFind("room", e => AppRun.NameOf(e).Contains("Second studio")));
         app.Shot("03-declined");
         await DeadInvitationAsync(app, rosa, ada);
+        await TurnedDownAsync(app, scene.Grace);
+    }
+
+    /// <summary>
+    /// The person asks to join Grace's room from its link; Grace, alone there, leaves it, which turns the request down:
+    /// the person reads that it was turned down and what to do next.
+    /// </summary>
+    private static async Task TurnedDownAsync(AppRun app, SecondDevice grace)
+    {
+        var room = await grace.Client.CreateRoom("Closing soon", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
+        var link = await grace.Client.CreateInvite(room.RoomId);
+        app.Click("join");
+        app.Type("join-link", link);
+        app.WaitNamed("join-name", "Closing soon");
+        app.Click("PrimaryButton");
+        for (var attempt = 0; attempt < 40 && (await grace.Client.PendingRequests(room.RoomId)).Length == 0; attempt++) await Task.Delay(500);
+        await grace.Client.LeaveRoom(room.RoomId);
+        app.Find("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("turned down")), TimeSpan.FromSeconds(60));
+        Assert.Null(app.TryFind("room", e => AppRun.NameOf(e).Contains("Closing soon")));
+        app.Shot("05-turned-down");
     }
 
     /// <summary>

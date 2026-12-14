@@ -1692,4 +1692,7 @@
   <data name="RoomLeaveAloneBody" xml:space="preserve">
     <value>Vous êtes le seul membre. En partant, vous supprimez ce salon.</value>
   </data>
+  <data name="NoticeJoinRejected" xml:space="preserve">
+    <value>Votre demande pour rejoindre a été refusée. Demandez une nouvelle invitation à un membre si vous voulez toujours rejoindre.</value>
+  </data>
 </root>

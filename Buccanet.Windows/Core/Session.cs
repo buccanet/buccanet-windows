@@ -218,6 +218,10 @@ public sealed partial class Session
             case ClientEvent.JoinClosed closed:
                 CloseJoin(closed.RequestId);
                 break;
+            case ClientEvent.JoinRejected:
+                // The person asked to join and waits: this ends the wait, with what they can do next.
+                _onUi(() => Notice?.Invoke(Core.Notice.Of("NoticeJoinRejected")));
+                break;
             case ClientEvent.Connection connection:
                 OnConnection(connection.Live);
                 break;

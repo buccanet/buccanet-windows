@@ -1692,4 +1692,7 @@
   <data name="RoomLeaveAloneBody" xml:space="preserve">
     <value>You’re the only member. Leaving deletes this room.</value>
   </data>
+  <data name="NoticeJoinRejected" xml:space="preserve">
+    <value>Your request to join was turned down. Ask a member for a new invite if you still want to join.</value>
+  </data>
 </root>
