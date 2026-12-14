@@ -26,18 +26,17 @@ public static class EmojiPicker
         if (_open is { } open) open.IsOpen = false;
         var popup = new Popup { XamlRoot = anchor.XamlRoot, IsLightDismissEnabled = true };
         var search = new TextBox { PlaceholderText = Strings.Get("EmojiSearch") };
-        var grid = new GridView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 280 };
+        var grid = new GridView { SelectionMode = ListViewSelectionMode.None, MaxHeight = 280 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(search, Strings.Get("EmojiSearch"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(search, "emoji-search");
-        search.TextChanged += (_, _) => Fill(grid, search.Text);
-        grid.ItemClick += (_, args) =>
+        void Pick(string emoji)
         {
-            if (args.ClickedItem is not TextBlock { Tag: string emoji }) return;
             popup.IsOpen = false;
             AppSettings.UsedEmoji(emoji);
             chosen(emoji);
-        };
-        Fill(grid, "");
+        }
+        search.TextChanged += (_, _) => Fill(grid, search.Text, Pick);
+        Fill(grid, "", Pick);
         var panel = new Border
         {
             Width = Width,
@@ -78,21 +77,28 @@ public static class EmojiPicker
         popup.VerticalOffset = top;
     }
 
-    private static void Fill(GridView grid, string query)
+    private static void Fill(GridView grid, string query, Action<string> pick)
     {
         grid.Items.Clear();
         var shown = new HashSet<string>();
         var recent = query.Trim().Length == 0 ? AppSettings.RecentEmoji() : [];
-        foreach (var emoji in recent.Where(shown.Add)) grid.Items.Add(Cell(emoji, Strings.Get("EmojiRecent")));
-        foreach (var entry in EmojiCatalogue.Find(query).Where(entry => shown.Add(entry.Emoji))) grid.Items.Add(Cell(entry.Emoji, entry.Names.Split(' ')[0]));
+        foreach (var emoji in recent.Where(shown.Add)) grid.Items.Add(Cell(emoji, Strings.Get("EmojiRecent"), pick));
+        foreach (var entry in EmojiCatalogue.Find(query).Where(entry => shown.Add(entry.Emoji))) grid.Items.Add(Cell(entry.Emoji, entry.Names.Split(' ')[0], pick));
     }
 
-    private static TextBlock Cell(string emoji, string name)
+    /// <summary>An emoji as a button, so the mouse, the keyboard and UI Automation each pick it the same way.</summary>
+    private static Button Cell(string emoji, string name, Action<string> pick)
     {
-        var cell = new TextBlock { Text = emoji, FontFamily = EmojiFont, FontSize = 22, Tag = emoji, Padding = new Thickness(4) };
+        var cell = new Button
+        {
+            Content = new TextBlock { Text = emoji, FontFamily = EmojiFont, FontSize = 22 },
+            Style = (Style)Application.Current.Resources["IconButtonStyle"],
+            Padding = new Thickness(4),
+        };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cell, $"{emoji} {name}");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cell, "emoji-cell");
         ToolTipService.SetToolTip(cell, name);
+        cell.Click += (_, _) => pick(emoji);
         return cell;
     }
 }

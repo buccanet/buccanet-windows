@@ -114,7 +114,7 @@ public sealed class ComposerTests
     {
         app.Click("emoji");
         app.Type("emoji-search", "thumbs");
-        app.ClickItem("emoji-cell", e => AppRun.NameOf(e).StartsWith("👍"));
+        app.Click("emoji-cell", e => AppRun.NameOf(e).StartsWith("👍"));
         Assert.EndsWith("👍", app.Value("composer"));
         app.Click("emoji");
         var first = app.Find("emoji-cell");

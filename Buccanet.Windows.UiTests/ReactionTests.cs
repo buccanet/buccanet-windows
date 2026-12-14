@@ -37,7 +37,7 @@ public sealed class ReactionTests
         app.Type("emoji-search", "coeur");
         app.Find("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
         app.Shot("06-catalogue");
-        app.ClickItem("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
+        app.Click("emoji-cell", e => AppRun.NameOf(e).StartsWith("❤"));
         app.WaitNamed("reaction", "❤", "1");
     }
 

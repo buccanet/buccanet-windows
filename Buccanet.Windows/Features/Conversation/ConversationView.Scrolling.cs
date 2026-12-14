@@ -193,6 +193,8 @@ public sealed partial class ConversationView
         var index = _timeline!.Rows.IndexFromKey(messageId);
         TraceLog.Write($"reveal: message={messageId} row={index} ratio={ratio}");
         if (index < 0) return;
+        // The view goes to a message the person asked for: it stops following the newest one.
+        _atBottom = false;
         var element = BringIntoView(index, ratio);
         if (flash && element is MessageBubble bubble) bubble.Flash();
     }

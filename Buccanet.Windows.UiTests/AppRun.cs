@@ -279,17 +279,6 @@ public sealed class AppRun : IDisposable
         Wait.UntilInputIsProcessed();
     }
 
-    /// <summary>Chooses an item of a list that reacts to a click, as the emoji picker: focused, then Enter.</summary>
-    public void ClickItem(string id, Func<AutomationElement, bool>? where = null)
-    {
-        Front();
-        var item = Find(id, where);
-        while (!item.Patterns.SelectionItem.IsSupported && item.Parent is { } parent) item = parent;
-        item.Focus();
-        Keyboard.Press(VirtualKeyShort.ENTER);
-        Wait.UntilInputIsProcessed();
-    }
-
     /// <summary>A fingerprint of what the element of this id shows on screen, to tell a change of its pixels.</summary>
     public string Pixels(string id)
     {
