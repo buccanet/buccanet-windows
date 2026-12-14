@@ -79,7 +79,9 @@ public sealed class TouchTests
     {
         var bubble = OnText(app);
         Touch.Swipe(bubble, bubble with { Y = bubble.Y + 120 });
-        Thread.Sleep(500);
+        // The timeline springs back from the drag before the next finger: a finger put down while it still moves stops
+        // the timeline's movement and goes to the timeline, as it does under a person's finger.
+        Thread.Sleep(1500);
         Assert.Null(app.TryFind("composer-banner"));
         bubble = OnText(app);
         Touch.Swipe(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });

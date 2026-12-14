@@ -77,6 +77,7 @@ public sealed partial class MessageBubble
 
     private void OnSwipeStarted(object sender, ManipulationStartedRoutedEventArgs e)
     {
+        Core.TraceLog.Write($"bubble: swipe started by {e.PointerDeviceType} on {_message?.Id}");
         if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null || _host?.Selecting == true) e.Complete();
     }
 
@@ -92,6 +93,7 @@ public sealed partial class MessageBubble
     private void OnSwipeCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
     {
         var replied = SwipeShift.X >= SwipeThreshold;
+        Core.TraceLog.Write($"bubble: swipe ended at {SwipeShift.X:0} on {_message?.Id}");
         SwipeShift.X = 0;
         SwipeReplyIcon.Opacity = 0;
         if (replied && _message is not null)
