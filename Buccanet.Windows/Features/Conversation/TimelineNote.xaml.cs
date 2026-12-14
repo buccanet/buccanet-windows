@@ -22,7 +22,7 @@ public sealed partial class TimelineNote : UserControl
         var text = row switch
         {
             DayRow day => TimeLabels.DayLabel(day.Day, DateTime.Now, Strings.Culture, Strings.Get("Today"), Strings.Get("Yesterday")),
-            UnreadRow count => Strings.Format(count.Count == 1 ? "UnreadOne" : "UnreadMany", count.Count),
+            UnreadRow count => Strings.Plural("Unread", count.Count, count.Count),
             SystemRow happened when happened.Message.System is { } system => SystemTexts.Line(system, ownDeviceId),
             _ => "",
         };

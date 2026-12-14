@@ -57,7 +57,7 @@ public sealed partial class RoomRowView : UserControl
 
     private void Describe(string title, RoomInfo room)
     {
-        var name = room.Unread > 0 ? Strings.Format("RoomRowUnreadName", title, room.Unread) : title;
+        var name = room.Unread > 0 ? Strings.Plural("RoomRowUnread", room.Unread, title, room.Unread) : title;
         var marks = new[]
         {
             room.MarkedUnread ? Strings.Get("SpokenMarkedUnread") : "",

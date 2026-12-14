@@ -62,7 +62,7 @@ public sealed partial class PollCard : StackPanel
         grid.Children.Add(bar);
         var button = new Button { Content = grid, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !_closed };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "poll-option");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Format(option.Mine ? "PollOptionChosen" : "PollOptionName", option.Text, option.Votes));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Plural(option.Mine ? "PollOptionChosen" : "PollOption", option.Votes, option.Text, option.Votes));
         button.Click += (_, _) => Vote(index);
         return button;
     }
@@ -85,7 +85,7 @@ public sealed partial class PollCard : StackPanel
     private StackPanel Footer()
     {
         var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        var votes = new HyperlinkButton { Content = Strings.Format(_poll.Voters == 1 ? "PollVotesOne" : "PollVotesMany", _poll.Voters) };
+        var votes = new HyperlinkButton { Content = Strings.Plural("PollVotes", _poll.Voters, _poll.Voters) };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(votes, "poll-voters");
         votes.Click += async (_, _) => await ShowVotersAsync();
         footer.Children.Add(votes);

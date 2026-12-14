@@ -12,9 +12,6 @@ public static class InviteSummary
     /// <summary>The key of the line saying how the person gets in: an admin decides, or the link lets them in.</summary>
     public static string DoorKey(bool approval) => approval ? "JoinApproval" : "JoinOpen";
 
-    /// <summary>The key of the count of people in the group, singular for one.</summary>
-    public static string MembersKey(uint count) => count == 1 ? "JoinMembersOne" : "JoinMembersMany";
-
     /// <summary>Whether the text is worth asking the relay about: blank text is not.</summary>
     public static bool Worth(string link) => link.Trim().Length > 0;
 }

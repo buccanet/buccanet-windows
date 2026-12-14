@@ -99,7 +99,7 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
         Context.Try(async () =>
         {
             await Session.Client.ForwardMessage(message.RoomId, message.Id, rooms);
-            Context.ShowNotice(Strings.Format(rooms.Length == 1 ? "ForwardedOne" : "ForwardedMany", rooms.Length));
+            Context.ShowNotice(Strings.Plural("Forwarded", rooms.Length, rooms.Length));
         });
     }
 

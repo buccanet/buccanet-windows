@@ -1,5 +1,6 @@
 using System.Globalization;
 using Buccanet.Windows.Core;
+using Buccanet.Windows.Rules;
 using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace Buccanet.Windows.Localization;
@@ -18,6 +19,9 @@ public static class Strings
     public static string Get(string key) => Loader.GetString(key);
 
     public static string Format(string key, params object[] args) => string.Format(Culture, Get(key), args);
+
+    /// <summary>A counted string: the stem's One or Many form as the language counts, formatted with the arguments.</summary>
+    public static string Plural(string stem, long count, params object[] args) => Format(Plurals.Key(stem, count, Culture), args);
 
     public static string Of(Notice notice) => Format(notice.Key, notice.Args.Cast<object>().ToArray());
 

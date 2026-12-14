@@ -21,7 +21,7 @@ public sealed partial class ConversationView
         var names = status.Names;
         RoomSubtitle.Text = status.Kind switch
         {
-            StatusKind.Recording => Strings.Format(names.Count == 1 ? "RecordingOne" : "RecordingMany", names[0], names.Count),
+            StatusKind.Recording => Strings.Plural("Recording", names.Count, names[0], names.Count),
             StatusKind.Typing => names.Count switch
             {
                 1 => Strings.Format("TypingOne", names[0]),
@@ -70,7 +70,7 @@ public sealed partial class ConversationView
         var shown = room.UnreadMentions > 0 && room.FirstUnreadMention is not null;
         MentionButton.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         MentionCount.Value = (int)room.UnreadMentions;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MentionButton, Strings.Format("MentionJumpName", room.UnreadMentions));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MentionButton, Strings.Plural("MentionJump", room.UnreadMentions, room.UnreadMentions));
     }
 
     private async void OnUnreadMention(object sender, RoutedEventArgs e)

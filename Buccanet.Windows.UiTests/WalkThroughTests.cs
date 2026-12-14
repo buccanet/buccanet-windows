@@ -118,7 +118,7 @@ public sealed partial class WalkThroughTests
     {
         var poll = await grace.PollIdAsync(roomId, "Lunch?");
         await grace.Client.Vote(roomId, poll, [1]);
-        app.WaitNamed("poll-option", "Sushi, 1 votes");
+        app.WaitNamed("poll-option", "Sushi, 1 vote");
         app.Click("poll-voters");
         app.WaitText("Grace Hopper");
         app.WaitText("Sushi · 1");

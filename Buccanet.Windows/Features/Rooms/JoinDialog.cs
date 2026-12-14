@@ -85,7 +85,7 @@ public sealed class JoinDialog
         var name = string.IsNullOrWhiteSpace(seen.Title) ? Strings.Get("JoinUnnamedGroup") : seen.Title;
         var group = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         group.Children.Add(new PersonPicture { DisplayName = name, Width = 40, Height = 40 });
-        group.Children.Add(Lines(name, Strings.Format(InviteSummary.MembersKey(seen.MemberCount), seen.MemberCount), "join-name", "join-members"));
+        group.Children.Add(Lines(name, Strings.Plural("JoinMembers", seen.MemberCount, seen.MemberCount), "join-name", "join-members"));
         _summary.Children.Add(group);
         if (seen.Joined)
         {

@@ -14,13 +14,10 @@ public class InviteSummaryTests
     }
 
     [Fact]
-    public void ThePreviewSaysHowThePersonGetsInAndHowManyAreThere()
+    public void ThePreviewSaysHowThePersonGetsIn()
     {
         Assert.Equal("JoinApproval", InviteSummary.DoorKey(approval: true));
         Assert.Equal("JoinOpen", InviteSummary.DoorKey(approval: false));
-        Assert.Equal("JoinMembersOne", InviteSummary.MembersKey(1));
-        Assert.Equal("JoinMembersMany", InviteSummary.MembersKey(0));
-        Assert.Equal("JoinMembersMany", InviteSummary.MembersKey(12));
         Assert.False(InviteSummary.Worth("  "));
         Assert.True(InviteSummary.Worth("https://buccanet.app/join/abc"));
     }

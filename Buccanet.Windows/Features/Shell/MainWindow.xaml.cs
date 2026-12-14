@@ -172,7 +172,7 @@ public sealed partial class MainWindow : Window
     private void ShowUnsent(UnsentTexts unsent)
     {
         var room = unsent.Title ?? Strings.Get("UnsentRoomUnnamed");
-        UnsentBar.Message = unsent.Texts.Length == 1 ? Strings.Format("UnsentOne", room) : Strings.Format("UnsentMany", room, unsent.Texts.Length);
+        UnsentBar.Message = Strings.Plural("Unsent", unsent.Texts.Length, room, unsent.Texts.Length);
         var copy = new Microsoft.UI.Xaml.Controls.Button { Content = Strings.Get("UnsentCopy") };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(copy, "unsent-copy");
         copy.Click += (_, _) =>

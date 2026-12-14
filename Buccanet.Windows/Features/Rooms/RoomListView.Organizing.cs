@@ -100,7 +100,7 @@ public sealed partial class RoomListView
         InvitationsEntry.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
         InvitationsLabel.Text = Strings.Get("Invitations");
         InvitationsBadge.Value = count;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(InvitationsEntry, Strings.Format(count == 1 ? "InvitationsOne" : "InvitationsMany", count));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(InvitationsEntry, Strings.Plural("Invitations", count, count));
     }
 
     private async void OnInvitationsEntry(object sender, RoutedEventArgs e)

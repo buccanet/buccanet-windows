@@ -52,7 +52,7 @@ public sealed partial class ConversationView
     {
         SelectionBar.Visibility = _selecting ? Visibility.Visible : Visibility.Collapsed;
         Header.Visibility = _selecting || Room is null ? Visibility.Collapsed : Visibility.Visible;
-        SelectionCount.Text = Strings.Format(_selected.Count == 1 ? "SelectedOne" : "SelectedMany", _selected.Count);
+        SelectionCount.Text = Strings.Plural("Selected", _selected.Count, _selected.Count);
         RefreshRows();
     }
 
@@ -144,7 +144,7 @@ public sealed partial class ConversationView
     {
         foreach (var message in messages) _timeline?.Drop(message.Id);
         _undoable = messages;
-        UndoBar.Message = Strings.Format(messages.Count == 1 ? "DeletedForMeOne" : "DeletedForMeMany", messages.Count);
+        UndoBar.Message = Strings.Plural("DeletedForMe", messages.Count, messages.Count);
         UndoBar.IsOpen = true;
         _undoTimer ??= CreateUndoTimer();
         _undoTimer.Stop();

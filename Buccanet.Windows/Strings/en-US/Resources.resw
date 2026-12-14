@@ -108,9 +108,6 @@
   <data name="KindFile" xml:space="preserve">
     <value>File</value>
   </data>
-  <data name="RoomRowUnreadName" xml:space="preserve">
-    <value>{0}, {1} unread</value>
-  </data>
   <data name="RoomsEmpty" xml:space="preserve">
     <value>No rooms yet. Create one or join from a link.</value>
   </data>
@@ -292,7 +289,7 @@
     <value>Not sent.</value>
   </data>
   <data name="UnreadOne" xml:space="preserve">
-    <value>1 unread message</value>
+    <value>{0} unread message</value>
   </data>
   <data name="UnreadMany" xml:space="preserve">
     <value>{0} unread messages</value>
@@ -323,9 +320,6 @@
   </data>
   <data name="Disappearing90Days" xml:space="preserve">
     <value>90 days</value>
-  </data>
-  <data name="DisappearingDays" xml:space="preserve">
-    <value>{0} days</value>
   </data>
   <data name="SystemJoined" xml:space="preserve">
     <value>{0} joined</value>
@@ -454,7 +448,7 @@
     <value>Forward</value>
   </data>
   <data name="ForwardedOne" xml:space="preserve">
-    <value>Forwarded to 1 room.</value>
+    <value>Forwarded to {0} room.</value>
   </data>
   <data name="ForwardedMany" xml:space="preserve">
     <value>Forwarded to {0} rooms.</value>
@@ -517,7 +511,7 @@
     <value>{0} messages deleted for you.</value>
   </data>
   <data name="SelectedOne" xml:space="preserve">
-    <value>1 selected</value>
+    <value>{0} selected</value>
   </data>
   <data name="SelectedMany" xml:space="preserve">
     <value>{0} selected</value>
@@ -711,14 +705,8 @@
   <data name="PollChooseSeveral" xml:space="preserve">
     <value>Choose one or more</value>
   </data>
-  <data name="PollOptionName" xml:space="preserve">
-    <value>{0}, {1} votes</value>
-  </data>
-  <data name="PollOptionChosen" xml:space="preserve">
-    <value>{0}, {1} votes, your choice</value>
-  </data>
   <data name="PollVotesOne" xml:space="preserve">
-    <value>1 vote</value>
+    <value>{0} vote</value>
   </data>
   <data name="PollVotesMany" xml:space="preserve">
     <value>{0} votes</value>
@@ -1245,9 +1233,6 @@
   <data name="LinkPreviewsNote" xml:space="preserve">
     <value>To make a preview, this device opens the page, which tells the site your address. People who receive it see the preview without opening the site.</value>
   </data>
-  <data name="MentionJumpName" xml:space="preserve">
-    <value>{0} unread mentions, go to the first</value>
-  </data>
   <data name="NewGroupStep" xml:space="preserve">
     <value>Step {0} of 3: {1}</value>
   </data>
@@ -1416,15 +1401,6 @@
   <data name="FailureLastAdmin" xml:space="preserve">
     <value>Make another member admin before leaving.</value>
   </data>
-  <data name="DisappearingSeconds" xml:space="preserve">
-    <value>{0} seconds</value>
-  </data>
-  <data name="DisappearingMinutes" xml:space="preserve">
-    <value>{0} minutes</value>
-  </data>
-  <data name="DisappearingHours" xml:space="preserve">
-    <value>{0} hours</value>
-  </data>
   <data name="PreviewVoiceDraft" xml:space="preserve">
     <value>Voice message {0}</value>
   </data>
@@ -1471,7 +1447,7 @@
     <value>Go to the newest messages</value>
   </data>
   <data name="JumpNewOne" xml:space="preserve">
-    <value>Go to the newest messages, 1 new</value>
+    <value>Go to the newest messages, {0} new</value>
   </data>
   <data name="JumpNewMany" xml:space="preserve">
     <value>Go to the newest messages, {0} new</value>
@@ -1546,7 +1522,7 @@
     <value>Mentions only</value>
   </data>
   <data name="UnsentOne" xml:space="preserve">
-    <value>You’re no longer in {0}. 1 message wasn’t sent.</value>
+    <value>You’re no longer in {0}. {1} message wasn’t sent.</value>
   </data>
   <data name="UnsentMany" xml:space="preserve">
     <value>You’re no longer in {0}. {1} messages weren’t sent.</value>
@@ -1567,7 +1543,7 @@
     <value>Invitations</value>
   </data>
   <data name="InvitationsOne" xml:space="preserve">
-    <value>1 invitation waits for an answer</value>
+    <value>{0} invitation waits for an answer</value>
   </data>
   <data name="InvitationsMany" xml:space="preserve">
     <value>{0} invitations wait for an answer</value>
@@ -1649,5 +1625,53 @@
   </data>
   <data name="InvitationRoomGone" xml:space="preserve">
     <value>This room no longer exists.</value>
+  </data>
+  <data name="PollOptionOne" xml:space="preserve">
+    <value>{0}, {1} vote</value>
+  </data>
+  <data name="PollOptionMany" xml:space="preserve">
+    <value>{0}, {1} votes</value>
+  </data>
+  <data name="PollOptionChosenOne" xml:space="preserve">
+    <value>{0}, {1} vote, your choice</value>
+  </data>
+  <data name="PollOptionChosenMany" xml:space="preserve">
+    <value>{0}, {1} votes, your choice</value>
+  </data>
+  <data name="MentionJumpOne" xml:space="preserve">
+    <value>{0} unread mention, go to it</value>
+  </data>
+  <data name="MentionJumpMany" xml:space="preserve">
+    <value>{0} unread mentions, go to the first</value>
+  </data>
+  <data name="RoomRowUnreadOne" xml:space="preserve">
+    <value>{0}, {1} unread</value>
+  </data>
+  <data name="RoomRowUnreadMany" xml:space="preserve">
+    <value>{0}, {1} unread</value>
+  </data>
+  <data name="DisappearingSecondsOne" xml:space="preserve">
+    <value>{0} second</value>
+  </data>
+  <data name="DisappearingSecondsMany" xml:space="preserve">
+    <value>{0} seconds</value>
+  </data>
+  <data name="DisappearingMinutesOne" xml:space="preserve">
+    <value>{0} minute</value>
+  </data>
+  <data name="DisappearingMinutesMany" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="DisappearingHoursOne" xml:space="preserve">
+    <value>{0} hour</value>
+  </data>
+  <data name="DisappearingHoursMany" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="DisappearingDaysOne" xml:space="preserve">
+    <value>{0} day</value>
+  </data>
+  <data name="DisappearingDaysMany" xml:space="preserve">
+    <value>{0} days</value>
   </data>
 </root>

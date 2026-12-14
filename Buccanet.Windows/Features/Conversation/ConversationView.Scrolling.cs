@@ -166,7 +166,7 @@ public sealed partial class ConversationView
         NewCount.Visibility = _newCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         NewCount.Value = _newCount;
         Optics.Badge(NewCount);
-        var name = _newCount > 0 ? Strings.Format(_newCount == 1 ? "JumpNewOne" : "JumpNewMany", _newCount) : Strings.Get("JumpLatest");
+        var name = _newCount > 0 ? Strings.Plural("JumpNew", _newCount, _newCount) : Strings.Get("JumpLatest");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(JumpButton, name);
     }
 
