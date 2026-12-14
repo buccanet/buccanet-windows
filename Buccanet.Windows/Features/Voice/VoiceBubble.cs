@@ -69,7 +69,8 @@ public sealed partial class VoiceBubble : Grid
         Children.Add(track);
         Children.Add(_speed);
         Children.Add(_time);
-        _play.IsEnabled = _voice.State == TransferState.Ready;
+        // The person's own voice message is on this device from the start, so it plays while it uploads.
+        _play.IsEnabled = _voice.State == TransferState.Ready || (_message.Own && _voice.State == TransferState.Uploading);
     }
 
     /// <summary>The slider keeps its thumb and keyboard steps while the waveform under it shows the track.</summary>

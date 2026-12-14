@@ -78,6 +78,7 @@ public sealed class VoiceRecorder
         _meter = _graph.CreateFrameOutputNode();
         input.AddOutgoingConnection(_output);
         input.AddOutgoingConnection(_meter);
+        await PaceAsync(_graph, input);
         _graph.QuantumStarted += (_, _) => Measure();
         global::Windows.Media.Devices.MediaDevice.DefaultAudioCaptureDeviceChanged += OnDeviceChanged;
         _graph.Start();
@@ -98,6 +99,20 @@ public sealed class VoiceRecorder
         var device = await graph.CreateDeviceInputNodeAsync(MediaCategory.Speech);
         if (device.Status != AudioDeviceNodeCreationStatus.Success) throw new UnauthorizedAccessException($"microphone: {device.Status}");
         return device.DeviceInputNode;
+    }
+
+    /// <summary>
+    /// A sound file has no clock of its own, so the graph would read it as fast as it can: a silent route to the
+    /// speakers makes it play at the pace of time, as a microphone does.
+    /// </summary>
+    private static async Task PaceAsync(AudioGraph graph, IAudioInputNode input)
+    {
+        if (Shell.LaunchOptions.VoiceInput is null) return;
+        var speakers = await graph.CreateDeviceOutputNodeAsync();
+        Core.TraceLog.Write($"voice: paced by the speakers {speakers.Status}");
+        if (speakers.Status != AudioDeviceNodeCreationStatus.Success) return;
+        speakers.DeviceOutputNode.OutgoingGain = 0;
+        input.AddOutgoingConnection(speakers.DeviceOutputNode);
     }
 
     public Task PauseAsync()

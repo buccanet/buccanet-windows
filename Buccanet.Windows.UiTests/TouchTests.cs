@@ -47,9 +47,20 @@ public sealed class TouchTests
 
     private static System.Drawing.Point Middle(AutomationElement element) => element.BoundingRectangle.Center();
 
+    /// <summary>
+    /// The middle of the message's text: the message's row spans the timeline's width, and its middle can fall on the
+    /// empty side of the row, where a finger touches the timeline itself.
+    /// </summary>
+    private static System.Drawing.Point OnText(AppRun app)
+    {
+        var bubble = app.WaitNamed("message", Hello);
+        var text = bubble.FindAllDescendants().FirstOrDefault(e => AppRun.NameOf(e) == Hello) ?? throw new InvalidOperationException("The message shows no text.");
+        return Middle(text);
+    }
+
     private static void DoubleTap(AppRun app)
     {
-        Touch.DoubleTap(Middle(app.WaitNamed("message", Hello)));
+        Touch.DoubleTap(OnText(app));
         app.WaitNamed("reaction", "👍", "1");
         app.Shot("01-double-tap");
     }
@@ -57,11 +68,11 @@ public sealed class TouchTests
     /// <summary>A drag down over the bubble scrolls and replies to nothing; a swipe right past the threshold replies.</summary>
     private static void Swipe(AppRun app)
     {
-        var bubble = Middle(app.WaitNamed("message", Hello));
+        var bubble = OnText(app);
         Touch.Swipe(bubble, bubble with { Y = bubble.Y + 120 });
         Thread.Sleep(500);
         Assert.Null(app.TryFind("composer-banner"));
-        bubble = Middle(app.WaitNamed("message", Hello));
+        bubble = OnText(app);
         Touch.Swipe(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         app.WaitNamed("composer-banner", "Replying to");
         app.Shot("02-swipe-reply");
@@ -71,7 +82,7 @@ public sealed class TouchTests
 
     private static void Hold(AppRun app)
     {
-        Touch.Hold(Middle(app.WaitNamed("message", Hello)), TimeSpan.FromSeconds(1.2));
+        Touch.Hold(OnText(app), TimeSpan.FromSeconds(1.2));
         app.Find("react-1");
         app.Shot("03-held-menu");
         app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);

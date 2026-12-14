@@ -19,6 +19,9 @@ public sealed partial class ConversationView
     /// <summary>Where a message a jump aims at lands: a third of the way down, with what led to it above.</summary>
     private const double FocusRatio = 0.35;
     private bool _atBottom = true;
+
+    /// <summary>A jump is moving the view to its message: until it lands, the view is not following the newest one.</summary>
+    private bool _landing;
     private int _newCount;
     private DispatcherQueueTimer? _readPace;
 
@@ -34,6 +37,7 @@ public sealed partial class ConversationView
     private async void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
         TakeStock();
+        if (!e.IsIntermediate) _landing = false;
         EndNudge(e.IsIntermediate);
         if (e.IsIntermediate || _timeline is null) return;
         KeepPlaceSoon();
@@ -47,7 +51,8 @@ public sealed partial class ConversationView
     /// </summary>
     private void TakeStock()
     {
-        _atBottom = BottomFollow.Following(_atBottom, PersonMoving, Scroller.ScrollableHeight - Scroller.VerticalOffset);
+        // The view still at the end while a jump moves it away is not the person following the newest message.
+        if (!_landing) _atBottom = BottomFollow.Following(_atBottom, PersonMoving, Scroller.ScrollableHeight - Scroller.VerticalOffset);
         if (_atBottom && _timeline?.GapAfter != true)
         {
             _newCount = 0;
@@ -149,6 +154,7 @@ public sealed partial class ConversationView
     private void ToBottom(string why)
     {
         TraceLog.Write($"to bottom: {why}");
+        _landing = false;
         _atBottom = true;
         Scroller.UpdateLayout();
         Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
@@ -202,8 +208,9 @@ public sealed partial class ConversationView
         var index = _timeline!.Rows.IndexFromKey(messageId);
         TraceLog.Write($"reveal: message={messageId} row={index} ratio={ratio}");
         if (index < 0) return;
-        // The view goes to a message the person asked for: it stops following the newest one.
+        // The view goes to a message the person asked for: it stops following the newest one, and stays so until it lands.
         _atBottom = false;
+        _landing = true;
         var element = BringIntoView(index, ratio);
         if (flash && element is MessageBubble bubble) bubble.Flash();
     }
