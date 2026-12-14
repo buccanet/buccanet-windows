@@ -15,8 +15,8 @@ msbuild Buccanet.Windows -restore -p:Configuration=Release -p:Platform=x64
 
 The `windows` workflow does the same on a GitHub runner, with a relay built from `buccanet-relay` that seals its keys under a `RELAY_KEYS_SECRET` the job draws, and with `LIMITS_SCALE=200` for the tests. The core and the relay are public, so the job checks them out with its own token and needs no secret.
 
-This app has not been run yet. Away from Windows, `tools/typecheck/check.sh` type checks its C# against the WinUI and Windows SDK references, checks its XAML, and runs the rule tests (see `tools/typecheck/README.md`); the first Windows build happens in the workflow.
+Away from Windows, `tools/typecheck/check.sh` type checks its C# against the WinUI and Windows SDK references, checks its XAML, and runs the rule tests (see `tools/typecheck/README.md`). The Windows build and the app's tests run in the workflow.
 
 ## License
 
-Proprietary. Copyright 2026 Ilan Ohayon. All rights reserved.
+Copyright 2026 Ilan Ohayon. Licensed under the GNU Affero General Public License 3.0 ([LICENSE](LICENSE)).

@@ -30,7 +30,7 @@ Functions stay around 40 lines, files around 400. Scratch work goes in `.tmp/`.
 
 ## Licensing
 
-Proprietary, all rights reserved.
+AGPL 3.0.
 
 ## Writing Rules
 
