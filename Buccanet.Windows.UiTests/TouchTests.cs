@@ -1,5 +1,4 @@
 using FlaUI.Core.AutomationElements;
-using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using Xunit;
 
@@ -137,7 +136,7 @@ public sealed class TouchTests
         var bubble = OnText(app);
         var from = app.TraceLines().Length;
         // The mouse comes onto the message from the field below, as a hand moves it.
-        Mouse.MoveTo(Middle(app.Find("composer")));
+        MouseInput.MoveTo(Middle(app.Find("composer")));
         AppRun.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("composer-banner"));
