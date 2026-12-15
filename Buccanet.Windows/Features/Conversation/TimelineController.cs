@@ -59,6 +59,12 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
 
     public ChatMessage? Find(string id) => _loaded.Find(id);
 
+    /// <summary>
+    /// Whether the room a load or a call started for is still the open one: the person may have opened another
+    /// meanwhile, and what comes back for the room they left must not land in the one they opened.
+    /// </summary>
+    private bool StillOpen(RoomInfo room) => Room?.RoomId == room.RoomId;
+
     public async Task OpenAsync(RoomInfo room, string? targetId)
     {
         Room = room;
@@ -67,11 +73,13 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         try
         {
             if (targetId is null || !await LoadAroundAsync(targetId)) await LoadNewestAsync();
-            foreach (var waiting in await session.Client.Outbox(room.RoomId)) _loaded.Upsert(waiting, force: true);
+            var waiting = await session.Client.Outbox(room.RoomId);
+            if (!StillOpen(room)) return;
+            foreach (var message in waiting) _loaded.Upsert(message, force: true);
         }
         finally
         {
-            Loading = false;
+            if (StillOpen(room)) Loading = false;
         }
         Rebuild(new TimelineChange(TimelineChangeKind.Reset));
     }
@@ -85,10 +93,14 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     private async Task LoadNewestAsync()
     {
         var room = Room!;
-        _loaded.Reset(await session.Client.MessagesPage(room.RoomId, null, PageSize), gapAfter: false);
+        var newest = await session.Client.MessagesPage(room.RoomId, null, PageSize);
+        if (!StillOpen(room)) return;
+        _loaded.Reset(newest, gapAfter: false);
         while (UnreadAfter is { } read && _loaded.MoreBefore && _loaded.OldestSeq > read + 1 && _loaded.Count < UnreadReach)
         {
-            _loaded.Prepend(await session.Client.MessagesPage(room.RoomId, _loaded.OldestSeq, PageSize));
+            var older = await session.Client.MessagesPage(room.RoomId, _loaded.OldestSeq, PageSize);
+            if (!StillOpen(room)) return;
+            _loaded.Prepend(older);
         }
     }
 
@@ -96,7 +108,7 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     {
         var room = Room!;
         var window = await session.Client.MessageWindow(room.RoomId, messageId, JumpRadius);
-        if (window is null) return false;
+        if (window is null || !StillOpen(room)) return false;
         var newest = window.Messages.Length == 0 ? 0 : window.Messages.Max(m => m.Seq);
         _loaded.Reset(window, gapAfter: newest < room.LastSeq);
         return true;
@@ -108,11 +120,13 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         Loading = true;
         try
         {
-            _loaded.Prepend(await session.Client.MessagesPage(room.RoomId, _loaded.OldestSeq, PageSize));
+            var older = await session.Client.MessagesPage(room.RoomId, _loaded.OldestSeq, PageSize);
+            if (!StillOpen(room)) return;
+            _loaded.Prepend(older);
         }
         finally
         {
-            Loading = false;
+            if (StillOpen(room)) Loading = false;
         }
         Rebuild(new TimelineChange(TimelineChangeKind.Older));
     }
@@ -124,11 +138,13 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         Loading = true;
         try
         {
-            _loaded.Append(await session.Client.Messages(room.RoomId, _loaded.NewestSeq));
+            var newer = await session.Client.Messages(room.RoomId, _loaded.NewestSeq);
+            if (!StillOpen(room)) return;
+            _loaded.Append(newer);
         }
         finally
         {
-            Loading = false;
+            if (StillOpen(room)) Loading = false;
         }
         Rebuild(new TimelineChange(TimelineChangeKind.Newer));
     }
@@ -180,7 +196,7 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     {
         if (Room is not { } room) return;
         var window = await session.Client.MessageWindow(room.RoomId, messageId, 0);
-        if (window?.Messages.FirstOrDefault(m => m.Id == messageId) is not { } message) return;
+        if (!StillOpen(room) || window?.Messages.FirstOrDefault(m => m.Id == messageId) is not { } message) return;
         _loaded.Upsert(message, force: true);
         Rebuild(new TimelineChange(TimelineChangeKind.Updated));
     }
@@ -199,7 +215,8 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
         if (Room is not { } room || _loaded.GapAfter) return;
         var newest = _loaded.NewestSeq;
         if (newest == 0 || (newest <= room.ReadSeq && !room.MarkedUnread)) return;
-        Room = await session.Client.MarkRead(room.RoomId, newest);
+        var read = await session.Client.MarkRead(room.RoomId, newest);
+        if (StillOpen(room)) Room = read;
         if (room.MarkedUnread) await session.Client.SetMarkedUnread(room.RoomId, false);
     }
 

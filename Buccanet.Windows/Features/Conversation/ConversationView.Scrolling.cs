@@ -123,7 +123,7 @@ public sealed partial class ConversationView
         _atBottom = false;
         AfterLayout(TakeStockWhenWhole);
         KeepPlaceSoon();
-        TraceLog.Write($"settle: target={_target ?? "none"} resuming={_resuming}");
+        TraceLog.Write($"settle: room={Room?.RoomId} target={_target ?? "none"} resuming={_resuming}");
         if (_target is { } target)
         {
             _target = null;
