@@ -128,8 +128,8 @@ public sealed class TouchTests
     }
 
     /// <summary>
-    /// The mouse and the pen dragged right across the text select it: neither swipes the bubble nor replies. The pen
-    /// may not reach the app on the runner's desktop, which outcomes.txt then says.
+    /// The mouse and the pen dragged right across the text select it: the bubble refuses their swipe, so it neither
+    /// moves nor replies. The pen may not reach the app on the runner's desktop, which outcomes.txt then says.
     /// </summary>
     private static void MouseAndPen(AppRun app)
     {
@@ -138,6 +138,7 @@ public sealed class TouchTests
         AppRun.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("composer-banner"));
+        Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("swipe refused to Mouse"));
         Assert.DoesNotContain(app.TraceLines().Skip(from), line => line.Contains("swipe started"));
         Assert.NotEmpty(SelectedText(app));
         app.Shot("03b-mouse-selects");

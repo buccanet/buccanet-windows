@@ -82,8 +82,13 @@ public sealed partial class MessageBubble
 
     private void OnSwipeStarted(object sender, ManipulationStartedRoutedEventArgs e)
     {
+        if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null || _host?.Selecting == true)
+        {
+            Core.TraceLog.Write($"bubble: swipe refused to {e.PointerDeviceType} on {_message?.Id}");
+            e.Complete();
+            return;
+        }
         Core.TraceLog.Write($"bubble: swipe started by {e.PointerDeviceType} on {_message?.Id}");
-        if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null || _host?.Selecting == true) e.Complete();
     }
 
     /// <summary>The bubble follows the finger to the right, with resistance past the threshold, and the reply icon fades in.</summary>
