@@ -29,10 +29,11 @@ public sealed class LongTextTests
         var word = Collapsed(app, "wwwwwwwwww");
         var words = Collapsed(app, "long words in a long message");
         Measure(app, ref from, "arriving");
+        app.Shot("01-collapsed");
         var timeline = app.Find("timeline-scroller").BoundingRectangle;
         Assert.True(word.BoundingRectangle.Right <= timeline.Right, "The single word ran out of the timeline instead of breaking.");
-        Assert.True(BodyOf(word).BoundingRectangle.Height > 10 * 16, "The single word did not break over many lines.");
-        app.Shot("01-collapsed");
+        var body = BodyOf(word).BoundingRectangle;
+        Assert.True(body.Height > 10 * 16, $"The single word did not break over many lines: its text stands {body.Width}x{body.Height}.");
         Preview(app);
         ReadMore(app, word);
         Measure(app, ref from, "opening one whole");
