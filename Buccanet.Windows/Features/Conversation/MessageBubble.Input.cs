@@ -14,6 +14,7 @@ public sealed partial class MessageBubble
 {
     private const double SwipeThreshold = 56;
     private const double SwipeLimit = 80;
+    private const ManipulationModes Swipeable = ManipulationModes.TranslateX | ManipulationModes.TranslateRailsX | ManipulationModes.System;
 
     private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
@@ -29,14 +30,16 @@ public sealed partial class MessageBubble
     }
 
     /// <summary>
-    /// A finger on a bubble reacts with a double tap and copies from the menu it holds open, as on a phone: the text
-    /// takes no selection from it, so the text's own double tap, which selects a word, never takes the gesture. The
-    /// mouse and the pen select the text directly.
+    /// A finger on a bubble swipes it to reply, reacts with a double tap and copies from the menu it holds open, as on
+    /// a phone: the text takes no selection from it, so the text's own double tap, which selects a word, never takes
+    /// the gesture. The mouse and the pen select the text directly: the bubble takes no swipe from them, which would
+    /// take their drag from the text.
     /// </summary>
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
     {
         var touch = e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
         Body.IsTextSelectionEnabled = !touch;
+        ManipulationMode = touch ? Swipeable : ManipulationModes.System;
         if (!touch && _host?.Selecting != true) HoverMenuButton.Opacity = 1;
     }
 

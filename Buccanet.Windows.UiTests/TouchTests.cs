@@ -1,4 +1,5 @@
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using Xunit;
 
@@ -128,17 +129,18 @@ public sealed class TouchTests
     }
 
     /// <summary>
-    /// The mouse and the pen dragged right across the text select it: the bubble refuses their swipe, so it neither
-    /// moves nor replies. The pen may not reach the app on the runner's desktop, which outcomes.txt then says.
+    /// The mouse and the pen dragged right across the text select it: the bubble takes no swipe from them, so it
+    /// neither moves nor replies. The pen may not reach the app on the runner's desktop, which outcomes.txt then says.
     /// </summary>
     private static void MouseAndPen(AppRun app)
     {
         var bubble = OnText(app);
         var from = app.TraceLines().Length;
+        // The mouse comes onto the message from the field below, as a hand moves it.
+        Mouse.MoveTo(Middle(app.Find("composer")));
         AppRun.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("composer-banner"));
-        Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("swipe refused to Mouse"));
         Assert.DoesNotContain(app.TraceLines().Skip(from), line => line.Contains("swipe started"));
         Assert.NotEmpty(SelectedText(app));
         app.Shot("03b-mouse-selects");
