@@ -28,9 +28,16 @@ public sealed partial class MessageBubble
         if (_message is not null) _host?.OpenMenu(this, _message, null);
     }
 
+    /// <summary>
+    /// A finger on a bubble reacts with a double tap and copies from the menu it holds open, as on a phone: the text
+    /// takes no selection from it, so the text's own double tap, which selects a word, never takes the gesture. The
+    /// mouse and the pen select the text directly.
+    /// </summary>
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if (e.Pointer.PointerDeviceType != PointerDeviceType.Touch && _host?.Selecting != true) HoverMenuButton.Opacity = 1;
+        var touch = e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
+        Body.IsTextSelectionEnabled = !touch;
+        if (!touch && _host?.Selecting != true) HoverMenuButton.Opacity = 1;
     }
 
     private void OnPointerExited(object sender, PointerRoutedEventArgs e) => HoverMenuButton.Opacity = 0;
@@ -40,9 +47,6 @@ public sealed partial class MessageBubble
         Core.TraceLog.Write($"bubble: double tapped by {e.PointerDeviceType} on {_message?.Id}");
         if (e.PointerDeviceType != PointerDeviceType.Touch || _message is null) return;
         e.Handled = true;
-        // A double tap reacts: the word the text selected under it, and its Copy bar, go.
-        Body.Select(Body.ContentStart, Body.ContentStart);
-        Body.SelectionFlyout?.Hide();
         _host?.QuickReact(_message);
     }
 

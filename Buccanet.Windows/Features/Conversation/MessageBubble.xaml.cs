@@ -29,8 +29,7 @@ public sealed partial class MessageBubble : UserControl
         InitializeComponent();
         _reactions = new ReactionStrip(ReactionPills, message => _host?.OpenReactions(message));
         ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateRailsX | ManipulationModes.System;
-        // The selectable text marks a double tap handled as it selects a word; a double tap anywhere on the bubble
-        // still reacts, so the bubble listens to handled ones too.
+        // A double tap the text marks handled, on a link or under the mouse, still reaches the bubble.
         AddHandler(DoubleTappedEvent, new Microsoft.UI.Xaml.Input.DoubleTappedEventHandler(OnDoubleTapped), true);
         // Touch reaching a bubble is traced, to tell a gesture Windows never recognized from one the bubble ignored.
         AddHandler(PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>

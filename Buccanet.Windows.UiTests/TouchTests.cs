@@ -65,11 +65,9 @@ public sealed class TouchTests
 
     private static void DoubleTap(AppRun app)
     {
-        // Injected taps are sometimes dropped by the runner's desktop, and a tap the app missed leaves a word selected
-        // by the other: a tap on the field clears it, as a person does, before the double tap is made again.
+        // Injected taps are sometimes dropped by the runner's desktop: the double tap is made again until it lands.
         for (var attempt = 0; attempt < 3 && app.TryWait("reaction", e => AppRun.NameOf(e).Contains("👍"), TimeSpan.FromSeconds(3)) is null; attempt++)
         {
-            if (attempt > 0) Touch.Tap(Middle(app.Find("composer")));
             Touch.DoubleTap(OnText(app));
         }
         app.WaitNamed("reaction", "👍", "1");
