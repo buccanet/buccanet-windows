@@ -23,8 +23,10 @@ public static class Catalogue
         var frenchTexts = french ? shown : new Dictionary<string, string>();
         // A key is a stray only where the catalogue's own text is another word than the key.
         var keys = shown.Where(entry => entry.Value != entry.Key.Split('.')[0]).Select(entry => entry.Key.Split('.')[0]).ToHashSet();
+        // English left on screen: a text whose French is another word, and that no French text says as well.
+        var frenchWords = frenchTexts.Values.ToHashSet();
         var foreign = english
-            .Where(entry => !entry.Value.Contains('{') && entry.Value.Length >= 4)
+            .Where(entry => !entry.Value.Contains('{') && entry.Value.Length >= 4 && !frenchWords.Contains(entry.Value))
             .Where(entry => frenchTexts.GetValueOrDefault(entry.Key) is { } fr && fr != entry.Value)
             .Select(entry => entry.Value)
             .ToHashSet();

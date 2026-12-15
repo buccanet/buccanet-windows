@@ -49,8 +49,13 @@ public sealed partial class WalkThroughTests
         Assert.Equal("Salons", AppRun.NameOf(french.Find("nav-rooms")));
         Steps.OpenRoom(french);
         french.Shot("41-french");
-        // Every word on screen comes from the French catalogue: no key in place of its text, no English left.
-        var names = french.Window.FindAllDescendants().Select(AppRun.NameOf).Where(name => name.Length > 0);
+        // Every word the app shows comes from the French catalogue: no key in place of its text, no English left. The
+        // title bar's system menu and buttons are Windows' own, in the runner's language.
+        var chrome = french.Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.TitleBar))
+            .SelectMany(bar => bar.FindAllDescendants().Prepend(bar)).Select(e => string.Join(".", e.Properties.RuntimeId.Value)).ToHashSet();
+        var names = french.Window.FindAllDescendants()
+            .Where(e => !chrome.Contains(string.Join(".", e.Properties.RuntimeId.Value)))
+            .Select(AppRun.NameOf).Where(name => name.Length > 0);
         Assert.Empty(Catalogue.Strays(names, french: true));
     }
 

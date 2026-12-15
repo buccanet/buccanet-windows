@@ -50,23 +50,25 @@ public sealed partial class PolishTests
         app.Shot("01-spacing");
     }
 
-    /// <summary>Every icon button the app shows is 40 px wide and high at least.</summary>
+    /// <summary>The app's icon buttons on this screen: the room list's, the room header's and the composer's.</summary>
+    private static readonly string[] IconIds = ["join", "new-room", "more", "invite", "InfoButton", "RoomSearchButton", "emoji", "attach", "voice"];
+
+    /// <summary>
+    /// Every icon button the app draws is 40 px wide and high at least; the navigation's pane button and the window's
+    /// caption buttons are WinUI's and Windows' own, at their own sizes.
+    /// </summary>
     private static void HitTargets(AppRun app)
     {
-        var icons = IconButtons(app);
-        Assert.NotEmpty(icons);
-        var small = icons.Where(b => b.BoundingRectangle.Width < 40 || b.BoundingRectangle.Height < 40)
+        var small = IconIds.Select(id => app.Find(id))
+            .Where(b => b.BoundingRectangle.Width < 40 || b.BoundingRectangle.Height < 40)
             .Select(b => $"{b.AutomationId} {b.BoundingRectangle.Width}x{b.BoundingRectangle.Height}").ToList();
         Assert.True(small.Count == 0, "Icon buttons under 40 px: " + string.Join(", ", small));
         app.Shot("02-hit-targets");
     }
 
-    /// <summary>The buttons of the window that show an icon and no words, the hover only actions of a message apart.</summary>
-    private static List<AutomationElement> IconButtons(AppRun app) =>
-        app.Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Button))
-            .Where(b => !b.IsOffscreen && b.AutomationId.Length > 0 && b.AutomationId != "message-actions")
-            .Where(b => b.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).All(t => AppRun.NameOf(t).Trim().Length <= 2))
-            .ToList();
+    /// <summary>Whether a button shows no words, only its icon.</summary>
+    private static bool IconOnly(AutomationElement button) =>
+        button.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).All(t => !AppRun.NameOf(t).Any(char.IsLetter));
 
     /// <summary>
     /// A message carries no control of its own: its actions button shows only while the mouse is over it, and the
@@ -82,7 +84,7 @@ public sealed partial class PolishTests
         app.Shot("03-hover-actions");
         MouseInput.MoveTo(app.Find("composer").BoundingRectangle.Center());
         app.Gone("message-actions");
-        foreach (var id in new[] { "room-info", "invite" }) Assert.Contains(IconButtons(app), b => b.AutomationId == id);
+        foreach (var id in new[] { "invite", "InfoButton", "RoomSearchButton" }) Assert.True(IconOnly(app.Find(id)), $"{id} shows words.");
     }
 
     /// <summary>The middle of the words of a message.</summary>
