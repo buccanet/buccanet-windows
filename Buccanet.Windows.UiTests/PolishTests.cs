@@ -93,14 +93,16 @@ public sealed partial class PolishTests
 
     /// <summary>
     /// A button, a chip and a room row each look different under the mouse, and again while pressed; let go away from
-    /// them, nothing is pressed.
+    /// them, nothing is pressed. The row is one not selected, as a person points at a room to open.
     /// </summary>
     private static void PointerStates(AppRun app)
     {
+        Steps.CreateGroup(app, "Second room");
+        var row = app.Find("room", e => AppRun.NameOf(e).Contains(Steps.Room));
         var away = app.Find("composer").BoundingRectangle.Center();
         MouseInput.MoveTo(away);
         app.Pixels("composer");
-        foreach (var element in new[] { app.Find("more"), app.Find("filter-unread"), app.Find("room") })
+        foreach (var element in new[] { app.Find("more"), app.Find("filter-unread"), row })
         {
             // Read as they are: bringing the window in front again could end the hover or the press being read.
             var rest = app.Pixels(element, front: false);
@@ -109,11 +111,19 @@ public sealed partial class PolishTests
             app.Shot($"04-over-{element.AutomationId}", front: false);
             var over = app.Pixels(element, front: false);
             MouseInput.Press(element.BoundingRectangle.Center());
-            Assert.True(Changes(app, element, [rest, over], front: false), $"{element.AutomationId} looks the same pressed.");
-            app.Shot($"04-pressed-{element.AutomationId}", front: false);
-            MouseInput.MoveTo(away);
-            MouseInput.Release(away);
+            try
+            {
+                Assert.True(Changes(app, element, [rest, over], front: false), $"{element.AutomationId} looks the same pressed.");
+                app.Shot($"04-pressed-{element.AutomationId}", front: false);
+            }
+            finally
+            {
+                MouseInput.MoveTo(away);
+                MouseInput.Release(away);
+            }
         }
+        app.Select("room", e => AppRun.NameOf(e).Contains(Steps.Room));
+        app.WaitNamed("room-title", Steps.Room);
     }
 
     /// <summary>Whether the element comes to look different from every look given.</summary>
