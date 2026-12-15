@@ -50,7 +50,8 @@ public sealed class TextsAndNoticesTests
         app.WaitNamed("char-count", "15,600 / 16,000");
         app.Shot("02-count");
         SetClipboard(new string('y', 600));
-        app.Press(VirtualKeyShort.END, "composer");
+        app.Find("composer").Focus();
+        app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.END);
         app.Chord(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_V);
         app.Find("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("Text cut at 16,000 characters")));
         app.WaitNamed("char-count", "16,000 / 16,000");

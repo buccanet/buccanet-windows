@@ -24,10 +24,11 @@ public sealed class LongTextTests
         var app = scene.App;
         app.Maximize();
         var from = app.TraceLines().Length;
-        await scene.Grace.Client.QueueText(scene.RoomId, OneWord);
+        // The single word comes last, so it stands in view at the end of the room, the message of words above it.
         await scene.Grace.Client.QueueText(scene.RoomId, Words);
-        var word = Collapsed(app, "wwwwwwwwww");
+        await scene.Grace.Client.QueueText(scene.RoomId, OneWord);
         var words = Collapsed(app, "long words in a long message");
+        var word = Collapsed(app, "wwwwwwwwww");
         Measure(app, ref from, "arriving");
         app.Shot("01-collapsed");
         var timeline = app.Find("timeline-scroller").BoundingRectangle;
@@ -57,7 +58,7 @@ public sealed class LongTextTests
     /// </summary>
     private static void Preview(AppRun app)
     {
-        var preview = app.WaitNamed("room-preview", "long words in a long message");
+        var preview = app.WaitNamed("room-preview", "wwwwwwwwww");
         var text = AppRun.NameOf(preview);
         Assert.True(text.Length < 140 && text.EndsWith('…'), $"The row's preview carries {text.Length} characters.");
         var row = app.Find("room", e => AppRun.NameOf(e).Contains(Steps.Room));
