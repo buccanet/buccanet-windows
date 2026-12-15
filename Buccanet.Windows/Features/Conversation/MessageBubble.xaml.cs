@@ -61,6 +61,7 @@ public sealed partial class MessageBubble : UserControl
         ShowParts(message);
         ShowMeta(message);
         ShowBody(message);
+        ShowLength(message.Id);
         ShowFailure(message);
         UnsupportedNote.Visibility = Shown(message.Unsupported);
         _reactions.Show(message);

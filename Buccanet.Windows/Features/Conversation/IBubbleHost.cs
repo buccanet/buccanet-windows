@@ -28,6 +28,10 @@ public interface IBubbleHost
     void OpenMember(string deviceId);
     void OpenMedia(ChatMessage message, string attachmentId);
 
+    /// <summary>Whether the person opened a long message whole with Read more, while the room stays open.</summary>
+    bool IsExpanded(string messageId);
+    void Expand(string messageId);
+
     /// <summary>Whether the person asked Windows for fewer animations.</summary>
     bool ReducedMotion { get; }
 

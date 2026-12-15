@@ -51,6 +51,13 @@ public sealed partial class ConversationView
 
     public bool ReducedMotion => Design.SystemPreferences.ReducedMotion;
 
+    /// <summary>The long messages opened whole in the open room; a bubble reused for another row asks again.</summary>
+    private readonly HashSet<string> _expanded = new();
+
+    public bool IsExpanded(string messageId) => _expanded.Contains(messageId);
+
+    public void Expand(string messageId) => _expanded.Add(messageId);
+
     /// <summary>The voice messages after this one, which play in a row.</summary>
     private IEnumerable<(ChatMessage, AttachmentView)> VoicesAfter(ChatMessage message)
     {

@@ -56,7 +56,9 @@
                 </Button>
                 <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
                 <Grid x:Name="TextArea">
-                    <RichTextBlock x:Name="Body" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                    <RichTextBlock x:Name="Body" IsTextSelectionEnabled="True" TextWrapping="Wrap" IsTextTrimmedChanged="OnBodyTrimmed" />
+                    <HyperlinkButton x:Name="ReadMore" x:Uid="ReadMore" AutomationProperties.AutomationId="read-more" Padding="0" Click="OnReadMore"
+                                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Visibility="Collapsed" />
                     <StackPanel x:Name="Meta" Orientation="Horizontal" Spacing="{StaticResource Space1}" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                         <FontIcon x:Name="TimerMark" AutomationProperties.AutomationId="timer-mark" Glyph="&#xE916;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />
                         <FontIcon x:Name="PinMark" AutomationProperties.AutomationId="pin-mark" Glyph="&#xE718;" FontSize="10" Foreground="{ThemeResource MetaBrush}" Visibility="Collapsed" />

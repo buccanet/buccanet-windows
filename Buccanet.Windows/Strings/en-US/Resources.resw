@@ -1710,4 +1710,7 @@
   <data name="NoticeTextCut" xml:space="preserve">
     <value>Text cut at {0} characters</value>
   </data>
+  <data name="ReadMore.Content" xml:space="preserve">
+    <value>Read more</value>
+  </data>
 </root>

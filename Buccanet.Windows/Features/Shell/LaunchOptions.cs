@@ -23,6 +23,9 @@ public static class LaunchOptions
 
     public static string? HelloAnswer => Read("BUCCANET_HELLO");
 
+    /// <summary>A walk measuring how smooth the window stays asks the app to trace the gaps between its frames.</summary>
+    public static bool WatchFrames => Read("BUCCANET_WATCH_FRAMES") == "1";
+
     /// <summary>Applies the language choice to the string catalogue and the regional formats, before any string loads.</summary>
     public static void ApplyLanguage()
     {

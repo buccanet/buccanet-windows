@@ -46,6 +46,7 @@ public sealed partial class MainWindow : Window
         ErrorLog.Open(_session.LocalDirectory);
         TraceLog.Open(_session.LocalDirectory);
         TraceLog.Write($"motion: animations {(Design.SystemPreferences.ReducedMotion ? "reduced" : "on")}");
+        FrameWatch.Start();
         if (!_session.HasDevice)
         {
             Onboarding.Attach(_context);
