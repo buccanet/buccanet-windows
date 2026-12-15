@@ -1,4 +1,5 @@
 using Buccanet.Sdk;
+using Buccanet.Windows.Core;
 using Buccanet.Windows.Features.Actions;
 using Buccanet.Windows.Features.Composer;
 using Buccanet.Windows.Features.Shell;
@@ -41,10 +42,9 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
     /// <summary>The bubble whose menu is open stays in place while the rest of the timeline dims slightly.</summary>
     private void Dim(MessageBubble chosen, bool dim)
     {
-        foreach (var child in Realized())
-        {
-            if (child != chosen) child.Opacity = dim ? DimmedOpacity : 1;
-        }
+        var others = Realized().Where(child => child != chosen).ToList();
+        foreach (var child in others) child.Opacity = dim ? DimmedOpacity : 1;
+        TraceLog.Write(FormattableString.Invariant($"menu: {others.Count} other rows at {(dim ? DimmedOpacity : 1)}, {chosen.MessageId} at {chosen.Opacity}"));
     }
 
     public void QuickReact(ChatMessage message) => React(message, Rules.RoomRules.QuickReactions[0]);

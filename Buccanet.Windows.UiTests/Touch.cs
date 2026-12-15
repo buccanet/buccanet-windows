@@ -26,13 +26,19 @@ public static class Touch
     public static void Hold(Point at, TimeSpan time) => Slide(at, at, time);
 
     /// <summary>A finger put down and kept still for a while, then moved to another place and lifted there.</summary>
-    public static void Slide(Point from, Point to, TimeSpan still)
+    public static void Slide(Point from, Point to, TimeSpan still) => Along(still, from, to);
+
+    /// <summary>A finger put down at the first place and kept still for a while, then moved through each next place.</summary>
+    public static void Along(TimeSpan still, params Point[] places)
     {
-        Inject([Contact(0, from, Down)]);
+        Inject([Contact(0, places[0], Down)]);
         var until = DateTime.UtcNow + still;
-        while (DateTime.UtcNow < until) Inject([Contact(0, from, Update)]);
-        for (var step = 1; step <= Steps; step++) Inject([Contact(0, Between(from, to, step), Update)]);
-        Inject([Contact(0, to, Up)]);
+        while (DateTime.UtcNow < until) Inject([Contact(0, places[0], Update)]);
+        for (var leg = 1; leg < places.Length; leg++)
+        {
+            for (var step = 1; step <= Steps; step++) Inject([Contact(0, Between(places[leg - 1], places[leg], step), Update)]);
+        }
+        Inject([Contact(0, places[^1], Up)]);
     }
 
     public static void Tap(Point at)

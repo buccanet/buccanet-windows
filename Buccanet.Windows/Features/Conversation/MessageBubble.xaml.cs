@@ -31,19 +31,19 @@ public sealed partial class MessageBubble : UserControl
         ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateRailsX | ManipulationModes.System;
         // A double tap the text marks handled, on a link or under the mouse, still reaches the bubble.
         AddHandler(DoubleTappedEvent, new Microsoft.UI.Xaml.Input.DoubleTappedEventHandler(OnDoubleTapped), true);
-        // Touch reaching a bubble is traced, to tell a gesture Windows never recognized from one the bubble ignored.
-        AddHandler(PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
-        {
-            if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) Core.TraceLog.Write($"bubble: touch pressed on {MessageId}");
-        }), true);
-        AddHandler(PointerReleasedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
-        {
-            if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) Core.TraceLog.Write($"bubble: touch released on {MessageId}");
-        }), true);
+        // Touch and pen reaching a bubble are traced, to tell a gesture Windows never delivered from one the bubble ignored.
+        AddHandler(PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => TracePointer(e, "pressed")), true);
+        AddHandler(PointerReleasedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => TracePointer(e, "released")), true);
         AddHandler(TappedEvent, new Microsoft.UI.Xaml.Input.TappedEventHandler((_, e) => Core.TraceLog.Write($"bubble: tapped by {e.PointerDeviceType} on {MessageId}")), true);
     }
 
     public ChatMessage? Message => _message;
+
+    private void TracePointer(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e, string what)
+    {
+        var device = e.Pointer.PointerDeviceType;
+        if (device != Microsoft.UI.Input.PointerDeviceType.Mouse) Core.TraceLog.Write($"bubble: {device} {what} on {MessageId}");
+    }
 
     protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new Design.NamedAutomationPeer(this, Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.ListItem);

@@ -117,7 +117,8 @@ public sealed class VoiceTests
 
     /// <summary>
     /// Held with the mouse for two seconds without moving, the recording runs and the button keeps the pointer; let go,
-    /// it is sent. Held under a finger and slid left, it goes; slid up, it locks and keeps recording once let go.
+    /// it is sent. Held under a finger and slid left, it goes; slid up, it locks and keeps recording once let go, also
+    /// when the finger then goes left.
     /// </summary>
     private static void Gestures(AppRun app)
     {
@@ -136,6 +137,20 @@ public sealed class VoiceTests
         app.Find("VoiceStop");
         TimerRuns(app);
         app.Shot("10-locked");
+        app.Click("VoiceDelete");
+        app.Gone("voice-timer");
+        LockedThenSlidLeft(app, button);
+    }
+
+    /// <summary>Locked once the finger went up, the recording stays when the finger then goes left past the cancel distance.</summary>
+    private static void LockedThenSlidLeft(AppRun app, System.Drawing.Point button)
+    {
+        var up = button with { Y = button.Y - 100 };
+        Touch.Along(Still, button, up, up with { X = up.X - 180 });
+        Thread.Sleep(1000);
+        app.Find("VoiceStop");
+        TimerRuns(app);
+        app.Shot("11-locked-wins");
         app.Click("VoiceDelete");
         app.Gone("voice-timer");
     }

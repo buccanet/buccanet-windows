@@ -301,12 +301,17 @@ public sealed class AppRun : IDisposable
         Front();
         var box = Find(id).BoundingRectangle;
         System.Drawing.Point At(double x, double y) => new((int)(box.Left + box.Width * x), (int)(box.Top + box.Height * y));
-        // As a hand draws: pressed, moved in steps the app sees one by one, then released.
-        Mouse.MoveTo(At(from.X, from.Y));
+        Drag(At(from.X, from.Y), At(to.X, to.Y));
+    }
+
+    /// <summary>Drags the mouse between two points of the screen as a hand does: pressed, moved in steps, released.</summary>
+    public static void Drag(System.Drawing.Point from, System.Drawing.Point to)
+    {
+        Mouse.MoveTo(from);
         Mouse.Down(MouseButton.Left);
         for (var step = 1; step <= 10; step++)
         {
-            Mouse.MoveTo(At(from.X + (to.X - from.X) * step / 10, from.Y + (to.Y - from.Y) * step / 10));
+            Mouse.MoveTo(new System.Drawing.Point(from.X + (to.X - from.X) * step / 10, from.Y + (to.Y - from.Y) * step / 10));
             Thread.Sleep(30);
         }
         Mouse.Up(MouseButton.Left);

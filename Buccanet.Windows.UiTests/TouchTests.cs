@@ -23,6 +23,7 @@ public sealed class TouchTests
         DoubleTap(app);
         Swipe(app);
         Hold(app);
+        MouseAndPen(app);
         Pinch(app, scene.Data);
     }
 
@@ -74,7 +75,10 @@ public sealed class TouchTests
         app.Shot("01-double-tap");
     }
 
-    /// <summary>A drag down over the bubble scrolls and replies to nothing; a swipe right past the threshold replies.</summary>
+    /// <summary>
+    /// A drag down over the bubble scrolls and replies to nothing; a short swipe right stops before the 56 px threshold
+    /// and replies to nothing; a long one follows the finger up to 80 px, shows the reply icon whole and replies.
+    /// </summary>
     private static void Swipe(AppRun app)
     {
         var bubble = OnText(app);
@@ -84,21 +88,75 @@ public sealed class TouchTests
         Thread.Sleep(1500);
         Assert.Null(app.TryFind("composer-banner"));
         bubble = OnText(app);
+        var from = app.TraceLines().Length;
+        Touch.Swipe(bubble with { X = bubble.X - 25 }, bubble with { X = bubble.X + 25 });
+        var shortEnd = SwipeEnd(app, from);
+        Assert.InRange(shortEnd, 1, 55);
+        Assert.Null(app.TryFind("composer-banner"));
+        from = app.TraceLines().Length;
         Touch.Swipe(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         app.WaitNamed("composer-banner", "Replying to");
+        Assert.Equal(80, SwipeEnd(app, from));
+        Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("with the reply icon at 1.00"));
         app.Shot("02-swipe-reply");
         app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
         app.Gone("composer-banner");
     }
 
+    /// <summary>How far the bubble followed the finger, as the app traced when the swipe ended.</summary>
+    private static int SwipeEnd(AppRun app, int from)
+    {
+        const string Marker = "bubble: swipe ended at ";
+        var line = Retry.WhileNull(() => app.TraceLines().Skip(from).LastOrDefault(l => l.Contains(Marker)),
+            TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result ?? throw new InvalidOperationException("The swipe never ended.");
+        var after = line[(line.IndexOf(Marker, StringComparison.Ordinal) + Marker.Length)..];
+        return int.Parse(after[..after.IndexOf(' ')], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Held, the message opens its menu: the other rows dim to 0.55 and the held one stays as it was.</summary>
     private static void Hold(AppRun app)
     {
+        var from = app.TraceLines().Length;
         Touch.Hold(OnText(app), TimeSpan.FromSeconds(1.2));
         app.Find("react-1");
         app.Shot("03-held-menu");
+        Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("other rows at 0.55") && line.EndsWith(" at 1"));
         // A finger closes the menu as a person does, with a tap outside it, on the field to write in.
         Touch.Tap(Middle(app.Find("composer")));
         app.Gone("react-1");
+        Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("other rows at 1,"));
+    }
+
+    /// <summary>
+    /// The mouse and the pen dragged right across the text select it: neither swipes the bubble nor replies. The pen
+    /// may not reach the app on the runner's desktop, which outcomes.txt then says.
+    /// </summary>
+    private static void MouseAndPen(AppRun app)
+    {
+        var bubble = OnText(app);
+        var from = app.TraceLines().Length;
+        AppRun.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
+        Thread.Sleep(1000);
+        Assert.Null(app.TryFind("composer-banner"));
+        Assert.DoesNotContain(app.TraceLines().Skip(from), line => line.Contains("swipe started"));
+        Assert.NotEmpty(SelectedText(app));
+        app.Shot("03b-mouse-selects");
+        Pen.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
+        Thread.Sleep(1000);
+        Assert.Null(app.TryFind("composer-banner"));
+        Assert.DoesNotContain(app.TraceLines().Skip(from), line => line.Contains("swipe started"));
+        AppRun.Note(app.TraceLines().Skip(from).Any(line => line.Contains("bubble: Pen pressed"))
+            ? "pen: an injected pen reached the app and did not swipe"
+            : "pen: an injected pen did not reach the app on the runner's desktop");
+        app.Shot("03c-pen");
+        app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
+    }
+
+    /// <summary>The text the message's body has selected, read through its text pattern.</summary>
+    private static string SelectedText(AppRun app)
+    {
+        var body = app.WaitNamed("message", Hello).FindAllDescendants().First(e => e.Patterns.Text.IsSupported);
+        return string.Concat(body.Patterns.Text.Pattern.GetSelection().Select(range => range.GetText(-1)));
     }
 
     /// <summary>A picture opened in the viewer zooms under two fingers moving apart.</summary>

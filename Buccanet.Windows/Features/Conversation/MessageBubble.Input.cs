@@ -98,7 +98,7 @@ public sealed partial class MessageBubble
     private void OnSwipeCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
     {
         var replied = SwipeShift.X >= SwipeThreshold;
-        Core.TraceLog.Write($"bubble: swipe ended at {SwipeShift.X:0} on {_message?.Id}");
+        Core.TraceLog.Write(FormattableString.Invariant($"bubble: swipe ended at {SwipeShift.X:0} with the reply icon at {SwipeReplyIcon.Opacity:0.00} on {_message?.Id}"));
         SwipeShift.X = 0;
         SwipeReplyIcon.Opacity = 0;
         if (replied && _message is not null)
