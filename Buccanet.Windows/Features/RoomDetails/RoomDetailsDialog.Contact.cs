@@ -78,7 +78,7 @@ public sealed partial class RoomDetailsDialog
         AutomationProperties.SetAutomationId(disappearing, "disappearing-choice");
         foreach (var secs in RoomRules.DisappearingChoices) disappearing.Items.Add(SystemTexts.Disappearing(secs));
         disappearing.SelectedIndex = Math.Max(0, Array.IndexOf(RoomRules.DisappearingChoices, _room.DisappearingSecs));
-        disappearing.SelectionChanged += (_, _) => Apply(new SettingsEdit(null, RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)], null));
+        disappearing.SelectionChanged += (_, _) => Apply(SettingsEdits.Disappearing(RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)]));
         panel.Children.Add(disappearing);
         return panel;
     }

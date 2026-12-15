@@ -6,7 +6,8 @@ namespace Buccanet.Windows.UiTests;
 /// <summary>
 /// People in a group, the WhatsApp way: Grace's photo beside her messages and her name above them open her info, with
 /// her safety number, Message, Add contact then Remove contact, Report and Block; the members list opens the same, and
-/// the person's own row opens their profile. In a group the person did not make, the settings stand read only.
+/// the person's own row opens their profile. In a group the person did not make, the settings stand read only; in
+/// their own, turning Approve new members off lets in who waits.
 /// </summary>
 public sealed class PeopleTests
 {
@@ -24,6 +25,31 @@ public sealed class PeopleTests
         NameOpensInfo(app);
         MembersListAndOwnProfile(app);
         await ReadOnlySettingsAsync(app, scene.Grace);
+        await ApprovalOffAsync(app);
+    }
+
+    /// <summary>
+    /// Rosa asks to join the person's group and waits; the person turns Approve new members off, the group's line says
+    /// so, and Rosa comes in without anyone letting her in.
+    /// </summary>
+    private static async Task ApprovalOffAsync(AppRun app)
+    {
+        app.Select("room", e => AppRun.NameOf(e).Contains(Steps.Room));
+        app.WaitNamed("room-title", Steps.Room);
+        app.Click("invite");
+        var link = app.Value("invite-text");
+        app.Click("CloseButton");
+        var rosa = await SecondDevice.CreateAsync("Rosa Parks");
+        await rosa.AskToJoinAsync(link);
+        app.Click("room-info");
+        app.Find("approval-note");
+        app.Click("approve-members");
+        app.Shot("05-approval-off");
+        app.Click("CloseButton");
+        app.WaitNamed("timeline-note", "join without approval");
+        await rosa.JoinedAsync();
+        app.WaitNamed("timeline-note", "Rosa Parks");
+        app.Shot("06-let-in-by-the-setting");
     }
 
     /// <summary>The avatar is a button the keyboard reaches; pressed, it opens Grace's info, where she becomes a contact and stops being one.</summary>

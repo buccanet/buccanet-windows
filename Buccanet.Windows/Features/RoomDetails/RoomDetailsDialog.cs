@@ -199,8 +199,9 @@ public sealed partial class RoomDetailsDialog
     }
 
     /// <summary>
-    /// Leaves. In a group the core answers last_admin to the only admin, who then names who takes over and leaves; a
-    /// direct chat the core leaves on its own, handing the role to the other person when needed.
+    /// Leaves. In a group the core answers last_admin to the only admin, who then names who takes over: the core hands
+    /// them an admin key the relay knows as the person leaves, so they act as admin once the person is gone. A
+    /// successor whose card this device does not hold yet cannot take over yet: the person reads it and stays.
     /// </summary>
     private async Task<bool> LeaveOrHandOverAsync(XamlRoot root)
     {
@@ -211,14 +212,22 @@ public sealed partial class RoomDetailsDialog
         }
         catch (Exception error) when (IsGroup && Failures.Code(error) == Failures.LastAdmin)
         {
-            if (!await HandOverAsync(root)) return false;
-            await Session.Client.LeaveRoom(_room.RoomId);
-            return true;
+            if (await ChooseSuccessorAsync(root) is not { } successor) return false;
+            try
+            {
+                await Session.Client.LeaveRoomHandingOver(_room.RoomId, successor.DeviceId);
+                return true;
+            }
+            catch (Exception refused) when (Failures.Code(refused) == Failures.SuccessorNotReady)
+            {
+                _context.ShowNotice(Strings.Format("FailureSuccessorNotReady", successor.Name));
+                return false;
+            }
         }
     }
 
     /// <summary>The core keeps an admin in every room: the only admin chooses who takes over before leaving.</summary>
-    private async Task<bool> HandOverAsync(XamlRoot root)
+    private async Task<MemberInfo?> ChooseSuccessorAsync(XamlRoot root)
     {
         var successors = RoomRules.Successors(_room);
         var choice = new RadioButtons { Header = Strings.Get("RoomLeaveSuccessor"), SelectedIndex = 0 };
@@ -228,11 +237,10 @@ public sealed partial class RoomDetailsDialog
         {
             // Nobody else is in the room to take over yet: say so, since leaving did not happen.
             _context.ShowNotice(Strings.Get("FailureLastAdminAlone"));
-            return false;
+            return null;
         }
-        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return false;
-        await Session.Client.SetAdmin(_room.RoomId, successors[Math.Max(0, choice.SelectedIndex)].DeviceId, true);
-        return true;
+        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return null;
+        return successors[Math.Max(0, choice.SelectedIndex)];
     }
 
     private static StackPanel Section(string key) => new()

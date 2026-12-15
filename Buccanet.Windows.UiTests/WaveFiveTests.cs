@@ -25,7 +25,7 @@ public sealed class WaveFiveTests
         RevokedLink(app);
         Safety(app);
         ReportAndBlock(app);
-        Leave(app);
+        await LeaveHandingOverAsync(app, scene.Grace, scene.RoomId);
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class WaveFiveTests
     private static async Task<string> AdminsOnlyAsync(AppRun app, SecondDevice grace)
     {
         var room = await grace.Client.CreateRoom("Announcements", Buccanet.Sdk.BuccanetFfiMethods.DefaultRoomPolicy());
-        await grace.Client.SetRoomSettings(room.RoomId, new Buccanet.Sdk.SettingsEdit(true, null, null));
+        await grace.Client.SetRoomSettings(room.RoomId, new Buccanet.Sdk.SettingsEdit(true, null, null, null, null, null));
         var link = await grace.Client.CreateInvite(room.RoomId);
         app.Click("join");
         app.Type("join-link", link);
@@ -128,7 +128,7 @@ public sealed class WaveFiveTests
     /// </summary>
     private static async Task ShortDisappearingAsync(AppRun app, SecondDevice grace, string roomId)
     {
-        await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, 30, null));
+        await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, 30, null, null, null, null));
         await grace.Client.QueueText(roomId, "Gone in thirty seconds");
         app.WaitNamed("message", "Gone in thirty seconds", "disappears");
         app.Find("room-preview", e => AppRun.NameOf(e).Contains("Gone in thirty seconds"));
@@ -225,7 +225,11 @@ public sealed class WaveFiveTests
         app.Shot("08-reported-blocked");
     }
 
-    private static void Leave(AppRun app)
+    /// <summary>
+    /// The only admin leaves naming Grace, who takes the role over with an admin key the relay knows: once the person
+    /// is gone, Grace changes a setting of the group.
+    /// </summary>
+    private static async Task LeaveHandingOverAsync(AppRun app, SecondDevice grace, string roomId)
     {
         app.Click("room-info");
         app.Click("RoomLeave");
@@ -236,5 +240,22 @@ public sealed class WaveFiveTests
         app.Click("PrimaryButton");
         app.Gone("room", e => AppRun.NameOf(e).Contains(Steps.Room));
         app.Shot("11-left");
+        Exception? last = null;
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            try
+            {
+                var room = await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, null, false, null, null, null));
+                Assert.False(room.ShareHistory);
+                return;
+            }
+            catch (Buccanet.Sdk.BuccanetException error)
+            {
+                // Grace's device learns the hand over as it reads the room; until then the relay does not know her as admin.
+                last = error;
+                await Task.Delay(1000);
+            }
+        }
+        throw new InvalidOperationException("Grace never acted as admin after the hand over.", last);
     }
 }

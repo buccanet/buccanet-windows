@@ -17,6 +17,7 @@ public static class Failures
     public const string AdminPending = "admin_pending";
     public const string AttachmentTooLarge = "attachment_too_large";
     public const string LastAdmin = "last_admin";
+    public const string SuccessorNotReady = "successor_not_ready";
     public const string InviteExpired = "invite_expired";
     public const string NotFound = "not_found";
 

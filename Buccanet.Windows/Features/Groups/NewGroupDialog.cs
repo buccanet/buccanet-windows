@@ -130,7 +130,7 @@ public sealed class NewGroupDialog
     {
         var policy = BuccanetFfiMethods.DefaultRoomPolicy() with { Approval = _approval.IsOn };
         var disappearing = RoomRules.DisappearingChoices[Math.Max(0, _disappearing.SelectedIndex)];
-        var settings = new SettingsEdit(_adminsOnly.IsOn, disappearing, _history.IsOn);
+        var settings = SettingsEdits.Group(_adminsOnly.IsOn, disappearing, _history.IsOn);
         var description = _description.Text.Trim().Length == 0 ? null : _description.Text.Trim();
         return new GroupDraft(_title.Text.Trim(), description, _photo, policy, settings, _people.Chosen.ToArray());
     }

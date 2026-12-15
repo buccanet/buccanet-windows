@@ -5,6 +5,7 @@
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$APP/.tmp"
+mkdir -p "$TMP"
 DOTNET="$TMP/dotnet/dotnet"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 if [ ! -x "$DOTNET" ]; then

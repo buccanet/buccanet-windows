@@ -1719,9 +1719,6 @@
   <data name="RoomApproveMembers" xml:space="preserve">
     <value>Approve new members</value>
   </data>
-  <data name="RoomApprovalChosen" xml:space="preserve">
-    <value>Chosen when the group was made.</value>
-  </data>
   <data name="MemberAddContact" xml:space="preserve">
     <value>Add contact</value>
   </data>
@@ -1733,5 +1730,29 @@
   </data>
   <data name="AuthorAvatarName" xml:space="preserve">
     <value>{0}, open their info</value>
+  </data>
+  <data name="RoomApprovalOff" xml:space="preserve">
+    <value>Turned off, the people waiting to join come in.</value>
+  </data>
+  <data name="FailureSuccessorNotReady" xml:space="preserve">
+    <value>{0} cannot take the role over yet. Choose someone else, or try again in a moment.</value>
+  </data>
+  <data name="SystemApprovalOn" xml:space="preserve">
+    <value>An admin now approves new members</value>
+  </data>
+  <data name="SystemApprovalOff" xml:space="preserve">
+    <value>New members now join without approval</value>
+  </data>
+  <data name="SystemMemberLimitOne" xml:space="preserve">
+    <value>The group now holds at most {0} member</value>
+  </data>
+  <data name="SystemMemberLimitMany" xml:space="preserve">
+    <value>The group now holds at most {0} members</value>
+  </data>
+  <data name="SystemAgentBurstOne" xml:space="preserve">
+    <value>Agents may now send {0} message in a row</value>
+  </data>
+  <data name="SystemAgentBurstMany" xml:space="preserve">
+    <value>Agents may now send {0} messages in a row</value>
   </data>
 </root>

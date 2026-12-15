@@ -22,6 +22,9 @@ public static class SystemTexts
             ? Strings.Get("SystemDisappearingOff")
             : Strings.Format("SystemDisappearingOn", Disappearing(disappearing.Secs)),
         SystemEvent.HistorySharing sharing => Strings.Get(sharing.On ? "SystemHistoryOn" : "SystemHistoryOff"),
+        SystemEvent.Approval approval => Strings.Get(approval.On ? "SystemApprovalOn" : "SystemApprovalOff"),
+        SystemEvent.MemberLimit limit => Strings.Plural("SystemMemberLimit", limit.Max, limit.Max),
+        SystemEvent.AgentBurst burst => Strings.Plural("SystemAgentBurst", burst.Burst, burst.Burst),
         _ => "",
     };
 

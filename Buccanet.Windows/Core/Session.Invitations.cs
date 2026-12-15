@@ -49,6 +49,12 @@ public sealed partial class Session
         {
             notice = invitation.Direct ? "InvitationChatGone" : "InvitationRoomGone";
         }
+        catch (Exception) when (accept)
+        {
+            // Offline, or refused for a passing reason: the core keeps the invitation, and the list shows what it holds.
+            await LoadInvitationsAsync();
+            throw;
+        }
         if (accept) await ReloadWaitingAsync();
         _onUi(() =>
         {

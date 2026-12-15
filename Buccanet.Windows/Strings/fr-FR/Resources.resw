@@ -1719,9 +1719,6 @@
   <data name="RoomApproveMembers" xml:space="preserve">
     <value>Approuver les nouveaux membres</value>
   </data>
-  <data name="RoomApprovalChosen" xml:space="preserve">
-    <value>Choisi à la création du groupe.</value>
-  </data>
   <data name="MemberAddContact" xml:space="preserve">
     <value>Ajouter aux contacts</value>
   </data>
@@ -1733,5 +1730,29 @@
   </data>
   <data name="AuthorAvatarName" xml:space="preserve">
     <value>{0}, ouvrir sa fiche</value>
+  </data>
+  <data name="RoomApprovalOff" xml:space="preserve">
+    <value>Désactivé, les personnes qui attendent d’entrer sont admises.</value>
+  </data>
+  <data name="FailureSuccessorNotReady" xml:space="preserve">
+    <value>{0} ne peut pas encore reprendre le rôle. Choisissez quelqu’un d’autre ou réessayez dans un instant.</value>
+  </data>
+  <data name="SystemApprovalOn" xml:space="preserve">
+    <value>Un admin approuve désormais les nouveaux membres</value>
+  </data>
+  <data name="SystemApprovalOff" xml:space="preserve">
+    <value>Les nouveaux membres entrent désormais sans approbation</value>
+  </data>
+  <data name="SystemMemberLimitOne" xml:space="preserve">
+    <value>Le groupe compte désormais au plus {0} membre</value>
+  </data>
+  <data name="SystemMemberLimitMany" xml:space="preserve">
+    <value>Le groupe compte désormais au plus {0} membres</value>
+  </data>
+  <data name="SystemAgentBurstOne" xml:space="preserve">
+    <value>Les agents peuvent désormais envoyer {0} message d’affilée</value>
+  </data>
+  <data name="SystemAgentBurstMany" xml:space="preserve">
+    <value>Les agents peuvent désormais envoyer {0} messages d’affilée</value>
   </data>
 </root>
