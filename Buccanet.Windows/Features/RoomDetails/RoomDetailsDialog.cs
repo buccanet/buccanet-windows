@@ -230,7 +230,7 @@ public sealed partial class RoomDetailsDialog
     private async Task<MemberInfo?> ChooseSuccessorAsync(XamlRoot root)
     {
         var successors = RoomRules.Successors(_room);
-        var choice = new RadioButtons { Header = Strings.Get("RoomLeaveSuccessor"), SelectedIndex = 0 };
+        var choice = new RadioButtons { SelectedIndex = 0 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(choice, "successor");
         foreach (var member in successors) choice.Items.Add(member.Name);
         if (successors.Count == 0)
@@ -239,7 +239,10 @@ public sealed partial class RoomDetailsDialog
             _context.ShowNotice(Strings.Get("FailureLastAdminAlone"));
             return null;
         }
-        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), choice, Strings.Get("RoomLeaveHandOver"), destructive: true)) return null;
+        // The question wraps over the dialog's width, which a header of the choice would not.
+        var question = new TextBlock { Text = Strings.Get("RoomLeaveSuccessor"), TextWrapping = TextWrapping.Wrap };
+        var body = new StackPanel { Spacing = 8, Children = { question, choice } };
+        if (!await Dialogs.Ask(root, Strings.Get("RoomLeave"), body, Strings.Get("RoomLeaveHandOver"), destructive: true)) return null;
         return successors[Math.Max(0, choice.SelectedIndex)];
     }
 

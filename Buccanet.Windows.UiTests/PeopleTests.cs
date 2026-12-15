@@ -118,6 +118,9 @@ public sealed class PeopleTests
         Assert.False(app.Find("who-writes").IsEnabled, "A member who is not an admin can change who sends messages.");
         Assert.False(app.Find("share-history").IsEnabled, "A member who is not an admin can change the history setting.");
         app.WaitNamed("member", Grace, "group admin");
+        // Opening the settings changes none of them: no edit goes out, so none is refused.
+        Thread.Sleep(1000);
+        Assert.Null(app.TryFind("notice", e => e.FindAllDescendants().Any(d => AppRun.NameOf(d).Contains("didn’t work"))));
         app.Shot("04-read-only-settings");
         app.Click("CloseButton");
     }

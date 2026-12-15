@@ -227,10 +227,16 @@ public sealed class WaveFiveTests
 
     /// <summary>
     /// The only admin leaves naming Grace, who takes the role over with an admin key the relay knows: once the person
-    /// is gone, Grace changes a setting of the group.
+    /// is gone, Grace changes a setting of the group and lets in who waited and who comes through the person's link.
     /// </summary>
     private static async Task LeaveHandingOverAsync(AppRun app, SecondDevice grace, string roomId)
     {
+        // Rosa asks to join through the person's link and waits; Hedy will come through the same link after the leave.
+        app.Click("invite");
+        var link = app.Value("invite-text");
+        app.Click("CloseButton");
+        var rosa = await SecondDevice.CreateAsync("Rosa Parks");
+        await rosa.AskToJoinAsync(link);
         app.Click("room-info");
         app.Click("RoomLeave");
         app.Shot("09-leave-confirm");
@@ -247,6 +253,7 @@ public sealed class WaveFiveTests
             {
                 var room = await grace.Client.SetRoomSettings(roomId, new Buccanet.Sdk.SettingsEdit(null, null, false, null, null, null));
                 Assert.False(room.ShareHistory);
+                await SuccessorLetsInAsync(grace, roomId, rosa, link);
                 return;
             }
             catch (Buccanet.Sdk.BuccanetException error)
@@ -257,5 +264,20 @@ public sealed class WaveFiveTests
             }
         }
         throw new InvalidOperationException("Grace never acted as admin after the hand over.", last);
+    }
+
+    /// <summary>
+    /// The person's request keys came with the role: Grace lets in Rosa, who waited from before the leave, and Hedy,
+    /// who asks through the person's link after it.
+    /// </summary>
+    private static async Task SuccessorLetsInAsync(SecondDevice grace, string roomId, SecondDevice rosa, string link)
+    {
+        await grace.ApproveAllAsync(roomId);
+        Assert.Equal(roomId, await rosa.JoinedAsync());
+        var hedy = await SecondDevice.CreateAsync("Hedy Lamarr");
+        await hedy.AskToJoinAsync(link);
+        await grace.ApproveAllAsync(roomId);
+        Assert.Equal(roomId, await hedy.JoinedAsync());
+        AppRun.Note("hand over: Grace let in a request waiting from before the leave and one through the leaver's link after it");
     }
 }

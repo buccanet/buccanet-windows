@@ -78,18 +78,18 @@ public sealed partial class RoomDetailsDialog
         if (!editable) panel.Children.Add(Note("RoomOnlyAdminsChange", "only-admins-change"));
         var writers = new RadioButtons { Header = Strings.Get("RoomWhoWrites"), Items = { Strings.Get("RoomEveryoneWrites"), Strings.Get("RoomAdminsWrite") }, SelectedIndex = _room.AdminsOnly ? 1 : 0, IsEnabled = editable };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(writers, "who-writes");
-        writers.SelectionChanged += (_, _) => Apply(SettingsEdits.Writers(writers.SelectedIndex == 1));
+        writers.SelectionChanged += (_, _) => ApplyChange(writers.SelectedIndex == 1, _room.AdminsOnly, SettingsEdits.Writers);
         var disappearing = new RadioButtons { Header = Strings.Get("RoomDisappearing"), MaxColumns = 2, IsEnabled = editable };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(disappearing, "disappearing-choice");
         foreach (var secs in RoomRules.DisappearingChoices) disappearing.Items.Add(SystemTexts.Disappearing(secs));
         disappearing.SelectedIndex = Math.Max(0, Array.IndexOf(RoomRules.DisappearingChoices, _room.DisappearingSecs));
-        disappearing.SelectionChanged += (_, _) => Apply(SettingsEdits.Disappearing(RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)]));
+        disappearing.SelectionChanged += (_, _) => ApplyChange(RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)], _room.DisappearingSecs, SettingsEdits.Disappearing);
         var history = new ToggleSwitch { Header = Strings.Get("RoomShareHistory"), IsOn = _room.ShareHistory, IsEnabled = editable };
-        history.Toggled += (_, _) => Apply(SettingsEdits.History(history.IsOn));
+        history.Toggled += (_, _) => ApplyChange(history.IsOn, _room.ShareHistory, SettingsEdits.History);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(history, "share-history");
         var approval = new ToggleSwitch { Header = Strings.Get("RoomApproveMembers"), IsOn = _room.Policy.Approval, IsEnabled = editable };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(approval, "approve-members");
-        approval.Toggled += (_, _) => Apply(SettingsEdits.Approval(approval.IsOn));
+        approval.Toggled += (_, _) => ApplyChange(approval.IsOn, _room.Policy.Approval, SettingsEdits.Approval);
         panel.Children.Add(writers);
         panel.Children.Add(disappearing);
         panel.Children.Add(history);
@@ -110,6 +110,15 @@ public sealed partial class RoomDetailsDialog
         var note = new TextBlock { Text = Strings.Get(key), Style = (Style)Application.Current.Resources["SecondaryTextStyle"], TextWrapping = TextWrapping.Wrap };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(note, id);
         return note;
+    }
+
+    /// <summary>
+    /// Sends a setting only when the person changed it: a control reports its first value as it loads, and that is
+    /// no change, and for a member who is not an admin it would be refused.
+    /// </summary>
+    private void ApplyChange<T>(T chosen, T current, Func<T, SettingsEdit> edit)
+    {
+        if (!EqualityComparer<T>.Default.Equals(chosen, current)) Apply(edit(chosen));
     }
 
     private void Apply(SettingsEdit edit) => _context.Try(async () => _room = await Session.Client.SetRoomSettings(_room.RoomId, edit));
