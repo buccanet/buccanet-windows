@@ -66,24 +66,35 @@ public sealed partial class RoomDetailsDialog
         });
     }
 
-    /// <summary>For admins: who writes, how long messages last, and whether new members receive the history.</summary>
-    private StackPanel AdminSettings()
+    /// <summary>
+    /// The group's settings, which every member sees and admins change: who sends messages, how long messages last,
+    /// whether new members receive the history, and whether an admin approves new members, chosen when the group was
+    /// made. Others see them as they stand, with the note that only admins change them.
+    /// </summary>
+    private StackPanel GroupSettings()
     {
+        var editable = _room.Admin;
         var panel = Section("RoomAdminSettings");
-        var writers = new RadioButtons { Header = Strings.Get("RoomWhoWrites"), Items = { Strings.Get("RoomEveryoneWrites"), Strings.Get("RoomAdminsWrite") }, SelectedIndex = _room.AdminsOnly ? 1 : 0 };
+        if (!editable) panel.Children.Add(Note("RoomOnlyAdminsChange", "only-admins-change"));
+        var writers = new RadioButtons { Header = Strings.Get("RoomWhoWrites"), Items = { Strings.Get("RoomEveryoneWrites"), Strings.Get("RoomAdminsWrite") }, SelectedIndex = _room.AdminsOnly ? 1 : 0, IsEnabled = editable };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(writers, "who-writes");
         writers.SelectionChanged += (_, _) => Apply(new SettingsEdit(writers.SelectedIndex == 1, null, null));
-        var disappearing = new RadioButtons { Header = Strings.Get("RoomDisappearing"), MaxColumns = 2 };
+        var disappearing = new RadioButtons { Header = Strings.Get("RoomDisappearing"), MaxColumns = 2, IsEnabled = editable };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(disappearing, "disappearing-choice");
         foreach (var secs in RoomRules.DisappearingChoices) disappearing.Items.Add(SystemTexts.Disappearing(secs));
         disappearing.SelectedIndex = Math.Max(0, Array.IndexOf(RoomRules.DisappearingChoices, _room.DisappearingSecs));
         disappearing.SelectionChanged += (_, _) => Apply(new SettingsEdit(null, RoomRules.DisappearingChoices[Math.Max(0, disappearing.SelectedIndex)], null));
-        var history = new ToggleSwitch { Header = Strings.Get("RoomShareHistory"), IsOn = _room.ShareHistory };
+        var history = new ToggleSwitch { Header = Strings.Get("RoomShareHistory"), IsOn = _room.ShareHistory, IsEnabled = editable };
         history.Toggled += (_, _) => Apply(new SettingsEdit(null, null, history.IsOn));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(history, "share-history");
+        var approval = new ToggleSwitch { Header = Strings.Get("RoomApproveMembers"), IsOn = _room.Policy.Approval, IsEnabled = false };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(approval, "approve-members");
         panel.Children.Add(writers);
         panel.Children.Add(disappearing);
         panel.Children.Add(history);
+        panel.Children.Add(approval);
+        panel.Children.Add(Note("RoomApprovalChosen", "approval-chosen"));
+        if (!editable) return panel;
         panel.Children.Add(Button("InviteButtonLabel", async () =>
         {
             var root = _dialog.XamlRoot;
@@ -91,6 +102,13 @@ public sealed partial class RoomDetailsDialog
             await InviteDialog.ShowAsync(_context, root, _room.RoomId);
         }));
         return panel;
+    }
+
+    private static TextBlock Note(string key, string id)
+    {
+        var note = new TextBlock { Text = Strings.Get(key), Style = (Style)Application.Current.Resources["SecondaryTextStyle"], TextWrapping = TextWrapping.Wrap };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(note, id);
+        return note;
     }
 
     private void Apply(SettingsEdit edit) => _context.Try(async () => _room = await Session.Client.SetRoomSettings(_room.RoomId, edit));

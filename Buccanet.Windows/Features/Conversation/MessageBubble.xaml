@@ -21,6 +21,10 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <CheckBox x:Name="SelectBox" AutomationProperties.AutomationId="select-box" MinWidth="32" VerticalAlignment="Center" Visibility="Collapsed" Checked="OnSelectToggled" Unchecked="OnSelectToggled" />
+        <Button x:Name="AuthorAvatar" Grid.Column="1" AutomationProperties.AutomationId="author-avatar" Width="40" Height="40" Padding="4"
+                Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed" Click="OnAuthorAvatar">
+            <PersonPicture x:Name="AuthorPicture" Width="32" Height="32" />
+        </Button>
         <FontIcon x:Name="SwipeReplyIcon" Grid.Column="1" Glyph="&#xE97A;" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" />
         <Grid x:Name="Bubble" Grid.Column="1" MinWidth="64" HorizontalAlignment="Left">
             <Grid.RenderTransform>

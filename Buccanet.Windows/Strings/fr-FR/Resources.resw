@@ -823,7 +823,7 @@
     <value>Messages favoris</value>
   </data>
   <data name="RoomAdminSettings" xml:space="preserve">
-    <value>Réglages du salon</value>
+    <value>Paramètres du groupe</value>
   </data>
   <data name="RoomWhoWrites" xml:space="preserve">
     <value>Qui peut envoyer des messages</value>
@@ -862,7 +862,7 @@
     <value>{0} (vous)</value>
   </data>
   <data name="MemberAdmin" xml:space="preserve">
-    <value>Administrateur</value>
+    <value>Admin du groupe</value>
   </data>
   <data name="MemberAgent" xml:space="preserve">
     <value>Agent</value>
@@ -874,7 +874,7 @@
     <value>{0}</value>
   </data>
   <data name="MemberRowAdmin" xml:space="preserve">
-    <value>{0}, administrateur</value>
+    <value>{0}, admin du groupe</value>
   </data>
   <data name="MemberMessage" xml:space="preserve">
     <value>Écrire</value>
@@ -886,16 +886,16 @@
     <value>Réentendre ce membre</value>
   </data>
   <data name="MemberMakeAdmin" xml:space="preserve">
-    <value>Nommer administrateur</value>
+    <value>Nommer admin du groupe</value>
   </data>
   <data name="MemberDismissAdmin" xml:space="preserve">
     <value>Retirer le rôle d’administrateur</value>
   </data>
   <data name="MemberRemove" xml:space="preserve">
-    <value>Retirer du salon</value>
+    <value>Retirer du groupe</value>
   </data>
   <data name="MemberRemoveBody" xml:space="preserve">
-    <value>{0} quitte le salon et ne reçoit plus ses messages.</value>
+    <value>{0} quitte le groupe et ne reçoit plus ses messages.</value>
   </data>
   <data name="MemberBlock" xml:space="preserve">
     <value>Bloquer</value>
@@ -1712,5 +1712,26 @@
   </data>
   <data name="ReadMore.Content" xml:space="preserve">
     <value>Lire la suite</value>
+  </data>
+  <data name="RoomOnlyAdminsChange" xml:space="preserve">
+    <value>Seuls les admins peuvent modifier ces paramètres</value>
+  </data>
+  <data name="RoomApproveMembers" xml:space="preserve">
+    <value>Approuver les nouveaux membres</value>
+  </data>
+  <data name="RoomApprovalChosen" xml:space="preserve">
+    <value>Choisi à la création du groupe.</value>
+  </data>
+  <data name="MemberAddContact" xml:space="preserve">
+    <value>Ajouter aux contacts</value>
+  </data>
+  <data name="MemberRemoveContact" xml:space="preserve">
+    <value>Retirer des contacts</value>
+  </data>
+  <data name="MemberEditProfile" xml:space="preserve">
+    <value>Modifier mon profil</value>
+  </data>
+  <data name="AuthorAvatarName" xml:space="preserve">
+    <value>{0}, ouvrir sa fiche</value>
   </data>
 </root>

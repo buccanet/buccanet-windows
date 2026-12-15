@@ -51,7 +51,15 @@ public static class MemberSheet
     private static void AddActions(ShellContext context, ContentDialog dialog, StackPanel body, RoomInfo room, MemberInfo member, Action<string> openRoom)
     {
         var client = context.Session.Client;
-        if (member.Own) return;
+        if (member.Own)
+        {
+            body.Children.Add(Action(Glyphs.Contact, "MemberEditProfile", async () =>
+            {
+                dialog.Hide();
+                await Settings.SettingsDialog.ShowAsync(context, body.XamlRoot);
+            }));
+            return;
+        }
         if (member.PersonId is { } person) body.Children.Add(Action(Glyphs.Send, "MemberMessage", async () =>
         {
             var direct = await client.OpenDirect(person);
@@ -59,6 +67,7 @@ public static class MemberSheet
             dialog.Hide();
             openRoom(direct.RoomId);
         }));
+        if (member.PersonId is { } personId && member.Kind != DeviceKind.Agent) body.Children.Add(ContactToggle(context, personId));
         body.Children.Add(Action(Glyphs.Muted, member.Silenced ? "MemberUnsilence" : "MemberSilence", () => client.SetMemberSilenced(room.RoomId, member.DeviceId, !member.Silenced)));
         if (room.Admin && RoomListPreview.IsGroup(room))
         {
@@ -90,6 +99,38 @@ public static class MemberSheet
             button.Click += (_, _) => context.Try(run);
             return button;
         }
+    }
+
+    /// <summary>
+    /// Adds the member to the person's contacts, or removes them once there: the button says which, and turns to the
+    /// other once done.
+    /// </summary>
+    private static Button ContactToggle(ShellContext context, string personId)
+    {
+        var known = context.Session.Contacts.Any(contact => contact.PersonId == personId);
+        var label = new TextBlock();
+        var icon = new FontIcon { FontSize = 16 };
+        var button = new Button
+        {
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { icon, label } },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "member-contact");
+        void Show()
+        {
+            label.Text = Strings.Get(known ? "MemberRemoveContact" : "MemberAddContact");
+            icon.Glyph = known ? Glyphs.Close : Glyphs.AddFriend;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label.Text);
+        }
+        Show();
+        button.Click += (_, _) => context.Try(async () =>
+        {
+            var contacts = known ? await context.Session.Client.RemoveContact(personId) : await context.Session.Client.AddContact(personId);
+            known = contacts.Any(contact => contact.PersonId == personId);
+            Show();
+        });
+        return button;
     }
 
     /// <summary>A confirmation inside the open sheet, which says what happens before it happens.</summary>

@@ -36,6 +36,8 @@ public static class Glyphs
     public const string Add = "";
     public const string Link = "";
     public const string People = "";
+    public const string AddFriend = "\uE8FA";
+    public const string Contact = "\uE77B";
     public const string Camera = "";
     public const string Document = "";
     public const string Photo = "";

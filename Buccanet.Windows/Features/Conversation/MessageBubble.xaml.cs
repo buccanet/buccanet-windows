@@ -59,6 +59,7 @@ public sealed partial class MessageBubble : UserControl
         Place(message.Own, row.Position);
         Bubble.MaxWidth = host.BubbleMaxWidth;
         ShowAuthor(message, row.ShowAuthor);
+        ShowAvatar(message, row.Position);
         ForwardedLabel.Visibility = Shown(message.Forwarded);
         ShowQuote(message.ReplyTo);
         ShowParts(message);
