@@ -69,6 +69,7 @@ public sealed partial class MessageBubble
 
     private void OnQuote(object sender, RoutedEventArgs e)
     {
+        Core.TraceLog.Write($"bubble: quote pressed on {_message?.Id}");
         if (_message?.ReplyTo is not { } quote || !Quotes.Leads(quote)) return;
         if (quote.Origin is { } origin) _host?.OpenAt(origin.RoomId, quote.Id);
         else _host?.JumpTo(quote.Id);

@@ -258,6 +258,10 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
 
     private void Updated(ChatMessage message)
     {
+        if (message.ReplyTo is not null || _loaded.Find(message.Id)?.ReplyTo is not null)
+        {
+            TraceLog.Write($"message updated: {message.Id} quote={message.ReplyTo?.Id ?? "none"} deleted={message.ReplyTo?.Deleted}");
+        }
         if (_loaded.Upsert(message)) Rebuild(new TimelineChange(TimelineChangeKind.Updated));
     }
 

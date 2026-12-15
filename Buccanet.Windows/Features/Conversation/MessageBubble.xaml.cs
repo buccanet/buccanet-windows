@@ -129,6 +129,11 @@ public sealed partial class MessageBubble : UserControl
 
     private void ShowQuote(Quote? quote)
     {
+        if (quote is null && QuoteCard.Visibility == Visibility.Visible && QuoteCard.Tag as string == _message?.Id)
+        {
+            Core.TraceLog.Write($"bubble: {_message?.Id} drawn again without its quote");
+        }
+        QuoteCard.Tag = _message?.Id;
         QuoteCard.Visibility = Shown(quote is not null);
         if (quote is null) return;
         QuoteAuthor.Text = Quotes.Heading(quote, Strings.Get("You"));

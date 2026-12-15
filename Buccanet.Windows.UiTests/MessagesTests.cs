@@ -51,14 +51,14 @@ public sealed class MessagesTests
     private static AutomationElement Quote(AppRun app) => QuoteOf(app) ?? throw new InvalidOperationException("The reply has no quote.");
 
     /// <summary>
-    /// The words the reply's quote shows, its author and its line; none while the reply shows no quote, which the
-    /// screen of that moment keeps for a person to look at.
+    /// The words the reply's quote shows, its author and its line. A reply drawn without its quote fails at once, with
+    /// the screen of that moment kept for a person to look at.
     /// </summary>
     private static string QuoteText(AppRun app)
     {
         if (QuoteOf(app) is { } quote) return string.Join(" ", quote.FindAllDescendants().Select(AppRun.NameOf));
         app.Shot("reply-without-quote");
-        return "";
+        throw new InvalidOperationException("The reply was drawn without its quote.");
     }
 
     private static void Act(AppRun app, string text, string action)
