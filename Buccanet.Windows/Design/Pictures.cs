@@ -33,29 +33,45 @@ public static class Pictures
         return image;
     }
 
+    /// <summary>
+    /// Photos being decoded, by key: the rows, the header and the sheets that ask for one photo at the same time share
+    /// its one decoding. Only the UI thread reads and writes it.
+    /// </summary>
+    private static readonly Dictionary<string, Task<ImageSource?>> Decoding = new();
+
     /// <summary>A member's or contact's photo by its id, decoded once.</summary>
-    public static async Task<ImageSource?> Photo(Session session, string? photoId)
-    {
-        if (photoId is null) return null;
-        if (Photos.TryGet(photoId, out var known)) return known;
-        var image = await FromBytes(await session.Client.Photo(photoId), 96);
-        if (image is not null) Photos.Put(photoId, image, PhotoCost);
-        Core.TraceLog.Write($"picture: photo {photoId} {(image is null ? "not decoded" : "decoded at 96 px")}");
-        return image;
-    }
+    public static Task<ImageSource?> Photo(Session session, string? photoId) =>
+        photoId is null ? Task.FromResult<ImageSource?>(null) : Cached(photoId, async () => await session.Client.Photo(photoId));
 
     /// <summary>A room's photo, or the other person's photo in a direct chat.</summary>
-    public static async Task<ImageSource?> Room(Session session, Sdk.RoomInfo room)
+    public static Task<ImageSource?> Room(Session session, Sdk.RoomInfo room)
     {
-        if (room.Photo is { } photoId)
+        if (room.Photo is { } photoId) return Cached("room:" + photoId, async () => await session.Client.RoomPhoto(room.RoomId));
+        var peer = room.Peer is null ? null : room.Members.FirstOrDefault(member => member.PersonId == room.Peer);
+        return Photo(session, peer?.Photo);
+    }
+
+    private static Task<ImageSource?> Cached(string key, Func<Task<byte[]?>> bytes)
+    {
+        if (Photos.TryGet(key, out var known)) return Task.FromResult<ImageSource?>(known);
+        if (Decoding.TryGetValue(key, out var running)) return running;
+        var decoding = DecodeAsync(key, bytes);
+        if (!decoding.IsCompleted) Decoding[key] = decoding;
+        return decoding;
+    }
+
+    private static async Task<ImageSource?> DecodeAsync(string key, Func<Task<byte[]?>> bytes)
+    {
+        try
         {
-            var key = "room:" + photoId;
-            if (Photos.TryGet(key, out var known)) return known;
-            var image = await FromBytes(await session.Client.RoomPhoto(room.RoomId), 96);
+            var image = await FromBytes(await bytes(), 96);
             if (image is not null) Photos.Put(key, image, PhotoCost);
+            TraceLog.Write($"picture: {key} {(image is null ? "not decoded" : "decoded at 96 px")}");
             return image;
         }
-        var peer = room.Peer is null ? null : room.Members.FirstOrDefault(member => member.PersonId == room.Peer);
-        return await Photo(session, peer?.Photo);
+        finally
+        {
+            Decoding.Remove(key);
+        }
     }
 }

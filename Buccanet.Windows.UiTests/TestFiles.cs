@@ -8,6 +8,24 @@ public static class TestFiles
 
     public static string Picture(string folder, string name = "sunset.bmp", int shift = 0) => Picture(folder, name, shift, 320, 200, grain: 0);
 
+    /// <summary>A square photo of 96 px as a PNG, the kind a profile photo is, from the gradient of the pictures.</summary>
+    public static async Task<byte[]> PhotoAsync(string folder)
+    {
+        var bitmap = await global::Windows.Storage.StorageFile.GetFileFromPathAsync(Picture(folder, "photo.bmp", 90, 96, 96, grain: 0));
+        using var source = await bitmap.OpenReadAsync();
+        var decoder = await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(source);
+        using var pixels = await decoder.GetSoftwareBitmapAsync();
+        using var target = new global::Windows.Storage.Streams.InMemoryRandomAccessStream();
+        var encoder = await global::Windows.Graphics.Imaging.BitmapEncoder.CreateAsync(global::Windows.Graphics.Imaging.BitmapEncoder.PngEncoderId, target);
+        encoder.SetSoftwareBitmap(pixels);
+        await encoder.FlushAsync();
+        var bytes = new byte[target.Size];
+        using var reader = new global::Windows.Storage.Streams.DataReader(target.GetInputStreamAt(0));
+        await reader.LoadAsync((uint)target.Size);
+        reader.ReadBytes(bytes);
+        return bytes;
+    }
+
     /// <summary>A large picture with grain, so it does not shrink to nothing when encoded, to tell HD from standard.</summary>
     public static string LargePicture(string folder, string name) => Picture(folder, name, 30, 4000, 3000, grain: 24);
 

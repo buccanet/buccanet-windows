@@ -63,9 +63,11 @@ public sealed partial class PolishTests
         var initials = app.Pixels("room-info");
         app.Shot("13-initials");
         var from = app.TraceLines().Length;
-        var photoId = await scene.Grace.Client.SetPhoto(TestFiles.Pixel);
-        Lines(app, from, $"picture: photo {photoId} decoded at 96 px");
+        var photoId = await scene.Grace.Client.SetPhoto(await TestFiles.PhotoAsync(scene.Data));
+        Lines(app, from, $"picture: {photoId} decoded at 96 px");
         Assert.True(Changes(app, app.Find("room-info"), [initials]), "The header kept Grace's initials.");
         app.Shot("14-photo");
+        // The list's row and the header asked for the photo together: it was decoded once, for both.
+        Assert.Single(TraceSince(app, from), line => line.Contains($"picture: {photoId} decoded"));
     }
 }
