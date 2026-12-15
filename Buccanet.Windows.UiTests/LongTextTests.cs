@@ -75,17 +75,19 @@ public sealed class LongTextTests
         return bubble;
     }
 
-    /// <summary>Read more opens the message whole where it stands, and goes.</summary>
+    /// <summary>
+    /// Read more opens the message whole where it stands, and goes: the room grows by the lines it showed, read from
+    /// the share of the room the view holds, since the message now stands taller than the view.
+    /// </summary>
     private static void ReadMore(AppRun app, AutomationElement bubble)
     {
-        var cut = BodyOf(bubble).BoundingRectangle.Height;
+        var scroller = app.Find("timeline-scroller").Patterns.Scroll.Pattern;
+        var cut = scroller.VerticalViewSize.Value;
         app.Activate(bubble.FindFirstDescendant(cf => cf.ByAutomationId("read-more"))!);
-        var whole = app.WaitNamed("message", "wwwwwwwwww");
-        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => BodyOf(app.WaitNamed("message", "wwwwwwwwww")).BoundingRectangle.Height > cut * 3,
-            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(200)).Result, "Read more did not open the message whole.");
+        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => app.Find("timeline-scroller").Patterns.Scroll.Pattern.VerticalViewSize.Value < cut / 3,
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(200)).Result, $"Read more did not open the message whole: the view held {cut:0}% of the room.");
         Assert.Null(app.WaitNamed("message", "wwwwwwwwww").FindFirstDescendant(cf => cf.ByAutomationId("read-more")));
         app.Shot("02-read-more");
-        Assert.NotNull(whole);
     }
 
     /// <summary>The part of a message that holds its words.</summary>
