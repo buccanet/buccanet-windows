@@ -70,6 +70,7 @@ public sealed partial class ComposerView
 
     private void OnInputChanged(object sender, TextChangedEventArgs e)
     {
+        if (KeepWithinLimit()) return;
         ShowSendButton();
         if (_restoring || _room is not { } room) return;
         Remember(room.RoomId);

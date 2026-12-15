@@ -60,7 +60,13 @@ public sealed partial class ComposerView
     private async void OnPaste(object sender, TextControlPasteEventArgs e)
     {
         var data = Clipboard.GetContent();
-        if (data.Contains(StandardDataFormats.Text) || !MediaPicker.CarriesFiles(data)) return;
+        if (data.Contains(StandardDataFormats.Text))
+        {
+            e.Handled = true;
+            await PasteTextAsync(data);
+            return;
+        }
+        if (!MediaPicker.CarriesFiles(data)) return;
         e.Handled = true;
         await SendFilesAsync(await MediaPicker.FromDataAsync(data));
     }

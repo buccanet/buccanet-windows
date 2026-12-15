@@ -69,17 +69,21 @@
                      PreviewKeyDown="OnInputKey" TextChanged="OnInputChanged" SelectionChanged="OnInputSelectionChanged"
                      TextCompositionStarted="OnCompositionStarted" TextCompositionEnded="OnCompositionEnded" Paste="OnPaste"
                      AutomationProperties.AutomationId="composer" />
-            <Grid Grid.Column="3" VerticalAlignment="Bottom">
-                <Button x:Name="SendButton" x:Uid="SendButton" Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource HitTarget}" MinHeight="{StaticResource HitTarget}"
-                        Padding="8" Click="OnSend" Visibility="Collapsed" AutomationProperties.AutomationId="send">
-                    <FontIcon Glyph="&#xE724;" FontSize="16">
-                        <FontIcon.RenderTransform>
-                            <TranslateTransform X="{StaticResource SendGlyphOffsetX}" Y="{StaticResource SendGlyphOffsetY}" />
-                        </FontIcon.RenderTransform>
-                    </FontIcon>
-                </Button>
-                <voice:VoiceRecorderButton x:Name="VoiceButton" />
-            </Grid>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="{StaticResource Space2}">
+                <TextBlock x:Name="CharCount" AutomationProperties.AutomationId="char-count" Style="{StaticResource MetaTextStyle}"
+                           VerticalAlignment="Center" Visibility="Collapsed" />
+                <Grid>
+                    <Button x:Name="SendButton" x:Uid="SendButton" Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource HitTarget}" MinHeight="{StaticResource HitTarget}"
+                            Padding="8" Click="OnSend" Visibility="Collapsed" AutomationProperties.AutomationId="send">
+                        <FontIcon Glyph="&#xE724;" FontSize="16">
+                            <FontIcon.RenderTransform>
+                                <TranslateTransform X="{StaticResource SendGlyphOffsetX}" Y="{StaticResource SendGlyphOffsetY}" />
+                            </FontIcon.RenderTransform>
+                        </FontIcon>
+                    </Button>
+                    <voice:VoiceRecorderButton x:Name="VoiceButton" />
+                </Grid>
+            </StackPanel>
             <!-- The bar takes the field's place and leaves the microphone where it is, under the finger that holds it. -->
             <voice:VoiceRecordBar x:Name="RecordBar" Grid.ColumnSpan="3" Visibility="Collapsed" />
         </Grid>

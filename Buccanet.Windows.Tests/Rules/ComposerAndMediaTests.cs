@@ -128,4 +128,29 @@ public class ImageEditsTests
         Assert.Equal((25u, 0u, 50u, 50u), UnitRect.CentredSquare(100, 50).Pixels(100, 50));
         Assert.Equal((0u, 25u, 50u, 50u), UnitRect.CentredSquare(50, 100).Pixels(50, 100));
     }
+
+    [Fact]
+    public void TheLimitCountsCharactersAsTheCoreDoes()
+    {
+        Assert.Equal(3, TextLimit.Count("a👍b"));
+        Assert.Equal("a👍", TextLimit.Fit("a👍b", 2));
+        Assert.Equal("abc", TextLimit.Fit("abc", 5));
+        Assert.Equal("", TextLimit.Fit("abc", 0));
+    }
+
+    [Fact]
+    public void APasteGetsTheRoomLeftWithTheSelectionItReplaces()
+    {
+        Assert.Equal(2, TextLimit.Room("abcdefgh", "", 10));
+        Assert.Equal(5, TextLimit.Room("abcdefgh", "xyz", 10));
+        Assert.Equal(0, TextLimit.Room("abcdefghijk", "", 10));
+    }
+
+    [Fact]
+    public void TheCountShowsOverTheLastFiveHundredCharacters()
+    {
+        Assert.False(TextLimit.ShowsCount(15_499, 16_000));
+        Assert.True(TextLimit.ShowsCount(15_500, 16_000));
+        Assert.True(TextLimit.ShowsCount(16_000, 16_000));
+    }
 }

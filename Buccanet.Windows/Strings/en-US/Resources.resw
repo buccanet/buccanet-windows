@@ -1704,4 +1704,10 @@
   <data name="SpokenEdited" xml:space="preserve">
     <value>edited</value>
   </data>
+  <data name="ComposerCount" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="NoticeTextCut" xml:space="preserve">
+    <value>Text cut at {0} characters</value>
+  </data>
 </root>
