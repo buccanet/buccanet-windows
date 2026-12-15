@@ -20,4 +20,7 @@ public class MotionTests
         Assert.False(Motion.Moves(reduced: true));
         Assert.True(Motion.Moves(reduced: false));
     }
+
+    [Fact]
+    public void ASwipedMessageSpringsBackInAQuarterOfASecond() => Assert.Equal(TimeSpan.FromMilliseconds(250), Motion.SwipeBack);
 }

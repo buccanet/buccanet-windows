@@ -18,6 +18,9 @@ public static class Motion
     /// <summary>The highlight on a message a jump landed on, fading out.</summary>
     public static readonly TimeSpan Highlight = TimeSpan.FromMilliseconds(1500);
 
+    /// <summary>A message let go after a swipe, coming back to its place.</summary>
+    public static readonly TimeSpan SwipeBack = TimeSpan.FromMilliseconds(250);
+
     /// <summary>Whether to move at all, so a view can skip setting up an animation that would last no time.</summary>
     public static bool Moves(bool reduced) => !reduced;
 }

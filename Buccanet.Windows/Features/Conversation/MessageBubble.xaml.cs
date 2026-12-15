@@ -29,6 +29,7 @@ public sealed partial class MessageBubble : UserControl
         InitializeComponent();
         _reactions = new ReactionStrip(ReactionPills, message => _host?.OpenReactions(message));
         ManipulationMode = Swipeable;
+        AttachSwipe();
         // A double tap the text marks handled, on a link or under the mouse, still reaches the bubble.
         AddHandler(DoubleTappedEvent, new Microsoft.UI.Xaml.Input.DoubleTappedEventHandler(OnDoubleTapped), true);
         // Touch and pen reaching a bubble are traced, to tell a gesture Windows never delivered from one the bubble ignored.
@@ -51,6 +52,8 @@ public sealed partial class MessageBubble : UserControl
     public void Show(MessageRow row, IBubbleHost host)
     {
         _host = host;
+        // A row reused for another message, as the list changes in the middle of a swipe, starts at its place.
+        if (_message?.Id != row.Message.Id) ResetSwipe();
         _message = row.Message;
         var message = row.Message;
         Place(message.Own, row.Position);

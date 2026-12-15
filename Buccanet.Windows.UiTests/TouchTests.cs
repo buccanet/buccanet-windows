@@ -16,6 +16,8 @@ public sealed class TouchTests
     [Fact]
     public async Task TouchAndAppearance()
     {
+        // Windows animates, as by default, so the bubble's spring back runs as a person sees it.
+        using var motion = SystemMotion.TurnOn();
         using var scene = await Scene.StartAsync("tc-");
         var app = scene.App;
         Appearance(app);
@@ -92,16 +94,34 @@ public sealed class TouchTests
         Touch.Swipe(bubble with { X = bubble.X - 25 }, bubble with { X = bubble.X + 25 });
         var shortEnd = SwipeEnd(app, from);
         Assert.InRange(shortEnd, 1, 55);
+        BackInPlace(app, from, bubble);
         Assert.Null(app.TryFind("composer-banner"));
         from = app.TraceLines().Length;
         Touch.Swipe(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         app.WaitNamed("composer-banner", "Replying to");
         Assert.Equal(80, SwipeEnd(app, from));
         Assert.Contains(app.TraceLines().Skip(from), line => line.Contains("with the reply icon at 1.00"));
+        BackInPlace(app, from, bubble);
         app.Shot("02-swipe-reply");
         app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
         app.Gone("composer-banner");
     }
+
+    /// <summary>
+    /// Let go, the bubble springs back over about 250 ms and stands where it stood before the swipe: its words are
+    /// at the same place on screen, and the app traced it back at 0.
+    /// </summary>
+    private static void BackInPlace(AppRun app, int from, System.Drawing.Point home)
+    {
+        const string Back = "bubble: swipe back at 0";
+        var back = Retry.WhileNull(() => app.TraceLines().Skip(from).LastOrDefault(l => l.Contains(Back)),
+            TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(100)).Result ?? throw new InvalidOperationException("The bubble never came back to its place.");
+        var spring = app.TraceLines().Skip(from).Last(l => l.Contains("bubble: swipe springs back from"));
+        AppRun.Note(FormattableString.Invariant($"swipe: {spring[(spring.IndexOf("from", StringComparison.Ordinal))..spring.IndexOf(" on ", StringComparison.Ordinal)]}, back at 0 after {(Time(back) - Time(spring)).TotalMilliseconds:0} ms"));
+        Assert.Equal(home.X, OnText(app).X, 1.0);
+    }
+
+    private static DateTimeOffset Time(string line) => DateTimeOffset.Parse(line[..line.IndexOf(' ')], System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>How far the bubble followed the finger, as the app traced when the swipe ended.</summary>
     private static int SwipeEnd(AppRun app, int from)
