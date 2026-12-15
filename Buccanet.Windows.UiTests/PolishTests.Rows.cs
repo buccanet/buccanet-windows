@@ -65,7 +65,7 @@ public sealed partial class PolishTests
         var from = app.TraceLines().Length;
         var photoId = await scene.Grace.Client.SetPhoto(TestFiles.Pixel);
         Lines(app, from, $"picture: photo {photoId} decoded at 96 px");
-        Assert.True(Changes(app, app.Find("room-info"), initials), "The header kept Grace's initials.");
+        Assert.True(Changes(app, app.Find("room-info"), [initials]), "The header kept Grace's initials.");
         app.Shot("14-photo");
     }
 }

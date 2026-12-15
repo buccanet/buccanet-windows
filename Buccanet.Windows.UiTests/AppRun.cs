@@ -289,9 +289,10 @@ public sealed class AppRun : IDisposable
     public string Pixels(string id) => Pixels(Find(id));
 
     /// <summary>A fingerprint of how an element looks on screen now, to tell two looks of it apart.</summary>
-    public string Pixels(AutomationElement element)
+    /// <param name="front">Brings the window in front first; a step that holds the mouse over or down reads it as it is.</param>
+    public string Pixels(AutomationElement element, bool front = true)
     {
-        Front();
+        if (front) Front();
         using var capture = Capture.Element(element);
         using var stream = new MemoryStream();
         capture.Bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
@@ -438,12 +439,13 @@ public sealed class AppRun : IDisposable
     }
 
     /// <summary>Saves the screen as it is now under the step's name, for a person to look at.</summary>
-    public void Shot(string name)
+    /// <param name="front">Brings the window in front first; a step that holds the mouse down keeps the screen as it is.</param>
+    public void Shot(string name, bool front = true)
     {
         var folder = Environment.GetEnvironmentVariable("SCREENSHOTS") ?? Path.Combine(Path.GetTempPath(), "buccanet-screens");
         Directory.CreateDirectory(folder);
-        Front();
-        Thread.Sleep(400);
+        if (front) Front();
+        Thread.Sleep(front ? 400 : 150);
         Capture.Screen().ToFile(Path.Combine(folder, Prefix + name + ".png"));
     }
 

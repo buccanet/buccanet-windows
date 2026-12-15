@@ -99,22 +99,26 @@ public sealed partial class PolishTests
     {
         var away = app.Find("composer").BoundingRectangle.Center();
         MouseInput.MoveTo(away);
+        app.Pixels("composer");
         foreach (var element in new[] { app.Find("more"), app.Find("filter-unread"), app.Find("room") })
         {
-            var rest = app.Pixels(element);
+            // Read as they are: bringing the window in front again could end the hover or the press being read.
+            var rest = app.Pixels(element, front: false);
             MouseInput.MoveTo(element.BoundingRectangle.Center());
-            Assert.True(Changes(app, element, rest), $"{element.AutomationId} looks the same under the mouse.");
-            var over = app.Pixels(element);
+            Assert.True(Changes(app, element, [rest], front: false), $"{element.AutomationId} looks the same under the mouse.");
+            app.Shot($"04-over-{element.AutomationId}", front: false);
+            var over = app.Pixels(element, front: false);
             MouseInput.Press(element.BoundingRectangle.Center());
-            Assert.True(Changes(app, element, over), $"{element.AutomationId} looks the same pressed.");
-            app.Shot($"04-pressed-{element.AutomationId}");
+            Assert.True(Changes(app, element, [rest, over], front: false), $"{element.AutomationId} looks the same pressed.");
+            app.Shot($"04-pressed-{element.AutomationId}", front: false);
             MouseInput.MoveTo(away);
             MouseInput.Release(away);
         }
     }
 
-    private static bool Changes(AppRun app, AutomationElement element, string before) =>
-        FlaUI.Core.Tools.Retry.WhileFalse(() => app.Pixels(element) != before, TimeSpan.FromSeconds(3), TimeSpan.FromMilliseconds(100)).Result;
+    /// <summary>Whether the element comes to look different from every look given.</summary>
+    private static bool Changes(AppRun app, AutomationElement element, string[] looks, bool front = true) =>
+        Retry.WhileFalse(() => !looks.Contains(app.Pixels(element, front)), TimeSpan.FromSeconds(3), TimeSpan.FromMilliseconds(100)).Result;
 
     /// <summary>The trace lines the app wrote since the given count of lines.</summary>
     private static List<string> TraceSince(AppRun app, int from) => app.TraceLines().Skip(from).ToList();
