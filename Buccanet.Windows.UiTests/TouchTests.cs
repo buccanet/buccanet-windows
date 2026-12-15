@@ -179,21 +179,27 @@ public sealed class TouchTests
         app.Gone("viewer-close");
     }
 
-    /// <summary>Dark in Settings repaints the open window at once; Light brings it back.</summary>
+    /// <summary>
+    /// Dark in Settings repaints the open window at once, the room list and the bubbles already on screen; Light brings
+    /// them back.
+    /// </summary>
     private static void Appearance(AppRun app)
     {
         var light = app.Pixels("rooms");
+        var bubble = app.Pixels(app.WaitNamed("message", Hello));
         app.Click("more");
         app.Click("menu-settings");
         app.Select("appearance-dark");
         app.Click("CloseButton");
         Assert.True(Retry.WhileFalse(() => app.Pixels("rooms") != light, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result, "The window did not turn dark.");
+        Assert.True(Retry.WhileFalse(() => app.Pixels(app.WaitNamed("message", Hello)) != bubble, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result, "The bubble kept its light look.");
         app.Shot("05-dark");
         app.Click("more");
         app.Click("menu-settings");
         app.Select("appearance-light");
         app.Click("CloseButton");
         Assert.True(Retry.WhileFalse(() => app.Pixels("rooms") == light, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result, "The window did not turn light again.");
+        Assert.True(Retry.WhileFalse(() => app.Pixels(app.WaitNamed("message", Hello)) == bubble, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(200)).Result, "The bubble did not turn light again.");
         app.Shot("06-light-again");
     }
 }

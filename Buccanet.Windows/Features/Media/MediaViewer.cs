@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Media.Core;
+using Windows.Media.Playback;
 using Windows.Storage;
 using Windows.Storage.Streams;
 using WinRT.Interop;
@@ -56,6 +57,7 @@ public sealed class MediaViewer
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_image, "viewer-image");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_zoom, "viewer-zoom");
         _root.Children.Add(_zoom);
+        _player.SetMediaPlayer(Playback());
         _root.Children.Add(_player);
         _root.Children.Add(Toolbar());
         AddStep(Glyphs.Previous, HorizontalAlignment.Left, -1, "ViewerPrevious");
@@ -80,6 +82,9 @@ public sealed class MediaViewer
         _popup.IsOpen = true;
         _root.Opacity = 1;
         _root.Scale = Vector3.One;
+        Core.TraceLog.Write(Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion)
+            ? FormattableString.Invariant($"viewer: grows in from scale 0.92 and opacity 0 over {Rules.Motion.Viewer.TotalMilliseconds} ms")
+            : "viewer: shown without movement");
         _root.Focus(FocusState.Programmatic);
         _ = LoadAsync();
     }
@@ -139,6 +144,16 @@ public sealed class MediaViewer
             return;
         }
         _image.Source = await Pictures.FromBytes(bytes);
+    }
+
+    /// <summary>The video player, whose failures and changes of state the trace keeps with where playback stood.</summary>
+    private static MediaPlayer Playback()
+    {
+        var player = new MediaPlayer();
+        player.MediaFailed += (_, e) => Core.TraceLog.Write($"viewer: video failed, {e.Error} {e.ErrorMessage}");
+        player.PlaybackSession.PlaybackStateChanged += (session, _) =>
+            Core.TraceLog.Write(FormattableString.Invariant($"viewer: video {session.PlaybackState} at {session.Position.TotalSeconds:0.0} s"));
+        return player;
     }
 
     private void Move(int step)

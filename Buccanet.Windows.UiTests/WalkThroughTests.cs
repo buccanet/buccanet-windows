@@ -1,5 +1,6 @@
 using Buccanet.Sdk;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Tools;
 using FlaUI.Core.WindowsAPI;
 using Xunit;
 
@@ -48,6 +49,9 @@ public sealed partial class WalkThroughTests
         Assert.Equal("Salons", AppRun.NameOf(french.Find("nav-rooms")));
         Steps.OpenRoom(french);
         french.Shot("41-french");
+        // Every word on screen comes from the French catalogue: no key in place of its text, no English left.
+        var names = french.Window.FindAllDescendants().Select(AppRun.NameOf).Where(name => name.Length > 0);
+        Assert.Empty(Catalogue.Strays(names, french: true));
     }
 
     /// <summary>
@@ -119,12 +123,25 @@ public sealed partial class WalkThroughTests
         var poll = await grace.PollIdAsync(roomId, "Lunch?");
         await grace.Client.Vote(roomId, poll, [1]);
         app.WaitNamed("poll-option", "Sushi, 1 vote");
+        Assert.Equal(1, Share(app, "Sushi"), 2);
+        Assert.Equal(0, Share(app, "Pizza"), 2);
+        app.Click("poll-option", e => AppRun.NameOf(e).StartsWith("Pizza", StringComparison.Ordinal));
+        app.WaitNamed("poll-option", "Pizza, 1 vote, your choice");
+        Assert.True(Retry.WhileFalse(() => Math.Abs(Share(app, "Pizza") - 0.5) < 0.01 && Math.Abs(Share(app, "Sushi") - 0.5) < 0.01,
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(200)).Result, "The bars did not follow the vote.");
+        app.Shot("16a-poll-bars");
         app.Click("poll-voters");
         app.WaitText("Grace Hopper");
         app.WaitText("Sushi · 1");
         app.Shot("16b-poll-voters");
         app.Click("CloseButton");
     }
+
+    /// <summary>The share of the votes an option's bar shows.</summary>
+    private static double Share(AppRun app, string option) =>
+        app.Find("poll-option", e => AppRun.NameOf(e).StartsWith(option, StringComparison.Ordinal))
+            .FindFirstDescendant(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.ProgressBar))?.Patterns.RangeValue.Pattern.Value.Value
+        ?? throw new InvalidOperationException($"The option {option} shows no bar.");
 
     /// <summary>Search finds the messages with their words, then a chip keeps the query to one kind.</summary>
     private static void Search(AppRun app)

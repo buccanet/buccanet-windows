@@ -21,25 +21,14 @@ public sealed partial class RowCollection : ObservableCollection<TimelineRow>, I
     }
 }
 
-public enum TimelineChangeKind
-{
-    Reset,
-    Older,
-    Newer,
-    Updated,
-}
-
-/// <param name="FromOthers">New messages of others at the end, which count on the jump button while the person reads above.</param>
-/// <param name="OwnSent">The person just wrote a message, so the view follows it down.</param>
-public sealed record TimelineChange(TimelineChangeKind Kind, int FromOthers = 0, bool OwnSent = false);
-
 /// <summary>
 /// The open room's messages: loads the newest page, older pages as the reader nears the top, the window around a
 /// message for a jump, and applies every event to the message of its id.
 /// </summary>
-public sealed class TimelineController(Session session, Action<Action> whenIdle)
+public sealed class TimelineController
 {
-    private TimelineChange? _queued;
+    private readonly Session session;
+    private readonly IdleBatch<TimelineChange> _rebuilds;
     public const uint PageSize = 50;
     private const uint JumpRadius = 30;
     private const int UnreadReach = 600;
@@ -56,6 +45,13 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     public ulong? UnreadAfter { get; private set; }
 
     public event Action<TimelineChange>? Changed;
+
+    /// <param name="whenIdle">Runs work once the UI thread is idle, where the rows of a burst of changes are laid out once.</param>
+    public TimelineController(Session session, Action<Action> whenIdle)
+    {
+        this.session = session;
+        _rebuilds = new IdleBatch<TimelineChange>(TimelineChange.Merge, whenIdle, Flush);
+    }
 
     public ChatMessage? Find(string id) => _loaded.Find(id);
 
@@ -279,25 +275,11 @@ public sealed class TimelineController(Session session, Action<Action> whenIdle)
     /// Lays the rows out again once the UI thread is idle, so a burst of messages, joins and reactions updates the
     /// list in one pass; the changes of the burst are merged for the scroll decisions.
     /// </summary>
-    private void Rebuild(TimelineChange change)
-    {
-        var first = _queued is null;
-        _queued = Merge(_queued, change);
-        if (first) whenIdle(Flush);
-    }
+    private void Rebuild(TimelineChange change) => _rebuilds.Queue(change);
 
-    private static TimelineChange Merge(TimelineChange? queued, TimelineChange change)
+    private void Flush(TimelineChange change)
     {
-        if (queued is null) return change;
-        var kind = (TimelineChangeKind)Math.Min((int)queued.Kind, (int)change.Kind);
-        return new TimelineChange(kind, queued.FromOthers + change.FromOthers, queued.OwnSent || change.OwnSent);
-    }
-
-    private void Flush()
-    {
-        var change = _queued;
-        _queued = null;
-        if (change is null || Room is not { } room) return;
+        if (Room is not { } room) return;
         var rows = TimelineRows.Build(_loaded.Ordered, UnreadAfter, RoomListPreview.IsGroup(room));
         KeyedSync.Apply(Rows, rows, row => row.Key);
         Changed?.Invoke(change);

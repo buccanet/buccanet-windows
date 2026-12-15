@@ -40,6 +40,7 @@ public static class Pictures
         if (Photos.TryGet(photoId, out var known)) return known;
         var image = await FromBytes(await session.Client.Photo(photoId), 96);
         if (image is not null) Photos.Put(photoId, image, PhotoCost);
+        Core.TraceLog.Write($"picture: photo {photoId} {(image is null ? "not decoded" : "decoded at 96 px")}");
         return image;
     }
 

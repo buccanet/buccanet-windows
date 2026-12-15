@@ -17,6 +17,12 @@ public static class MouseInput
 
     public static void MoveTo(Point at) => Send(at, Move);
 
+    /// <summary>The left button pressed where the mouse is moved to, and held.</summary>
+    public static void Press(Point at) => Send(at, Move | LeftDown);
+
+    /// <summary>The left button let go where the mouse is moved to.</summary>
+    public static void Release(Point at) => Send(at, Move | LeftUp);
+
     /// <summary>Pressed at one point, moved in steps the app sees one by one, released at the other.</summary>
     public static void Drag(Point from, Point to)
     {

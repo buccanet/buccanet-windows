@@ -19,6 +19,49 @@ public sealed class OutageTests
         var app = scene.App;
         await OfflineAsync(app, scene.Data);
         await RemovedWhileOfflineAsync(app);
+        await ClosedWhileOfflineAsync(scene);
+    }
+
+    /// <summary>
+    /// A text written offline and the app closed at once: launched again, still offline, the text waits with its
+    /// clock, and it goes once the relay is back.
+    /// </summary>
+    private static async Task ClosedWhileOfflineAsync(Scene scene)
+    {
+        Steps.OpenRoom(scene.App);
+        Relay.Stop();
+        try
+        {
+            scene.App.Type("composer", "Written before closing");
+            scene.App.Press(VirtualKeyShort.ENTER, "composer");
+            scene.App.WaitNamed("message", "Written before closing", "waiting to send");
+            scene.App.Dispose();
+            using var again = AppRun.Start(scene.Data, "Light", "en-US");
+            again.Prefix = "ou-";
+            again.WaitNamed("room-title", Steps.Room);
+            again.WaitNamed("message", "Written before closing", "waiting to send");
+            again.Shot("09-reopened-offline");
+            await Relay.StartAsync();
+            again.WaitNamed("message", "Written before closing", "delivered");
+            again.Shot("10-sent-after-restart");
+        }
+        finally
+        {
+            if (!RelayUp()) await Relay.StartAsync();
+        }
+    }
+
+    private static bool RelayUp()
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            return http.GetStringAsync(SecondDevice.Relay + "/healthz").Result == "ok";
+        }
+        catch (AggregateException)
+        {
+            return false;
+        }
     }
 
     /// <summary>

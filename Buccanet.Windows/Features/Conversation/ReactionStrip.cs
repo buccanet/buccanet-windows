@@ -38,7 +38,7 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
             pill = Pill(message);
             _pills[reaction.Emoji] = pill;
             panel.Children.Insert(Math.Min(index, panel.Children.Count), pill);
-            Enter(pill);
+            Enter(pill, reaction.Emoji);
         }
         pill.Content = $"{reaction.Emoji} {reaction.Count.ToString(Strings.Culture)}";
         pill.IsChecked = reaction.Mine;
@@ -66,17 +66,23 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
         return pill;
     }
 
-    private static void Enter(UIElement pill)
+    private static void Enter(UIElement pill, string emoji)
     {
-        if (!Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion)) return;
+        if (!Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion))
+        {
+            Core.TraceLog.Write($"pill {emoji}: shown without movement");
+            return;
+        }
         pill.ScaleTransition = new Vector3Transition { Duration = Rules.Motion.Pill };
         pill.OpacityTransition = new ScalarTransition { Duration = Rules.Motion.Pill };
         pill.Scale = new Vector3(Rules.Motion.PillFrom, Rules.Motion.PillFrom, 1);
         pill.Opacity = 0;
+        Core.TraceLog.Write(FormattableString.Invariant($"pill {emoji}: enters from scale {pill.Scale.X} and opacity {pill.Opacity} over {Rules.Motion.Pill.TotalMilliseconds} ms"));
         pill.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             pill.Scale = Vector3.One;
             pill.Opacity = 1;
+            Core.TraceLog.Write(FormattableString.Invariant($"pill {emoji}: goes to scale {pill.Scale.X} and opacity {pill.Opacity}"));
         });
     }
 
@@ -87,14 +93,20 @@ public sealed class ReactionStrip(StackPanel panel, Action<ChatMessage> openDeta
         if (!Rules.Motion.Moves(Design.SystemPreferences.ReducedMotion))
         {
             panel.Children.Remove(pill);
+            Core.TraceLog.Write($"pill {emoji}: removed without movement");
             return;
         }
         pill.Scale = new Vector3(Rules.Motion.PillFrom, Rules.Motion.PillFrom, 1);
         pill.Opacity = 0;
+        Core.TraceLog.Write(FormattableString.Invariant($"pill {emoji}: leaves to scale {pill.Scale.X} and opacity {pill.Opacity} over {Rules.Motion.Pill.TotalMilliseconds} ms"));
         var timer = pill.DispatcherQueue.CreateTimer();
         timer.Interval = Rules.Motion.Pill;
         timer.IsRepeating = false;
-        timer.Tick += (_, _) => panel.Children.Remove(pill);
+        timer.Tick += (_, _) =>
+        {
+            panel.Children.Remove(pill);
+            Core.TraceLog.Write($"pill {emoji}: removed");
+        };
         timer.Start();
     }
 }

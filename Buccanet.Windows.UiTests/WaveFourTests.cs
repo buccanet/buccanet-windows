@@ -68,9 +68,19 @@ public sealed class WaveFourTests
         app.Shot("05-video-bubble");
         app.Click("media-tile", e => AppRun.NameOf(e).Contains("Video"));
         app.Find("viewer-close");
+        var from = app.TraceLines().Length;
+        app.Click("PlayPauseButton");
+        Assert.True(Retry.WhileFalse(() => app.TraceLines().Skip(from).Any(line => line.Contains("viewer: video Playing")),
+            TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(200)).Result, "The video did not play: " + string.Join(" | ", app.TraceLines().Skip(from)));
+        Thread.Sleep(1500);
         app.Shot("06-video-viewer");
+        app.Click("PlayPauseButton");
+        var paused = Retry.WhileNull(() => app.TraceLines().Skip(from).LastOrDefault(line => line.Contains("viewer: video Paused at")),
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(200)).Result ?? throw new InvalidOperationException("The video did not pause.");
+        var at = double.Parse(paused[(paused.IndexOf(" at ", StringComparison.Ordinal) + 4)..].Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(at >= 0.5, $"The video stood at {at} s after playing.");
         app.Click("viewer-close");
-        AppRun.Note("video: a video made on the runner was sent, shown and opened");
+        AppRun.Note($"video: a video made on the runner was sent, shown, opened and played to {at} s");
     }
 
     private static async Task<string?> MakeVideoAsync(string folder)
@@ -81,7 +91,10 @@ public sealed class WaveFourTests
             var composition = new MediaComposition();
             composition.Clips.Add(await MediaClip.CreateFromImageFileAsync(picture, TimeSpan.FromSeconds(3)));
             var target = await (await StorageFolder.GetFolderFromPathAsync(folder)).CreateFileAsync("clip.mp4", CreationCollisionOption.ReplaceExisting);
-            var result = await composition.RenderToFileAsync(target, MediaTrimmingPreference.Fast, MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Vga));
+            // A video without sound, as a screen recording may be: the runner has no audio output to play sound to.
+            var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Vga);
+            profile.Audio = null;
+            var result = await composition.RenderToFileAsync(target, MediaTrimmingPreference.Fast, profile);
             return result == TranscodeFailureReason.None ? target.Path : null;
         }
         catch (Exception)

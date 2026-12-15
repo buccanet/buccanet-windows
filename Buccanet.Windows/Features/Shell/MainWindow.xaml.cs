@@ -43,6 +43,9 @@ public sealed partial class MainWindow : Window
 
     private async Task OpenAsync()
     {
+        ErrorLog.Open(_session.LocalDirectory);
+        TraceLog.Open(_session.LocalDirectory);
+        TraceLog.Write($"motion: animations {(Design.SystemPreferences.ReducedMotion ? "reduced" : "on")}");
         if (!_session.HasDevice)
         {
             Onboarding.Attach(_context);
@@ -64,8 +67,6 @@ public sealed partial class MainWindow : Window
     {
         Onboarding.Visibility = Visibility.Collapsed;
         Navigation.Visibility = Visibility.Visible;
-        ErrorLog.Open(_session.LocalDirectory);
-        TraceLog.Open(_session.LocalDirectory);
         AppSettings.Load(_session.LocalDirectory);
         Root.RequestedTheme = AppSettings.Current.Theme;
         Wallpapers.Wallpapers.Load(_session.LocalDirectory);

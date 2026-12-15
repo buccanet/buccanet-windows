@@ -32,7 +32,13 @@ public sealed partial class ConversationView : IMessageCommands, IComposerHost
             return;
         }
         var menu = MessageMenu.Build(message, allowed, this, bubble);
-        menu.Opened += (_, _) => Dim(bubble, true);
+        var opening = System.Diagnostics.Stopwatch.StartNew();
+        menu.Opening += (_, _) => opening.Restart();
+        menu.Opened += (_, _) =>
+        {
+            TraceLog.Write($"menu: opened {opening.ElapsedMilliseconds} ms after opening");
+            Dim(bubble, true);
+        };
         menu.Closed += (_, _) => Dim(bubble, false);
         var options = new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard };
         if (at is { } point) options.Position = point;

@@ -100,6 +100,7 @@ public sealed class NewGroupDialog
             return;
         }
         var deferral = args.GetDeferral();
+        Busy(true);
         try
         {
             _created = await _context.Session.Client.CreateGroup(Draft());
@@ -112,8 +113,17 @@ public sealed class NewGroupDialog
         }
         finally
         {
+            Busy(false);
             deferral.Complete();
         }
+    }
+
+    /// <summary>While the group is made, its buttons wait, so a second press cannot make it twice.</summary>
+    private void Busy(bool busy)
+    {
+        _dialog.IsPrimaryButtonEnabled = !busy;
+        _dialog.IsSecondaryButtonEnabled = !busy;
+        Core.TraceLog.Write($"busy: new group {(busy ? "on" : "off")}");
     }
 
     private GroupDraft Draft()

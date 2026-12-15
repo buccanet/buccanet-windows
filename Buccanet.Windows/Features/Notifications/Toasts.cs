@@ -94,6 +94,7 @@ public static class Toasts
             .SetTag(RoomRules.NotificationGroup(message.RoomId))
             .AddText(notice.Title);
         foreach (var text in notice.Lines) builder.AddText(text);
+        TraceLog.Write($"notification: room {message.RoomId} with {notice.Lines.Count} lines, reply {(notice.Reply ? "offered" : "not offered")}");
         if (notice.Reply)
         {
             builder.AddTextBox(ReplyInput, Strings.Get("NotificationReplyPlaceholder"), "");
@@ -123,6 +124,7 @@ public static class Toasts
             .SetGroup(RoomRules.NotificationGroup(reaction.RoomId))
             .AddText(room is null || locked ? Strings.Get("AppTitle") : RoomNames.Of(room))
             .AddText(text);
+        TraceLog.Write($"notification: reaction {reaction.Emoji} in room {reaction.RoomId}");
         AppNotificationManager.Default.Show(builder.BuildNotification());
     }
 
@@ -138,6 +140,7 @@ public static class Toasts
 
     public static void Clear(string roomId)
     {
+        TraceLog.Write($"notification: room {roomId} cleared");
         Lines.Remove(roomId);
         _ = AppNotificationManager.Default.RemoveByGroupAsync(RoomRules.NotificationGroup(roomId));
     }

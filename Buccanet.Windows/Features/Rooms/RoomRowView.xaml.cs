@@ -44,14 +44,14 @@ public sealed partial class RoomRowView : UserControl
 
     private void ShowMarks(RoomInfo room)
     {
+        var badges = RoomBadges.Of(room);
         PinIcon.Visibility = room.PinnedAtMs is null ? Visibility.Collapsed : Visibility.Visible;
-        MutedIcon.Visibility = room.Notifications == NotificationLevel.Off ? Visibility.Visible : Visibility.Collapsed;
-        MentionsOnlyIcon.Visibility = room.Notifications == NotificationLevel.Mentions ? Visibility.Visible : Visibility.Collapsed;
+        MutedIcon.Visibility = badges.Muted ? Visibility.Visible : Visibility.Collapsed;
+        MentionsOnlyIcon.Visibility = badges.MentionsOnly ? Visibility.Visible : Visibility.Collapsed;
         LockIcon.Visibility = room.Locked ? Visibility.Visible : Visibility.Collapsed;
-        MentionMark.Visibility = room.UnreadMentions > 0 ? Visibility.Visible : Visibility.Collapsed;
-        var unread = room.Unread > 0 || room.MarkedUnread;
-        UnreadBadge.Visibility = unread ? Visibility.Visible : Visibility.Collapsed;
-        UnreadBadge.Value = room.Unread > 0 ? (int)room.Unread : -1;
+        MentionMark.Visibility = badges.Mention ? Visibility.Visible : Visibility.Collapsed;
+        UnreadBadge.Visibility = badges.Unread ? Visibility.Visible : Visibility.Collapsed;
+        UnreadBadge.Value = badges.Count;
         Optics.Badge(UnreadBadge);
     }
 

@@ -34,6 +34,7 @@ public sealed partial class RoomListView
             return;
         }
         JoinButton.IsEnabled = false;
+        Core.TraceLog.Write("busy: join on");
         try
         {
             await Session.JoinAsync(chosen.Link, chosen.Seen.Approval);
@@ -45,6 +46,7 @@ public sealed partial class RoomListView
         finally
         {
             JoinButton.IsEnabled = true;
+            Core.TraceLog.Write("busy: join off");
         }
     }
 

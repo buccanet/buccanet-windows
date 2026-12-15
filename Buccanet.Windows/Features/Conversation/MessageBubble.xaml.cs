@@ -226,6 +226,7 @@ public sealed partial class MessageBubble : UserControl
         var reactions = message.Reactions.Length == 0 ? "" : Strings.Format("SpokenReactions", string.Join(", ", message.Reactions.Select(r => $"{r.Emoji} {r.Count}")));
         var marks = new[]
         {
+            message.EditedAt is not null && !message.Deleted ? Strings.Get("SpokenEdited") : "",
             message.Starred ? Strings.Get("SpokenStarred") : "",
             message.Pinned ? Strings.Get("SpokenPinned") : "",
             message.ExpiresAtMs is not null ? Strings.Get("SpokenDisappears") : "",

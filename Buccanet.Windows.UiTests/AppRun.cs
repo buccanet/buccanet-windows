@@ -286,10 +286,13 @@ public sealed class AppRun : IDisposable
     }
 
     /// <summary>A fingerprint of what the element of this id shows on screen, to tell a change of its pixels.</summary>
-    public string Pixels(string id)
+    public string Pixels(string id) => Pixels(Find(id));
+
+    /// <summary>A fingerprint of how an element looks on screen now, to tell two looks of it apart.</summary>
+    public string Pixels(AutomationElement element)
     {
         Front();
-        using var capture = Capture.Element(Find(id));
+        using var capture = Capture.Element(element);
         using var stream = new MemoryStream();
         capture.Bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream.ToArray()));

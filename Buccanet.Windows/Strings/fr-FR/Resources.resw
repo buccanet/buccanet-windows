@@ -1701,4 +1701,7 @@
   <data name="VoiceCannotPlay" xml:space="preserve">
     <value>Ce message vocal ne peut pas être lu sur cet appareil. Vérifiez qu’un haut-parleur ou un casque est branché.</value>
   </data>
+  <data name="SpokenEdited" xml:space="preserve">
+    <value>modifié</value>
+  </data>
 </root>

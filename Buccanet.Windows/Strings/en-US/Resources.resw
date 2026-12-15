@@ -1701,4 +1701,7 @@
   <data name="VoiceCannotPlay" xml:space="preserve">
     <value>This voice message can’t play on this device. Check that a speaker or headphones are connected.</value>
   </data>
+  <data name="SpokenEdited" xml:space="preserve">
+    <value>edited</value>
+  </data>
 </root>

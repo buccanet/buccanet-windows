@@ -34,6 +34,7 @@ public sealed partial class OnboardingView : UserControl
         try
         {
             await _context.Session.CreateDeviceAsync(NameBox.Text.Trim());
+            Busy(false);
             Created?.Invoke();
         }
         catch (Exception error)
@@ -45,6 +46,7 @@ public sealed partial class OnboardingView : UserControl
 
     private void Busy(bool busy)
     {
+        Core.TraceLog.Write($"busy: onboarding {(busy ? "on" : "off")}");
         StartButton.IsEnabled = !busy;
         StartLabel.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
         StartProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;

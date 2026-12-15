@@ -40,10 +40,10 @@ public sealed partial class MessageBubble
         var touch = e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
         Body.IsTextSelectionEnabled = !touch;
         ManipulationMode = touch ? Swipeable : ManipulationModes.System;
-        if (!touch && _host?.Selecting != true) HoverMenuButton.Opacity = 1;
+        if (!touch && _host?.Selecting != true) HoverMenuButton.Visibility = Visibility.Visible;
     }
 
-    private void OnPointerExited(object sender, PointerRoutedEventArgs e) => HoverMenuButton.Opacity = 0;
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e) => HoverMenuButton.Visibility = Visibility.Collapsed;
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {

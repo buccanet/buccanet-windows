@@ -82,11 +82,12 @@
                 <StackPanel x:Name="FailedActions" Orientation="Horizontal" Spacing="{StaticResource Space1}" Visibility="Collapsed">
                     <TextBlock x:Name="FailureText" Style="{StaticResource MetaTextStyle}" Foreground="{ThemeResource FailureBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
                     <HyperlinkButton x:Name="RetryButton" AutomationProperties.AutomationId="retry" x:Uid="RetryButton" Click="OnRetry" />
-                    <HyperlinkButton x:Name="DiscardButton" x:Uid="DiscardButton" Click="OnDiscard" />
+                    <HyperlinkButton x:Name="DiscardButton" AutomationProperties.AutomationId="discard" x:Uid="DiscardButton" Click="OnDiscard" />
                 </StackPanel>
             </StackPanel>
             <Button x:Name="HoverMenuButton" x:Uid="MessageActionsButton" Style="{StaticResource IconButtonStyle}" MinWidth="28" MinHeight="28" Padding="4"
-                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" Opacity="0" Click="OnHoverMenu">
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" Visibility="Collapsed" Click="OnHoverMenu"
+                    AutomationProperties.AutomationId="message-actions">
                 <FontIcon Glyph="&#xE70D;" FontSize="12" />
             </Button>
         </Grid>

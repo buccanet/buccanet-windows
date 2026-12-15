@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="../Buccanet.Windows/Core/*.cs" />
     <Compile Include="$(BindingsDir)/*.cs" />
+    <None Include="../Buccanet.Windows/Strings/**/Resources.resw" LinkBase="Strings" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../Buccanet.Windows/buccanet_ffi.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('../Buccanet.Windows/buccanet_ffi.dll')" />
   </ItemGroup>
   <ItemGroup>
