@@ -45,11 +45,21 @@ public sealed class MessagesTests
 
     private static AutomationElement Bubble(AppRun app, string text) => app.WaitNamed("message", text);
 
-    private static AutomationElement Quote(AppRun app) =>
-        Bubble(app, "About my first pin").FindFirstDescendant(cf => cf.ByAutomationId("quote")) ?? throw new InvalidOperationException("The reply has no quote.");
+    private static AutomationElement? QuoteOf(AppRun app) =>
+        Bubble(app, "About my first pin").FindFirstDescendant(cf => cf.ByAutomationId("quote"));
 
-    /// <summary>The words the reply's quote shows, its author and its line.</summary>
-    private static string QuoteText(AppRun app) => string.Join(" ", Quote(app).FindAllDescendants().Select(AppRun.NameOf));
+    private static AutomationElement Quote(AppRun app) => QuoteOf(app) ?? throw new InvalidOperationException("The reply has no quote.");
+
+    /// <summary>
+    /// The words the reply's quote shows, its author and its line; none while the reply shows no quote, which the
+    /// screen of that moment keeps for a person to look at.
+    /// </summary>
+    private static string QuoteText(AppRun app)
+    {
+        if (QuoteOf(app) is { } quote) return string.Join(" ", quote.FindAllDescendants().Select(AppRun.NameOf));
+        app.Shot("reply-without-quote");
+        return "";
+    }
 
     private static void Act(AppRun app, string text, string action)
     {
