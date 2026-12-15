@@ -142,8 +142,8 @@ public sealed class TouchTests
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("composer-banner"));
         Assert.DoesNotContain(app.TraceLines().Skip(from), line => line.Contains("swipe started"));
-        Assert.NotEmpty(SelectedText(app));
         app.Shot("03b-mouse-selects");
+        Assert.NotEmpty(SelectedText(app));
         Pen.Drag(bubble with { X = bubble.X - 60 }, bubble with { X = bubble.X + 60 });
         Thread.Sleep(1000);
         Assert.Null(app.TryFind("composer-banner"));
@@ -155,10 +155,12 @@ public sealed class TouchTests
         app.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
     }
 
-    /// <summary>The text the message's body has selected, read through its text pattern.</summary>
+    /// <summary>The text the message's body has selected, read through the text pattern of the part that holds its words.</summary>
     private static string SelectedText(AppRun app)
     {
-        var body = app.WaitNamed("message", Hello).FindAllDescendants().First(e => e.Patterns.Text.IsSupported);
+        var body = app.WaitNamed("message", Hello).FindAllDescendants()
+            .Where(e => e.Patterns.Text.IsSupported)
+            .First(e => e.Patterns.Text.Pattern.DocumentRange.GetText(-1).Contains(Hello));
         return string.Concat(body.Patterns.Text.Pattern.GetSelection().Select(range => range.GetText(-1)));
     }
 
