@@ -63,7 +63,7 @@ public class TimelineTests
     {
         var mine = RoomListPreview.For(Room(Message("1", 1, "", own: true, text: "line one\nline two")));
         Assert.True(mine.Own);
-        Assert.Equal("line one line two", mine.Body);
+        Assert.Equal("line one", mine.Body);
         var theirs = RoomListPreview.For(Room(Message("1", 1, "", attachments: [Attachment(AttachmentKind.Image)])));
         Assert.Equal(PreviewKind.Photo, theirs.Kind);
         Assert.Equal("Ada", theirs.Author);

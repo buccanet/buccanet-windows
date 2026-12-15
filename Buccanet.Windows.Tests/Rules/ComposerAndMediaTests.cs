@@ -153,4 +153,15 @@ public class ImageEditsTests
         Assert.True(TextLimit.ShowsCount(15_500, 16_000));
         Assert.True(TextLimit.ShowsCount(16_000, 16_000));
     }
+
+    [Fact]
+    public void ARowShowsTheFirstLineCutAfterAHundredCharactersOnACharacterBoundary()
+    {
+        Assert.Equal("First line", RoomListPreview.FirstLine("First line\nsecond line"));
+        var cut = RoomListPreview.FirstLine(new string('w', 16_000));
+        Assert.Equal(new string('w', 100) + "…", cut);
+        var thumbs = string.Concat(Enumerable.Repeat("👍🏽", 120));
+        Assert.Equal(string.Concat(Enumerable.Repeat("👍🏽", 100)) + "…", RoomListPreview.FirstLine(thumbs));
+        Assert.Equal("one two", RoomListPreview.OneLine("one\r\ntwo"));
+    }
 }

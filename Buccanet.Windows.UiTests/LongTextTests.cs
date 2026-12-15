@@ -33,6 +33,7 @@ public sealed class LongTextTests
         Assert.True(word.BoundingRectangle.Right <= timeline.Right, "The single word ran out of the timeline instead of breaking.");
         Assert.True(BodyOf(word).BoundingRectangle.Height > 10 * 16, "The single word did not break over many lines.");
         app.Shot("01-collapsed");
+        Preview(app);
         ReadMore(app, word);
         Measure(app, ref from, "opening one whole");
         app.WheelUp("timeline-scroller", 40);
@@ -47,6 +48,20 @@ public sealed class LongTextTests
         Measure(app, ref from, "opening the room");
         app.Shot("03-reopened");
         Assert.NotNull(words);
+    }
+
+    /// <summary>
+    /// The room's row shows the first line of the last message cut after about 100 characters with an ellipsis, in
+    /// its text and in what a screen reader reads, never the whole message.
+    /// </summary>
+    private static void Preview(AppRun app)
+    {
+        var preview = app.WaitNamed("room-preview", "long words in a long message");
+        var text = AppRun.NameOf(preview);
+        Assert.True(text.Length < 140 && text.EndsWith('…'), $"The row's preview carries {text.Length} characters.");
+        var row = app.Find("room", e => AppRun.NameOf(e).Contains(Steps.Room));
+        Assert.True(AppRun.NameOf(row).Length < 200, $"The row's name carries {AppRun.NameOf(row).Length} characters.");
+        Assert.All(row.FindAllDescendants(), e => Assert.True(AppRun.NameOf(e).Length < 200, $"A part of the row carries {AppRun.NameOf(e).Length} characters."));
     }
 
     /// <summary>A long message as it arrives: cut at 30 lines, Read more under it.</summary>

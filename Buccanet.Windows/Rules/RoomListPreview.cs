@@ -35,10 +35,10 @@ public static class RoomListPreview
     {
         if (room.Locked) return new Preview(PreviewKind.Locked, false, "", "");
         if (voiceDraftMs is { } length) return new Preview(PreviewKind.VoiceDraft, false, "", TimeLabels.Duration(TimeSpan.FromMilliseconds(length)));
-        if (!string.IsNullOrWhiteSpace(room.Draft)) return new Preview(PreviewKind.Draft, false, "", OneLine(room.Draft));
+        if (!string.IsNullOrWhiteSpace(room.Draft)) return new Preview(PreviewKind.Draft, false, "", FirstLine(room.Draft));
         if (room.LastMessage is not { } message) return new Preview(PreviewKind.Empty, false, "", "");
         var author = message.Own || message.System is not null || !IsGroup(room) ? "" : FirstName(message.AuthorName);
-        return new Preview(Kind(message), message.Own && message.System is null, author, OneLine(message.Text));
+        return new Preview(Kind(message), message.Own && message.System is null, author, FirstLine(message.Text));
     }
 
     public static bool IsGroup(RoomInfo room) => room.Peer is null && !room.Devices;
@@ -68,7 +68,22 @@ public static class RoomListPreview
         return space < 0 ? trimmed : trimmed[..space];
     }
 
-    /// <summary>A text on one line, its line breaks turned into spaces.</summary>
-    public static string OneLine(string? text) =>
-        string.Join(' ', (text ?? "").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    /// <summary>How many characters a line that stands for a message shows before its ellipsis.</summary>
+    public const int LineLength = 100;
+
+    /// <summary>A text on one line, its line breaks turned into spaces, cut after about 100 characters.</summary>
+    public static string OneLine(string? text) => Cut(string.Join(' ', Lines(text)));
+
+    /// <summary>The first line of a text, cut after about 100 characters: what a room's row shows of its last message.</summary>
+    public static string FirstLine(string? text) => Cut(Lines(text).FirstOrDefault() ?? "");
+
+    private static string[] Lines(string? text) =>
+        (text ?? "").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>A line cut between two characters as a person sees them, never inside an emoji, with an ellipsis.</summary>
+    private static string Cut(string line)
+    {
+        var characters = new System.Globalization.StringInfo(line);
+        return characters.LengthInTextElements <= LineLength ? line : characters.SubstringByTextElements(0, LineLength).TrimEnd() + "…";
+    }
 }
