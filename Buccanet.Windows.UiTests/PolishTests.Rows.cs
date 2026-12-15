@@ -59,6 +59,7 @@ public sealed partial class PolishTests
     private static async Task PhotoAsync(AppRun app, Scene scene)
     {
         Steps.OpenChatWithGrace(app);
+        await scene.Grace.DirectWithAsync("Ada Lovelace");
         var initials = app.Pixels("room-info");
         app.Shot("13-initials");
         var from = app.TraceLines().Length;

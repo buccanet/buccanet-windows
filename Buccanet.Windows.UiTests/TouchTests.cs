@@ -185,8 +185,10 @@ public sealed class TouchTests
     /// </summary>
     private static void Appearance(AppRun app)
     {
-        // The bubble's ticks settle first, so only the theme changes its look.
+        // The bubble's ticks settle first, and the mouse rests on the field, away from the bubble whose actions it
+        // would show, so only the theme changes its look.
         app.WaitNamed("message", Hello, "delivered");
+        MouseInput.MoveTo(Middle(app.Find("composer")));
         var light = app.Pixels("rooms");
         var bubble = app.Pixels(app.WaitNamed("message", Hello));
         app.Click("more");
